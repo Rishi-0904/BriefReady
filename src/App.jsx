@@ -1,0 +1,372 @@
+import { useEffect, useMemo, useState } from 'react';
+
+const SAMPLE_REQUEST = 'Build a 5-page website with a contact form. We can provide the copy. Launch deadline: 30 June 2027. Tracker launch deadline: 15 July 2027.';
+const QUESTION_TEXT = {
+  deliverables: 'Which exact deliverables should be included, and how many of each?',
+  features: 'Which features or user flows are essential for the first release?',
+  content: 'Who will provide and approve the final copy, images and other assets, and by when?',
+  deadline: 'What launch date and review milestones should we plan around?',
+  responsibilities: 'Who owns each input, approval and task on both sides?',
+  constraints: 'Are there budget, platform, technical or accessibility requirements to account for?',
+  acceptance: 'What observable checks will define completion and approval?',
+};
+const PRIORITY = {
+  deliverables: 'High', deadline: 'High', acceptance: 'High',
+  features: 'Medium', content: 'Medium', responsibilities: 'Medium', constraints: 'Medium',
+};
+
+function Icon({ name, size = 18 }) {
+  const common = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
+  const paths = {
+    check: <><path d="m5 12 4 4L19 6" /><path d="M12 22a10 10 0 1 0-10-10" /></>,
+    copy: <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></>,
+    arrow: <><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></>,
+    spark: <><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z" /><path d="m19 14 1 2.5 2.5 1-2.5 1L19 21l-1-2.5-2.5-1 2.5-1L19 14Z" /></>,
+    shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
+    plus: <><path d="M12 5v14" /><path d="M5 12h14" /></>,
+    refresh: <><path d="M20 7v5h-5" /><path d="M4 17v-5h5" /><path d="M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3" /></>,
+    chevron: <path d="m9 18 6-6-6-6" />,
+  };
+  return <svg {...common}>{paths[name]}</svg>;
+}
+
+function StatusBadge({ status }) {
+  return <span className={`status-badge status-${status.toLowerCase()}`}><span className="status-dot" />{status}</span>;
+}
+
+function Citation({ quote, onSelect, active }) {
+  return <button className={`citation ${active ? 'citation-active' : ''}`} type="button" onClick={() => onSelect(quote)} title="Show this phrase in the original request">
+    <span className="quote-mark">“</span>{quote}<span className="quote-mark">”</span><Icon name="arrow" size={14} />
+  </button>;
+}
+
+function SourceText({ text, selectedQuote }) {
+  if (!selectedQuote) return <>{text}</>;
+  const start = text.indexOf(selectedQuote);
+  if (start < 0) return <>{text}</>;
+  const end = start + selectedQuote.length;
+  return <>{text.slice(0, start)}<mark>{text.slice(start, end)}</mark>{text.slice(end)}</>;
+}
+
+function buildDraft(decisions) {
+  return Object.fromEntries(decisions.map((decision) => [
+    decision.key,
+    decision.status === 'Confirmed' && decision.value?.trim() ? decision.value.trim() : 'To be confirmed.',
+  ]));
+}
+
+function copyText(text, onDone) {
+  if (!navigator.clipboard?.writeText) {
+    onDone(false);
+    return;
+  }
+  navigator.clipboard.writeText(text).then(onDone).catch(() => onDone(false));
+}
+
+export default function App() {
+  const [request, setRequest] = useState('');
+  const [analysis, setAnalysis] = useState(null);
+  const [draft, setDraft] = useState({});
+  const [questions, setQuestions] = useState([]);
+  const [checkedItems, setCheckedItems] = useState({});
+  const [selectedQuote, setSelectedQuote] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [mode, setMode] = useState('local');
+  const [disabled, setDisabled] = useState(false);
+  const [copied, setCopied] = useState('');
+  const [navOpen, setNavOpen] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/health').then((response) => response.json()).then((health) => {
+      setMode(health.mode || 'local');
+      setDisabled(!health.analysisEnabled);
+    }).catch(() => setError('The review service is not reachable. Start the local API, then try again.'));
+  }, []);
+
+  const confirmedCount = useMemo(() => analysis?.decisions.filter((item) => item.status === 'Confirmed').length || 0, [analysis]);
+  const unclearCount = useMemo(() => analysis?.decisions.filter((item) => item.status === 'Unclear').length || 0, [analysis]);
+  const missingCount = useMemo(() => analysis?.decisions.filter((item) => item.status === 'Missing').length || 0, [analysis]);
+  const checklist = useMemo(() => {
+    if (!analysis) return [];
+    const extracted = analysis.points.filter((item) => item.status === 'Confirmed' && item.category === 'Deliverable');
+    if (extracted.length) return extracted.map((item, index) => ({ id: item.id || `deliverable-${index}`, label: item.value || item.title, evidence: item.evidence }));
+    const deliverable = analysis.decisions.find((item) => item.key === 'deliverables');
+    if (deliverable?.status === 'Confirmed') return [{ id: 'deliverable-confirmed', label: deliverable.value, evidence: deliverable.evidence }];
+    return [];
+  }, [analysis]);
+
+  async function submitRequest(event) {
+    event?.preventDefault();
+    if (!request.trim()) {
+      setError('Paste the project request before starting a review.');
+      return;
+    }
+    setLoading(true);
+    setError('');
+    setAnalysis(null);
+    setSelectedQuote('');
+    try {
+      const response = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ request }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || 'The review could not be completed.');
+      setAnalysis(payload);
+      setMode(payload.mode || 'local');
+      setDraft(buildDraft(payload.decisions));
+      const priorityRank = { High: 0, Medium: 1, Low: 2 };
+      setQuestions(payload.decisions.filter((item) => item.status !== 'Confirmed')
+        .map((item) => ({ key: item.key, text: QUESTION_TEXT[item.key], priority: PRIORITY[item.key] }))
+        .sort((a, b) => priorityRank[a.priority] - priorityRank[b.priority])
+        .slice(0, 5));
+      setCheckedItems({});
+      window.setTimeout(() => document.getElementById('review-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    } catch (problem) {
+      setError(problem.message || 'The review could not be completed.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function updateRequest(value) {
+    setRequest(value);
+    if (analysis) {
+      setAnalysis(null);
+      setDraft({});
+      setQuestions([]);
+      setSelectedQuote('');
+    }
+  }
+
+  function copyBrief() {
+    const body = [
+      'PROJECT BRIEF',
+      ...analysis.decisions.map((decision) => `${decision.label}: ${draft[decision.key] || 'To be confirmed.'}`),
+      '',
+      'DELIVERABLES CHECKLIST',
+      ...(checklist.length ? checklist.map((item) => `${checkedItems[item.id] ? '[x]' : '[ ]'} ${item.label}`) : ['[ ] To be confirmed.']),
+    ].join('\n');
+    copyText(body, (success = true) => setCopied(success ? 'brief' : 'failed'));
+  }
+
+  function copyQuestions() {
+    const body = questions.map((question, index) => `${index + 1}. ${question.text}`).join('\n');
+    copyText(body || 'No open client questions.', (success = true) => setCopied(success ? 'questions' : 'failed'));
+  }
+
+  const statusLine = mode === 'ai' ? 'AI review · two bounded passes' : 'Local review · conservative rules';
+  const currentStatusLine = analysis?.mode === 'ai' && analysis.redactedSecrets ? 'AI review · obvious credentials masked before submit' : statusLine;
+
+  return <div className="app-shell">
+    <header className="topbar">
+      <a className="brand" href="#top" aria-label="BriefReady home">
+        <span className="brand-mark"><Icon name="check" size={19} /></span>
+        <span>Brief<span>Ready</span></span>
+      </a>
+      <button className={`menu-button ${navOpen ? 'menu-open' : ''}`} type="button" aria-expanded={navOpen} aria-controls="site-navigation" aria-label={navOpen ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setNavOpen((open) => !open)}><span /><span /></button>
+      <nav id="site-navigation" className={`site-nav ${navOpen ? 'nav-open' : ''}`} aria-label="Main navigation">
+        <a href="#features" onClick={() => setNavOpen(false)}>Features</a><a href="#process" onClick={() => setNavOpen(false)}>How it works</a><a href="#principles" onClick={() => setNavOpen(false)}>Principles</a><a href="#faq" onClick={() => setNavOpen(false)}>FAQ</a>
+        <a className="nav-cta" href="#workspace" onClick={() => setNavOpen(false)}>Try BriefReady <Icon name="arrow" size={14} /></a>
+      </nav>
+    </header>
+
+    <main id="top" className="page-wrap">
+      <section className="hero-section">
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="eyebrow-line" />CLARITY BEFORE COMMITMENT</div>
+          <h1>Turn a loose request into a <em>clear brief.</em></h1>
+          <p>See what the client actually asked for, what still needs a decision, and what to ask next — before anyone starts guessing.</p>
+          <div className="hero-actions"><a className="primary-button hero-primary" href="#workspace">Review a request <Icon name="arrow" size={17} /></a><a className="secondary-button" href="#process">See how it works</a></div>
+          <div className="hero-metrics"><div><b>01</b><span>request at a time</span></div><i /><div><b>07</b><span>scope areas checked</span></div><i /><div><b>00</b><span>auto-sent messages</span></div></div>
+          <div className="hero-trust"><Icon name="shield" size={16} /><span>Human reviewed by design. No saved request history.</span></div>
+        </div>
+        <div className="hero-product" aria-label="Illustrative BriefReady review preview">
+          <div className="browser-bar"><div className="window-dots"><i /><i /><i /></div><span>briefready / review</span><span className="browser-lock"><Icon name="shield" size={13} /></span></div>
+          <div className="preview-head"><div><span className="preview-overline">EXAMPLE REQUEST</span><strong>Website project</strong></div><span className="preview-state"><i />First pass</span></div>
+          <div className="preview-columns">
+            <div className="preview-source"><span className="preview-column-label">ORIGINAL MESSAGE</span><p>“Build a <mark>modern</mark> website <mark>quickly</mark>.”</p><span className="preview-source-caption">The original wording stays in view.</span></div>
+            <div className="preview-review"><span className="preview-column-label">BRIEFREADY REVIEW</span><div className="preview-line"><span className="preview-status confirmed-status" /><div><b>Website</b><small>Confirmed · source linked</small></div><Icon name="arrow" size={13} /></div><div className="preview-line"><span className="preview-status unclear-status" /><div><b>“Modern”</b><small>Unclear · define the look</small></div><Icon name="arrow" size={13} /></div><div className="preview-line"><span className="preview-status missing-status" /><div><b>Launch date</b><small>Missing · ask the client</small></div><Icon name="arrow" size={13} /></div></div>
+          </div>
+          <div className="preview-foot"><span><Icon name="check" size={14} />No assumptions added to the draft</span><span className="preview-demo-label">ILLUSTRATIVE</span></div>
+        </div>
+      </section>
+
+      <section id="workspace" className="intake-card" aria-labelledby="request-heading">
+        <div className="intake-heading">
+          <div className="section-number">01</div>
+          <div><h2 id="request-heading">Start with their words.</h2><p>Paste one request from a chat, email or project post.</p></div>
+          <button className="sample-button" type="button" onClick={() => { updateRequest(SAMPLE_REQUEST); setError(''); }}><Icon name="plus" size={15} />Load example</button>
+        </div>
+        <form onSubmit={submitRequest}>
+          <label className="sr-only" htmlFor="project-request">Project request</label>
+          <textarea id="project-request" value={request} onChange={(event) => updateRequest(event.target.value)} placeholder={'For example: “Build a modern website quickly.”\n\nPaste the full message here. BriefReady will keep the original wording visible while it reviews.'} maxLength={12_000} />
+          <div className="intake-footer">
+            <div className="privacy-hint"><Icon name="shield" size={16} /><span>{mode === 'ai' ? 'Sent to the configured AI provider only when you choose Review. Obvious key-like credentials are masked first.' : 'Local rule review is active. The request is not saved by BriefReady.'}</span></div>
+            <div className="action-area">
+              <span className="character-count">{request.length.toLocaleString()} / 12,000</span>
+              <button className="primary-button" type="submit" disabled={loading || disabled}>
+                {loading ? <><span className="spinner" />Reviewing request</> : <>Review this request <Icon name="arrow" size={17} /></>}
+              </button>
+            </div>
+          </div>
+        </form>
+        {disabled && <div className="inline-warning" role="status">Reviews are temporarily paused by the server.</div>}
+        {error && <div className="inline-error" role="alert">{error}</div>}
+      </section>
+
+      <section id="formats" className="before-review" aria-label="Request formats">
+        <span className="format-caption">ONE PASTED REQUEST CAN START AS</span>
+        <div className="format-list"><span>EMAIL</span><i /><span>CHAT</span><i /><span>JOB POST</span><i /><span>MEETING NOTES</span><i /><span>CLIENT OUTLINE</span><i /><span>HANDOFF TEXT</span><a className="format-action" href="#workspace">Try it <Icon name="arrow" size={13} /></a></div>
+      </section>
+
+      {analysis && <section id="review-results" className="results-section">
+        <div className="results-heading">
+          <div><div className="eyebrow"><span className="eyebrow-line" />02 · REVIEW THE REQUEST</div><h2>Your first-pass review</h2><p>Check each interpretation against its source phrase before sharing the draft.</p></div>
+          <button className="quiet-button" type="button" onClick={() => { setAnalysis(null); setDraft({}); setQuestions([]); setCheckedItems({}); }}><Icon name="refresh" size={16} />Start over</button>
+        </div>
+        <div className="summary-strip">
+          <div className="summary-title"><span className="summary-icon"><Icon name="check" size={18} /></span><div><strong>Review complete</strong><span>{currentStatusLine}</span></div></div>
+          <div className="summary-counts"><div><b className="count-confirmed">{confirmedCount}</b><span>confirmed</span></div><div><b className="count-unclear">{unclearCount}</b><span>unclear</span></div><div><b className="count-missing">{missingCount}</b><span>missing</span></div></div>
+        </div>
+
+        <div className="review-grid">
+          <section className="source-card">
+            <div className="card-kicker"><span className="tiny-label">SOURCE</span><span className="source-kept"><span />Original wording kept</span></div>
+            <h3>The request</h3>
+            <div className="source-body"><SourceText text={request} selectedQuote={selectedQuote} /></div>
+            <div className="source-foot"><Icon name="arrow" size={14} />Select any quote on the right to find it here.</div>
+          </section>
+
+          <section className="review-card">
+            <div className="review-card-head"><div><span className="tiny-label">EVIDENCE LEDGER</span><h3>What the request settles</h3></div><span className="review-card-note">Click a quote to trace it</span></div>
+            <div className="decision-grid">
+              {analysis.decisions.map((decision) => <article className="decision-item" key={decision.key}>
+                <div className="decision-top"><span className="decision-label">{decision.label}</span><StatusBadge status={decision.status} /></div>
+                <p className={decision.status === 'Confirmed' ? '' : 'muted-value'}>{decision.status === 'Confirmed' ? decision.value : decision.status === 'Unclear' ? 'Needs clarification' : 'Not stated'}</p>
+                {decision.evidence?.length > 0 ? <div className="citation-list">{decision.evidence.map((quote, index) => <Citation key={`${decision.key}-${index}`} quote={quote} onSelect={setSelectedQuote} active={selectedQuote === quote} />)}</div> : <span className="decision-note">{decision.note || 'No source phrase was provided.'}</span>}
+              </article>)}
+            </div>
+            {analysis.points.length > 0 && <div className="signals-wrap">
+              <div className="signals-title"><span className="tiny-label">REQUEST SIGNALS</span><span>Specific wording to review</span></div>
+              <div className="signal-list">{analysis.points.map((point, index) => <article className="signal-item" key={point.id || `${point.title}-${index}`}>
+                <div className="signal-meta"><StatusBadge status={point.status} /><span>{point.category}</span></div>
+                <div className="signal-copy"><strong>{point.title}</strong>{point.value && <span>{point.value}</span>}{point.note && <small>{point.note}</small>}</div>
+                {point.evidence?.map((quote, quoteIndex) => <Citation key={`${index}-${quoteIndex}`} quote={quote} onSelect={setSelectedQuote} active={selectedQuote === quote} />)}
+              </article>)}</div>
+            </div>}
+          </section>
+        </div>
+
+        <section className="output-section">
+          <div className="output-heading"><div><div className="eyebrow"><span className="eyebrow-line" />03 · MAKE IT YOURS</div><h2>Editable draft</h2><p>Only confirmed details are filled in. Edit any field before copying.</p></div><button className="primary-button compact-button" type="button" onClick={copyBrief}><Icon name="copy" size={16} />{copied === 'brief' ? 'Copied brief' : 'Copy brief + checklist'}</button></div>
+          <div className="output-grid">
+            <section className="brief-editor card-surface">
+              <div className="subcard-heading"><div><span className="tiny-label">WORKING DOCUMENT</span><h3>Project brief</h3></div><span className="editable-label"><span className="edit-pencil">✎</span>Editable</span></div>
+              <div className="brief-fields">{analysis.decisions.map((decision) => {
+                const filled = decision.status === 'Confirmed';
+                return <label className="brief-field" key={decision.key}>
+                  <span>{decision.label}<span className={`field-state ${filled ? 'field-confirmed' : ''}`}>{filled ? 'Confirmed' : 'To be confirmed'}</span></span>
+                  <textarea value={draft[decision.key] || 'To be confirmed.'} onChange={(event) => setDraft((current) => ({ ...current, [decision.key]: event.target.value }))} rows={decision.key === 'deliverables' || decision.key === 'features' ? 2 : 1} aria-label={decision.label} />
+                </label>;
+              })}</div>
+              <div className="human-review-note"><Icon name="shield" size={16} /><span>This is a draft for your review. Check the source and edit any interpretation before sending.</span></div>
+            </section>
+
+            <div className="output-side">
+              <section className="checklist-card card-surface">
+                <div className="subcard-heading"><div><span className="tiny-label">DELIVERY</span><h3>Checklist</h3></div><span className="list-count">{checklist.length ? `${checklist.length} item${checklist.length === 1 ? '' : 's'}` : 'Awaiting scope'}</span></div>
+                {checklist.length ? <ul className="checklist">{checklist.map((item) => <li key={item.id}><label><input type="checkbox" checked={Boolean(checkedItems[item.id])} onChange={(event) => setCheckedItems((current) => ({ ...current, [item.id]: event.target.checked }))} /><span className="custom-check"><Icon name="check" size={13} /></span><span>{item.label}</span></label><div className="check-citations">{item.evidence?.map((quote, index) => <Citation key={index} quote={quote} onSelect={setSelectedQuote} active={selectedQuote === quote} />)}</div></li>)}</ul> : <div className="empty-checklist"><span className="empty-icon"><Icon name="plus" size={18} /></span><div><strong>No confirmed deliverables yet</strong><p>Ask the client to settle the scope before adding checklist items.</p></div></div>}
+              </section>
+
+              <section className="questions-card card-surface">
+                <div className="subcard-heading"><div><span className="tiny-label">NEXT CONVERSATION</span><h3>Questions for the client</h3></div><button className="icon-copy" type="button" onClick={copyQuestions} aria-label="Copy client questions" title="Copy questions"><Icon name="copy" size={16} /></button></div>
+                {questions.length ? <ol className="question-list">{questions.map((question, index) => <li key={question.key}>
+                  <span className="question-index">{String(index + 1).padStart(2, '0')}</span>
+                  <div className="question-content"><textarea value={question.text} rows={2} onChange={(event) => setQuestions((current) => current.map((item) => item.key === question.key ? { ...item, text: event.target.value } : item))} aria-label={`Client question ${index + 1}`} /><span className={`priority priority-${question.priority.toLowerCase()}`}>{question.priority} priority</span></div>
+                </li>)}</ol> : <div className="all-set"><span><Icon name="check" size={16} /></span><p>No open decisions were found. Review the brief and ask any final questions you need.</p></div>}
+                <button className="text-copy-button" type="button" onClick={copyQuestions}><Icon name="copy" size={15} />{copied === 'questions' ? 'Copied questions' : 'Copy questions'}</button>
+              </section>
+            </div>
+          </div>
+          {copied === 'failed' && <div className="copy-error" role="status">Clipboard access is unavailable. Select and copy the text from the editable fields.</div>}
+        </section>
+        <footer className="results-footnote"><Icon name="shield" size={16} /><span>Human review stays in the loop. BriefReady doesn’t send messages, decide scope or save this request.</span></footer>
+      </section>}
+
+      <section id="features" className="landing-section feature-section">
+        <div className="section-opener"><div><div className="eyebrow"><span className="eyebrow-line" />A REVIEW WITH RECEIPTS</div><h2>Keep the source<br />close to the scope.</h2></div><a className="section-link" href="#workspace">Try the review <Icon name="arrow" size={16} /></a></div>
+        <div className="feature-rows">
+          <article className="feature-row">
+            <div className="feature-copy"><span className="feature-index">01 / TRACE</span><h3>Every clear point<br />has a source phrase.</h3><p>Confirmed and unclear items link back to an exact quote. See what the request says before deciding what it means.</p><a href="#workspace" className="inline-link">Review a request <Icon name="arrow" size={14} /></a></div>
+            <div className="feature-visual evidence-visual"><div className="visual-label">EVIDENCE LINK</div><div className="evidence-source"><span className="micro-label">ORIGINAL WORDING</span><p>“Build a <mark>5-page site</mark> with a contact form.”</p></div><div className="evidence-connector"><span /><i /></div><div className="evidence-result"><StatusBadge status="Confirmed" /><strong>Page count · 5</strong><span><Icon name="arrow" size={13} /> “5-page site”</span></div><div className="visual-caption">Click a quote to find the words in context.</div></div>
+          </article>
+          <article className="feature-row feature-reverse">
+            <div className="feature-copy"><span className="feature-index">02 / ABSTAIN</span><h3>Unknown stays<br />visibly unknown.</h3><p>“Modern” is not a design direction. “Quickly” is not a date. Unclear and missing details become decisions for the client.</p><a href="#principles" className="inline-link">See the three states <Icon name="arrow" size={14} /></a></div>
+            <div className="feature-visual ambiguity-visual"><div className="visual-label">NO SILENT ASSUMPTIONS</div><div className="ambiguity-quote">“Build a <span>modern</span> site <span>quickly.</span>”</div><div className="ambiguity-rows"><div><span className="preview-status unclear-status" /><strong>Visual direction</strong><b>Unclear</b></div><div><span className="preview-status unclear-status" /><strong>Launch timing</strong><b>Unclear</b></div><div><span className="preview-status missing-status" /><strong>Acceptance checks</strong><b>Missing</b></div></div><div className="visual-caption">A question is safer than an invented answer.</div></div>
+          </article>
+          <article className="feature-row">
+            <div className="feature-copy"><span className="feature-index">03 / HAND OFF</span><h3>Make a useful draft.<br />Then make it yours.</h3><p>Edit the brief, check off confirmed deliverables and tune a short question list. Copy when you are ready to continue the conversation.</p><a href="#workspace" className="inline-link">Build an editable brief <Icon name="arrow" size={14} /></a></div>
+            <div className="feature-visual output-visual"><div className="visual-label">EDITABLE DRAFT</div><div className="mini-document-head"><span><Icon name="check" size={15} /></span><div><strong>Project brief</strong><small>Draft · review before sharing</small></div><span className="mini-edit-mark">EDIT</span></div><div className="mini-field"><span>DELIVERABLE</span><b>5-page site</b></div><div className="mini-field"><span>DEADLINE</span><b className="mini-tbc">To be confirmed</b></div><div className="mini-document-foot"><span>☑ 5-page site</span><span>Copy brief ↗</span></div><div className="visual-caption">Confirmed details only. Open fields stay marked.</div></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="process" className="landing-section process-section">
+        <div className="section-opener"><div><div className="eyebrow"><span className="eyebrow-line" />FROM MESSAGE TO NEXT STEP</div><h2>Three passes through<br />one small workflow.</h2></div><a className="section-link" href="#workspace">Start with a request <Icon name="arrow" size={16} /></a></div>
+        <div className="process-steps">
+          <article><span className="process-number">01</span><div className="process-rule" /><h3>Paste</h3><p>Bring in one informal request. Keep the original wording beside the review.</p><span className="process-tag">ONE INPUT</span></article>
+          <article><span className="process-number">02</span><div className="process-rule" /><h3>Check</h3><p>Trace stated scope, mark unclear language and surface decisions the request leaves open.</p><span className="process-tag">EVIDENCE FIRST</span></article>
+          <article><span className="process-number">03</span><div className="process-rule" /><h3>Clarify</h3><p>Edit the brief and questions. You choose what to copy and what to send.</p><span className="process-tag">HUMAN HANDOFF</span></article>
+        </div>
+      </section>
+
+      <section id="principles" className="landing-section principles-section">
+        <div className="principles-intro"><div><div className="eyebrow"><span className="eyebrow-line" />THE EVIDENCE RULE</div><h2>Three labels.<br />Three different meanings.</h2></div><p>BriefReady uses the same status language throughout the review, so a missing answer never looks like an agreed requirement.</p></div>
+        <div className="principle-cards">
+          <article className="principle-card"><div className="principle-top"><StatusBadge status="Confirmed" /><span>01</span></div><h3>The request says it.</h3><p>A requirement is explicit and includes an exact phrase so you can check its context.</p><div className="principle-example"><span>Example</span><b>“5-page site”</b><small>→ Page count: 5</small></div></article>
+          <article className="principle-card"><div className="principle-top"><StatusBadge status="Unclear" /><span>02</span></div><h3>The words need detail.</h3><p>The request mentions something, but leaves room for different interpretations or conflicting candidates.</p><div className="principle-example"><span>Example</span><b>“modern”</b><small>→ Ask what style they mean</small></div></article>
+          <article className="principle-card"><div className="principle-top"><StatusBadge status="Missing" /><span>03</span></div><h3>The request is silent.</h3><p>No supporting phrase exists. The brief keeps the field open and the question visible.</p><div className="principle-example"><span>Example</span><b>No acceptance criteria</b><small>→ Ask what “done” means</small></div></article>
+        </div>
+      </section>
+
+      <section id="scope" className="landing-section scope-section">
+        <div className="section-opener"><div><div className="eyebrow"><span className="eyebrow-line" />SMALL BY DESIGN</div><h2>Useful before it<br />gets complicated.</h2></div><a className="section-link" href="#faq">Read the boundaries <Icon name="arrow" size={16} /></a></div>
+        <div className="scope-cards">
+          <article><span className="scope-symbol">01</span><h3>One request</h3><p>Paste one project message and produce one review at a time.</p></article>
+          <article><span className="scope-symbol">02</span><h3>One editable draft</h3><p>Revise the scope, checklist and client questions before copying.</p></article>
+          <article><span className="scope-symbol">03</span><h3>One human decision</h3><p>You stay in control of interpretation, approval and the next message.</p></article>
+        </div>
+        <div className="scope-note"><Icon name="shield" size={16} /><span>No accounts, saved projects, email or project-management connections, or automatic sending in this MVP.</span></div>
+      </section>
+
+      <section id="faq" className="landing-section faq-section">
+        <div className="section-opener"><div><div className="eyebrow"><span className="eyebrow-line" />A FEW GOOD QUESTIONS</div><h2>Before you paste<br />the next request.</h2></div><a className="section-link" href="#workspace">Try BriefReady <Icon name="arrow" size={16} /></a></div>
+        <div className="faq-list">
+          <details><summary>What counts as a confirmed requirement?<span className="faq-plus" /></summary><p>A requirement the request states directly. Each confirmed point includes a quote from the original text so you can check the interpretation in context.</p></details>
+          <details><summary>What happens to unclear wording?<span className="faq-plus" /></summary><p>It stays marked Unclear and is paired with the phrase that needs clarification. The generated brief does not turn it into an agreed detail.</p></details>
+          <details><summary>Does BriefReady decide the scope for me?<span className="faq-plus" /></summary><p>No. It drafts from confirmed details, leaves unresolved fields as “To be confirmed,” and suggests questions for you to edit.</p></details>
+          <details><summary>Is my request stored or sent to the client?<span className="faq-plus" /></summary><p>BriefReady does not save request text or auto-send messages. In AI mode, the text is sent to the configured model provider for analysis. Review that provider’s data settings before pasting sensitive information.</p></details>
+          <details><summary>Can I use it without an AI key?<span className="faq-plus" /></summary><p>Yes. Local mode uses conservative text rules and is intentionally narrower. It may miss paraphrases, so check the source and ask follow-up questions.</p></details>
+          <details><summary>Does it connect to email or project tools?<span className="faq-plus" /></summary><p>No. The MVP works with one pasted request and uses copying as its only handoff.</p></details>
+        </div>
+      </section>
+
+      <section className="closing-section">
+        <div className="closing-mark"><Icon name="check" size={22} /></div>
+        <div className="closing-copy"><span className="eyebrow">THE NEXT STEP IS A QUESTION</span><h2>Make the brief<br />before the guesswork.</h2></div>
+        <div className="closing-actions"><a href="#workspace" className="closing-primary">Review a request <Icon name="arrow" size={16} /></a><a href="#features" className="closing-secondary">See the product <Icon name="arrow" size={16} /></a></div>
+      </section>
+    </main>
+
+    <footer className="site-footer">
+      <div className="footer-brand"><a className="brand" href="#top"><span className="brand-mark"><Icon name="check" size={18} /></span><span>Brief<span>Ready</span></span></a><p>Clearer project starts, one request at a time.</p><span className="footer-mode"><span className="live-dot" />{statusLine}</span></div>
+      <div className="footer-column"><span>EXPLORE</span><a href="#features">Features</a><a href="#process">How it works</a><a href="#principles">The evidence rule</a></div>
+      <div className="footer-column"><span>USE IT</span><a href="#workspace">Review a request</a><a href="#scope">MVP scope</a><a href="#faq">Questions</a></div>
+      <div className="footer-column"><span>PRIVACY</span><a href="#faq">Request handling</a><a href="#scope">Product boundaries</a><a href="#top">Back to top ↑</a></div>
+      <div className="footer-bottom"><span>BriefReady · Human-reviewed project briefs</span><span>No request history · no auto-send</span></div>
+    </footer>
+  </div>;
+}
