@@ -26,13 +26,13 @@ The supplied brief uses secondary survey findings as evidence of the problem and
 - Build brief fields only from Confirmed details. Every unresolved field starts as `To be confirmed`.
 - Keep the original request beside the review and highlight a cited phrase when selected.
 - Let users edit and copy the brief, checklist and questions.
-- Use a server-side, two-pass OpenAI Responses API review when an API key is configured. With no key, use a clearly identified conservative local heuristic review.
+- Use a server-side, two-pass Adaption Labs Responses API review when an Adaption API key is configured. With no key, use a clearly identified conservative local heuristic review.
 
 ### Architecture and design decisions
 
 - **React + Vite:** fast, responsive single-page interface with no account or persistence layer.
 - **Node HTTP API:** keeps provider credentials off the browser, enforces input limits and throttling, and can run locally. `api/` exposes the same analysis service as Vercel serverless functions.
-- **OpenAI Responses API + strict JSON Schema:** bounded extraction and verification passes, with no tools or open-ended agent loop. `store: false` is used for the request.
+- **Adaption Labs Responses API:** the OpenAI JavaScript SDK is pointed at Adaption’s Responses-compatible endpoint. Two bounded passes use no tools, request `store: false`, and return JSON under a server-defined contract.
 - **Zod evidence gate:** validates response shape and exact source quote matches. Invalid evidence cannot remain Confirmed. Obvious API tokens, private-key blocks and credential assignments are masked before model submission. The user still reviews meaning before copying.
 - **No database:** request text is held in browser memory for the active page only and is not written to application logs or storage.
 - **Clipboard API:** copying is the only handoff in this MVP.
@@ -49,7 +49,7 @@ The supplied brief uses secondary survey findings as evidence of the problem and
 
 ### Responsible design and known limits
 
-The UI discloses whether analysis is local or sent to the configured model provider. Do not paste secrets or sensitive personal information. Provider retention and data handling depend on the API account settings; `store: false` does not claim zero retention. The API limits request size, per-IP rate, concurrent analyses and daily process-level calls. In-memory limits reset on restart and are not a substitute for an edge gateway or provider billing limit in a multi-instance deployment. `BRIEFREADY_DISABLED=true` is the emergency switch.
+The UI discloses whether analysis is local or sent to Adaption. Do not paste secrets or sensitive personal information. `store: false` and `agentic_memory: false` prevent response storage and memory use for these calls; they are not a blanket claim about provider data handling. Review Adaption’s account settings and policies. The API limits request size, per-IP rate, concurrent analyses and daily process-level reviews. In-memory limits reset on restart and are not a substitute for an edge gateway or provider billing limit in a multi-instance deployment. `BRIEFREADY_DISABLED=true` is the emergency switch.
 
 The local analyzer is intentionally narrow and may miss paraphrases. The AI review can still misread language even when a quote matches. Users must compare the interpretation with the source. Primary user research, a labeled edge-case set and measured false-confirmation/abstention rates remain future validation work.
 
@@ -62,16 +62,17 @@ npm install
 npm run dev
 ```
 
-The app opens at `http://localhost:5173`. Without an API key it runs the local review mode. To enable AI analysis, copy `.env.example` to `.env` and set `OPENAI_API_KEY`. Keep the key server-side; never add it to a `VITE_` variable.
+The app opens at `http://localhost:5173`. Without an API key it runs the local review mode. To enable AI analysis, copy `.env.example` to `.env` and set `ADAPTION_API_KEY`. Keep the key server-side; never add it to a `VITE_` variable.
 
 ```env
-OPENAI_API_KEY=your_server_side_key
-OPENAI_MODEL=gpt-6.2-sol
+ADAPTION_API_KEY=your_server_side_key
+ADAPTION_MODEL=qwen3.5-397b
+ADAPTION_BASE_URL=https://api.prod.adaptionlabs.ai/api/v1
 BRIEFREADY_DISABLED=false
 BRIEFREADY_MAX_REQUESTS_PER_DAY=250
 ```
 
-The model name can be changed to a model available to your API project. `npm run dev` starts the Vite UI and local Node API. `npm run build` creates the static client bundle. For Vercel, deploy the repository with the environment variables above; the `/api/analyze` and `/api/health` functions are provided.
+The model name can be changed to a hosted model available to your Adaption API key; availability can vary by key. The default model is the one used in Adaption’s hosted-model quickstart. `npm run dev` starts the Vite UI and local Node API. `npm run build` creates the static client bundle. For Vercel, deploy the repository with the environment variables above; the `/api/analyze` and `/api/health` functions are provided.
 
 ## Project map
 

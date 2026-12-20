@@ -81,28 +81,29 @@ function redactLikelySecrets(text) {
 
 let client;
 function getClient() {
-  if (!client) client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 18_000, maxRetries: 0 });
+  if (!client) client = new OpenAI({
+    apiKey: process.env.ADAPTION_API_KEY,
+    baseURL: process.env.ADAPTION_BASE_URL || 'https://api.prod.adaptionlabs.ai/api/v1',
+    timeout: 18_000,
+    maxRetries: 0,
+  });
   return client;
 }
 
 async function modelPass(input, stage) {
   const response = await getClient().responses.create({
-    model: process.env.OPENAI_MODEL || 'gpt-6.2-sol',
-    instructions: `${SYSTEM_INSTRUCTIONS}\n\nPass: ${stage}`,
+    model: process.env.ADAPTION_MODEL || 'qwen3.5-397b',
+    instructions: `${SYSTEM_INSTRUCTIONS}\n\nOutput must match this JSON Schema exactly:\n${JSON.stringify(OUTPUT_SCHEMA)}\n\nPass: ${stage}`,
     input,
     store: false,
+    agentic_memory: false,
+    tools: [],
+    tool_choice: 'none',
     max_output_tokens: 3_500,
-    text: {
-      format: {
-        type: 'json_schema',
-        name: 'briefready_review',
-        strict: true,
-        schema: OUTPUT_SCHEMA,
-      },
-    },
   });
   if (!response.output_text) throw new Error('The review service returned no structured result.');
-  return AnalysisSchema.parse(JSON.parse(response.output_text));
+  const output = response.output_text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  return AnalysisSchema.parse(JSON.parse(output));
 }
 
 function verifiedEvidence(source, evidence) {
@@ -147,7 +148,7 @@ export async function analyzeRequest(source) {
     error.statusCode = 413;
     throw error;
   }
-  if (!process.env.OPENAI_API_KEY?.trim()) {
+  if (!process.env.ADAPTION_API_KEY?.trim()) {
     return { ...analyzeLocally(source), mode: 'local' };
   }
 

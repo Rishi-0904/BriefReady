@@ -37,7 +37,7 @@ function consumeRate(ip, now = Date.now()) {
 
 export function getHealth() {
   return {
-    mode: process.env.OPENAI_API_KEY?.trim() ? 'ai' : 'local',
+    mode: process.env.ADAPTION_API_KEY?.trim() ? 'ai' : 'local',
     analysisEnabled: !isDisabled(),
     maxRequestChars: MAX_REQUEST_CHARS,
   };
@@ -47,7 +47,7 @@ export async function runAnalysis(body, request) {
   if (isDisabled()) return { status: 503, body: { error: 'BriefReady reviews are temporarily paused.' } };
   const ip = getClientIp(request);
   if (!consumeRate(ip)) return { status: 429, body: { error: 'Too many requests. Please wait a few minutes and try again.' } };
-  if (process.env.OPENAI_API_KEY?.trim()) {
+  if (process.env.ADAPTION_API_KEY?.trim()) {
     const today = new Date().toISOString().slice(0, 10);
     if (today !== dailyDate) {
       dailyDate = today;
