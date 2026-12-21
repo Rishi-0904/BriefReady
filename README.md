@@ -95,7 +95,7 @@ BRIEFREADY_DISABLED=false
 BRIEFREADY_MAX_REQUESTS_PER_DAY=250
 ```
 
-The model name can be changed to a hosted model available to your Adaption API key; availability can vary by key. The default model is the one used in Adaption’s hosted-model quickstart. `npm run dev` starts the Vite UI and local Node API. `npm run build` creates the static client bundle. For Vercel, deploy the repository with the environment variables above; the `/api/analyze` and `/api/health` functions are provided.
+The model name can be changed to a hosted model available to your Adaption API key; availability can vary by key. The default model is the one used in Adaption’s hosted-model quickstart. `npm run dev` starts the Vite UI and local Node API. `npm run build` creates the static client bundle. For Vercel, use the Vite preset with the repository root and set the server-side environment variables above in the project settings. `/api/analyze` and `/api/health` are provided; the analysis function sets a 300-second maximum to cover the two sequential provider calls. Add the key separately to Preview and Production environments, then deploy and verify `/api/health` plus one full review.
 
 ## Project map
 

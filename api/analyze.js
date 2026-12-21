@@ -1,5 +1,7 @@
 import { runAnalysis } from '../server/guardrails.js';
 
+export const maxDuration = 300;
+
 export default async function handler(request, response) {
   response.setHeader('Cache-Control', 'no-store');
   response.setHeader('X-Content-Type-Options', 'nosniff');
