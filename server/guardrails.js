@@ -91,14 +91,16 @@ export async function runAnalysis(body, request) {
   } catch (error) {
     const status = error.statusCode || 502;
     if (status >= 500) {
-      const upstreamStatus = Number(error?.status || error?.statusCode) || 'none';
       const cause = error?.cause?.cause || error?.cause;
       const responseStatus = safeDiagnostic(error?.responseStatus);
       const code = safeDiagnostic(error?.code);
       const causeName = safeDiagnostic(cause?.name);
       const causeCode = safeDiagnostic(cause?.code);
       const message = error?.name === 'Error' ? safeDiagnostic(error?.message) : 'withheld';
-      process.stderr.write(`BriefReady analysis failed: name=${safeDiagnostic(error?.name, 'Error')} upstream=${upstreamStatus} response=${responseStatus} code=${code} cause=${causeName} causeCode=${causeCode} message=${message}\n`);
+      const stage = safeDiagnostic(error?.briefReadyStage);
+      const elapsedMs = Number(error?.briefReadyElapsedMs) || 'none';
+      const httpStatus = Number(error?.status || error?.httpStatus) || 'none';
+      process.stderr.write(`BriefReady analysis failed: stage=${stage} elapsedMs=${elapsedMs} name=${safeDiagnostic(error?.name, 'Error')} httpStatus=${httpStatus} completion=${responseStatus} code=${code} cause=${causeName} causeCode=${causeCode} message=${message}\n`);
     }
     return {
       status,

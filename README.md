@@ -68,6 +68,7 @@ The app opens at `http://localhost:5173`. Without an API key it runs the local r
 ADAPTION_API_KEY=your_server_side_key
 ADAPTION_MODEL=qwen3.5-397b
 ADAPTION_BASE_URL=https://api.prod.adaptionlabs.ai/api/v1
+ADAPTION_TIMEOUT_MS=120000
 BRIEFREADY_DISABLED=false
 BRIEFREADY_MAX_REQUESTS_PER_DAY=250
 ```
