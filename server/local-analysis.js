@@ -1,7 +1,8 @@
 import { DECISION_FIELDS } from './contracts.js';
 
 const FIELD_LABELS = new Map(DECISION_FIELDS);
-const VAGUE_TERMS = /\b(modern|simple|quickly|asap|soon|user[- ]friendly|intuitive|robust|beautiful|high[- ]quality|easy to use)\b/gi;
+const VAGUE_TERMS = /\b(modern|contemporary|sleek|clean|simple|quickly|asap|soon|user[- ]friendly|intuitive|robust|beautiful|high[- ]quality|easy to use)\b/gi;
+const RELATIVE_DATE_PATTERN = /\b(?:within (?:a|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:day|week|month)s?|in (?:a|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:day|week|month)s?|next week|this (?:week|month|friday|monday)|end of (?:the )?(?:week|month))\b/gi;
 const DATE_PATTERN = /\b(?:\d{1,2}\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{4}|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2},?\s+\d{4}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4})\b/gi;
 
 function makePoint(category, title, status, value, evidence, note = '') {
@@ -50,7 +51,8 @@ export function analyzeLocally(source) {
     points.push(makePoint('Responsibility', 'Stated responsibility', 'Confirmed', evidence, evidence));
     setDecision('responsibilities', 'Confirmed', evidence, evidence, 'Copied from the request.');
     if (/copy|content|image|asset|photo|text/i.test(evidence)) {
-      setDecision('content', 'Unclear', null, evidence, 'The request mentions content, but the final owner or timing may still need clarification.');
+      const suppliesContent = /\b(?:provide|supply|write|create|send|deliver)\b/i.test(evidence);
+      setDecision('content', suppliesContent ? 'Confirmed' : 'Unclear', suppliesContent ? evidence : null, evidence, suppliesContent ? 'A party explicitly offered to provide or create the content.' : 'The request mentions content, but the provider or approval owner may still need clarification.');
     }
   }
   const contentPhrase = source.match(/\b(?:copy|content|images|photos|assets|text)\b/i);
@@ -94,6 +96,19 @@ export function analyzeLocally(source) {
     } else {
       points.push(makePoint('Date', 'Conflicting date candidates', 'Unclear', null, evidence, 'Several date candidates appear near deadline language.'));
       decisions.deadline = { key: 'deadline', label: FIELD_LABELS.get('deadline'), status: 'Unclear', value: null, evidence, note: 'Several date candidates appear near deadline language.' };
+    }
+  }
+
+  let relativeDate;
+  RELATIVE_DATE_PATTERN.lastIndex = 0;
+  while ((relativeDate = RELATIVE_DATE_PATTERN.exec(source)) !== null) {
+    const start = Math.max(0, source.lastIndexOf('.', relativeDate.index) + 1);
+    const endCandidates = ['.', '!', '?', '\n'].map((mark) => source.indexOf(mark, relativeDate.index)).filter((index) => index >= 0);
+    const end = endCandidates.length ? Math.min(...endCandidates) : source.length;
+    const evidence = source.slice(start, end).trim();
+    points.push(makePoint('Date', 'Relative deadline needs an anchor date', 'Unclear', null, evidence, 'Relative timing does not establish a calendar date until the start date is known.'));
+    if (decisions.deadline.status !== 'Confirmed') {
+      decisions.deadline = { key: 'deadline', label: FIELD_LABELS.get('deadline'), status: 'Unclear', value: null, evidence: [evidence], note: 'Relative timing needs an agreed reference date.' };
     }
   }
 

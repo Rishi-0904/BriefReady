@@ -1,20 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import { assessReadiness, createProject, getQuestions, loadProjects, makeEmailDraft, reconcileReply, resolveChange, restoreRevision, saveDraftRevision, saveProjects } from './project-state.js';
 
 const SAMPLE_REQUEST = 'Build a 5-page website with a contact form. We can provide the copy. Launch deadline: 30 June 2027. Tracker launch deadline: 15 July 2027.';
-const QUESTION_TEXT = {
-  deliverables: 'Which exact deliverables should be included, and how many of each?',
-  features: 'Which features or user flows are essential for the first release?',
-  content: 'Who will provide and approve the final copy, images and other assets, and by when?',
-  deadline: 'What launch date and review milestones should we plan around?',
-  responsibilities: 'Who owns each input, approval and task on both sides?',
-  constraints: 'Are there budget, platform, technical or accessibility requirements to account for?',
-  acceptance: 'What observable checks will define completion and approval?',
-};
-const PRIORITY = {
-  deliverables: 'High', deadline: 'High', acceptance: 'High',
-  features: 'Medium', content: 'Medium', responsibilities: 'Medium', constraints: 'Medium',
-};
-
 function Icon({ name, size = 18 }) {
   const common = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
   const paths = {
@@ -34,8 +21,8 @@ function StatusBadge({ status }) {
   return <span className={`status-badge status-${status.toLowerCase()}`}><span className="status-dot" />{status}</span>;
 }
 
-function Citation({ quote, onSelect, active }) {
-  return <button className={`citation ${active ? 'citation-active' : ''}`} type="button" onClick={() => onSelect(quote)} title="Show this phrase in the original request">
+function Citation({ quote, sourceId, onSelect, active }) {
+  return <button className={`citation ${active ? 'citation-active' : ''}`} type="button" onClick={() => onSelect(quote, sourceId)} title="Show this phrase in its source message">
     <span className="quote-mark">“</span>{quote}<span className="quote-mark">”</span><Icon name="arrow" size={14} />
   </button>;
 }
@@ -64,6 +51,8 @@ function copyText(text, onDone) {
 }
 
 export default function App() {
+  const [projects, setProjects] = useState(() => loadProjects());
+  const [activeProjectId, setActiveProjectId] = useState(() => loadProjects()[0]?.id || null);
   const [request, setRequest] = useState('');
   const [analysis, setAnalysis] = useState(null);
   const [draft, setDraft] = useState({});
@@ -76,6 +65,34 @@ export default function App() {
   const [disabled, setDisabled] = useState(false);
   const [copied, setCopied] = useState('');
   const [navOpen, setNavOpen] = useState(false);
+  const [projectName, setProjectName] = useState('Client project');
+  const [reply, setReply] = useState('');
+  const [replyLoading, setReplyLoading] = useState(false);
+  const [selectedSourceId, setSelectedSourceId] = useState('');
+  const [emailDetail, setEmailDetail] = useState('concise');
+  const [emailSubject, setEmailSubject] = useState('');
+  const [emailBody, setEmailBody] = useState('');
+  const [storageWarning, setStorageWarning] = useState('');
+
+  const activeProject = projects.find((item) => item.id === activeProjectId) || null;
+
+  useEffect(() => {
+    if (projects.length && !saveProjects(projects)) setStorageWarning('Browser storage is unavailable or full. Export or copy this project before leaving.');
+    else setStorageWarning('');
+  }, [projects]);
+  useEffect(() => {
+    if (!activeProject) return;
+    setAnalysis(activeProject.analysis);
+    setQuestions(activeProject.questions || getQuestions(activeProject.analysis));
+    setRequest(activeProject.messages[0]?.text || '');
+    setProjectName(activeProject.name);
+    setDraft({ ...buildDraft(activeProject.analysis.decisions), ...(activeProject.userEdits || {}) });
+    setSelectedSourceId(activeProject.messages[0]?.id || '');
+    setSelectedQuote('');
+    setCheckedItems(activeProject.checkedItems || {});
+    setEmailSubject(activeProject.emailDraft?.subject || '');
+    setEmailBody(activeProject.emailDraft?.body || '');
+  }, [activeProjectId]);
 
   useEffect(() => {
     fetch('/api/health').then((response) => response.json()).then((health) => {
@@ -90,9 +107,9 @@ export default function App() {
   const checklist = useMemo(() => {
     if (!analysis) return [];
     const extracted = analysis.points.filter((item) => item.status === 'Confirmed' && item.category === 'Deliverable');
-    if (extracted.length) return extracted.map((item, index) => ({ id: item.id || `deliverable-${index}`, label: item.value || item.title, evidence: item.evidence }));
+    if (extracted.length) return extracted.map((item, index) => ({ id: item.id || `deliverable-${index}`, label: item.value || item.title, evidence: item.evidence, sourceId: item.sourceId }));
     const deliverable = analysis.decisions.find((item) => item.key === 'deliverables');
-    if (deliverable?.status === 'Confirmed') return [{ id: 'deliverable-confirmed', label: deliverable.value, evidence: deliverable.evidence }];
+    if (deliverable?.status === 'Confirmed') return [{ id: 'deliverable-confirmed', label: deliverable.value, evidence: deliverable.evidence, evidenceRefs: deliverable.evidenceRefs }];
     return [];
   }, [analysis]);
 
@@ -114,14 +131,14 @@ export default function App() {
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || 'The review could not be completed.');
-      setAnalysis(payload);
+      const project = createProject(projectName, request, payload);
+      setProjects((current) => [project, ...current.filter((item) => item.id !== project.id)]);
+      setActiveProjectId(project.id);
+      setSelectedSourceId(project.messages[0].id);
+      setAnalysis(project.analysis);
       setMode(payload.mode || 'local');
       setDraft(buildDraft(payload.decisions));
-      const priorityRank = { High: 0, Medium: 1, Low: 2 };
-      setQuestions(payload.decisions.filter((item) => item.status !== 'Confirmed')
-        .map((item) => ({ key: item.key, text: QUESTION_TEXT[item.key], priority: PRIORITY[item.key] }))
-        .sort((a, b) => priorityRank[a.priority] - priorityRank[b.priority])
-        .slice(0, 5));
+      setQuestions(project.questions);
       setCheckedItems({});
       window.setTimeout(() => document.getElementById('review-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
     } catch (problem) {
@@ -139,6 +156,103 @@ export default function App() {
       setQuestions([]);
       setSelectedQuote('');
     }
+  }
+
+  function selectProject(id) {
+    setActiveProjectId(id);
+    setError('');
+  }
+
+  function updateActiveProject(update) {
+    if (!activeProjectId) return;
+    setProjects((current) => current.map((item) => item.id === activeProjectId ? update(item) : item));
+  }
+
+  async function submitReply(event) {
+    event?.preventDefault();
+    if (!activeProject || !reply.trim()) return;
+    setReplyLoading(true);
+    setError('');
+    try {
+      const response = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ request: reply }) });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || 'The client response could not be reviewed.');
+      const result = reconcileReply(activeProject, reply, payload);
+      updateActiveProject(() => result.project);
+      setReply('');
+      setAnalysis(result.project.analysis);
+      setQuestions(result.project.questions);
+      setDraft({ ...buildDraft(result.project.analysis.decisions), ...(result.project.userEdits || {}) });
+      setSelectedSourceId(result.message.id);
+      setSelectedQuote('');
+      setMode(payload.mode || mode);
+      window.setTimeout(() => document.getElementById('project-continuity')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+    } catch (problem) {
+      setError(problem.message || 'The client response could not be reviewed.');
+    } finally {
+      setReplyLoading(false);
+    }
+  }
+
+  function decideChange(changeId, action) {
+    const updated = resolveChange(activeProject, changeId, action);
+    updateActiveProject(() => updated);
+    setAnalysis(updated.analysis);
+    setQuestions(updated.questions);
+    setDraft({ ...buildDraft(updated.analysis.decisions), ...(updated.userEdits || {}) });
+  }
+
+  function selectEvidence(quote, sourceId) {
+    setSelectedQuote(quote);
+    if (sourceId) setSelectedSourceId(sourceId);
+  }
+
+  function saveEmailDraft() {
+    if (!activeProject) return;
+    const generated = makeEmailDraft(activeProject, questions, emailDetail);
+    setEmailSubject(generated.subject);
+    setEmailBody(generated.body);
+    updateActiveProject((project) => ({ ...project, emailDraft: { ...generated, detail: emailDetail } }));
+  }
+
+  function updateQuestion(key, text) {
+    const nextQuestions = questions.map((item) => item.key === key ? { ...item, text } : item);
+    setQuestions(nextQuestions);
+    updateActiveProject((project) => ({ ...project, questions: nextQuestions }));
+  }
+
+  function updateDraftField(key, value) {
+    setDraft((current) => ({ ...current, [key]: value }));
+    updateActiveProject((project) => ({ ...project, userEdits: { ...(project.userEdits || {}), [key]: value } }));
+  }
+
+  function saveDraftSnapshot() {
+    if (!activeProject) return;
+    updateActiveProject((project) => saveDraftRevision(project, draft));
+  }
+
+  function restoreProjectRevision(revisionId) {
+    const updated = restoreRevision(activeProject, revisionId);
+    updateActiveProject(() => updated);
+    setAnalysis(updated.analysis);
+    setQuestions(updated.questions);
+    setDraft({ ...buildDraft(updated.analysis.decisions), ...updated.userEdits });
+  }
+
+  function copyEmail() {
+    copyText(`Subject: ${emailSubject}\n\n${emailBody}`, (success = true) => setCopied(success ? 'email' : 'failed'));
+  }
+
+  function deleteActiveProject() {
+    if (!activeProjectId) return;
+    if (!window.confirm('Delete this browser-local project and its history? This cannot be undone.')) return;
+    const remaining = projects.filter((item) => item.id !== activeProjectId);
+    setProjects(remaining);
+    setActiveProjectId(remaining[0]?.id || null);
+    setAnalysis(remaining[0]?.analysis || null);
+    setRequest(remaining[0]?.messages[0]?.text || '');
+    setQuestions(remaining[0]?.questions || []);
+    setDraft(remaining[0] ? buildDraft(remaining[0].analysis.decisions) : {});
   }
 
   function copyBrief() {
@@ -159,6 +273,8 @@ export default function App() {
 
   const statusLine = mode === 'ai' ? 'AI review · two bounded passes' : 'Local review · conservative rules';
   const currentStatusLine = analysis?.mode === 'ai' && analysis.redactedSecrets ? 'AI review · obvious credentials masked before submit' : statusLine;
+  const activeSource = activeProject?.messages.find((message) => message.id === selectedSourceId) || activeProject?.messages[0] || { id: '', kind: 'original', text: request };
+  const readiness = activeProject ? assessReadiness(activeProject) : null;
 
   return <div className="app-shell">
     <header className="topbar">
@@ -180,8 +296,8 @@ export default function App() {
           <h1>Turn a loose request into a <em>clear brief.</em></h1>
           <p>See what the client actually asked for, what still needs a decision, and what to ask next — before anyone starts guessing.</p>
           <div className="hero-actions"><a className="primary-button hero-primary" href="#workspace">Review a request <Icon name="arrow" size={17} /></a><a className="secondary-button" href="#process">See how it works</a></div>
-          <div className="hero-metrics"><div><b>01</b><span>request at a time</span></div><i /><div><b>07</b><span>scope areas checked</span></div><i /><div><b>00</b><span>auto-sent messages</span></div></div>
-          <div className="hero-trust"><Icon name="shield" size={16} /><span>Human reviewed by design. No saved request history.</span></div>
+          <div className="hero-metrics"><div><b>01</b><span>client thread per review</span></div><i /><div><b>07</b><span>scope areas checked</span></div><i /><div><b>00</b><span>auto-sent messages</span></div></div>
+          <div className="hero-trust"><Icon name="shield" size={16} /><span>Human reviewed by design. Project history stays in this browser.</span></div>
         </div>
         <div className="hero-product" aria-label="Illustrative BriefReady review preview">
           <div className="browser-bar"><div className="window-dots"><i /><i /><i /></div><span>briefready / review</span><span className="browser-lock"><Icon name="shield" size={13} /></span></div>
@@ -195,16 +311,22 @@ export default function App() {
       </section>
 
       <section id="workspace" className="intake-card" aria-labelledby="request-heading">
+        {projects.length > 0 && <div className="project-selector card-surface">
+          <label htmlFor="project-picker"><span className="tiny-label">SAVED PROJECTS · THIS BROWSER ONLY</span><select id="project-picker" value={activeProjectId || ''} onChange={(event) => selectProject(event.target.value)}>{projects.map((project) => <option value={project.id} key={project.id}>{project.name} · {project.messages.length} message{project.messages.length === 1 ? '' : 's'}</option>)}</select></label>
+          <button className="secondary-button" type="button" onClick={() => { setActiveProjectId(null); setAnalysis(null); setRequest(''); setProjectName('Client project'); setDraft({}); setQuestions([]); setError(''); }}>New project</button>
+          {activeProject && <button className="quiet-button" type="button" onClick={deleteActiveProject}>Delete</button>}
+        </div>}
         <div className="intake-heading">
           <div className="section-number">01</div>
           <div><h2 id="request-heading">Start with their words.</h2><p>Paste one request from a chat, email or project post.</p></div>
           <button className="sample-button" type="button" onClick={() => { updateRequest(SAMPLE_REQUEST); setError(''); }}><Icon name="plus" size={15} />Load example</button>
         </div>
         <form onSubmit={submitRequest}>
+          <label className="project-name-field" htmlFor="project-name">Project name<input id="project-name" value={projectName} onChange={(event) => { const value = event.target.value; setProjectName(value); updateActiveProject((project) => ({ ...project, name: value.trim() || 'Untitled project' })); }} maxLength={80} /></label>
           <label className="sr-only" htmlFor="project-request">Project request</label>
           <textarea id="project-request" value={request} onChange={(event) => updateRequest(event.target.value)} placeholder={'For example: “Build a modern website quickly.”\n\nPaste the full message here. BriefReady will keep the original wording visible while it reviews.'} maxLength={12_000} />
           <div className="intake-footer">
-            <div className="privacy-hint"><Icon name="shield" size={16} /><span>{mode === 'ai' ? 'Sent to the configured AI provider only when you choose Review. Obvious key-like credentials are masked first.' : 'Local rule review is active. The request is not saved by BriefReady.'}</span></div>
+            <div className="privacy-hint"><Icon name="shield" size={16} /><span>{mode === 'ai' ? 'Reviews go to the configured AI provider when submitted. Project history is stored in this browser; obvious key-like credentials are masked first.' : 'Local review is active. Project history is stored in this browser only.'}</span></div>
             <div className="action-area">
               <span className="character-count">{request.length.toLocaleString()} / 12,000</span>
               <button className="primary-button" type="submit" disabled={loading || disabled}>
@@ -232,12 +354,33 @@ export default function App() {
           <div className="summary-counts"><div><b className="count-confirmed">{confirmedCount}</b><span>confirmed</span></div><div><b className="count-unclear">{unclearCount}</b><span>unclear</span></div><div><b className="count-missing">{missingCount}</b><span>missing</span></div></div>
         </div>
 
+        {readiness && <section className="readiness-card card-surface" aria-label="Project readiness">
+          <div><span className="tiny-label">PROJECT READINESS</span><h3>{readiness.label}</h3><p>Deterministic score from requirement states; critical open decisions and proposed changes keep the project blocked.</p></div>
+          <div className="readiness-score"><strong>{readiness.score}</strong><span>/ 100</span></div>
+          <div className="readiness-counts"><span><b>{readiness.Confirmed}</b> confirmed</span><span><b>{readiness.Unclear}</b> unclear</span><span><b>{readiness.Missing}</b> missing</span><span><b>{readiness.pendingChanges}</b> unresolved changes</span></div>
+          {readiness.blockers.length > 0 && <ul className="readiness-blockers">{readiness.blockers.map((item) => <li key={item}>{item}</li>)}</ul>}
+        </section>}
+
+        {activeProject && <section id="project-continuity" className="continuity-card card-surface">
+          <div className="subcard-heading"><div><span className="tiny-label">PROJECT CONVERSATION · {activeProject.messages.length} SOURCE MESSAGE{activeProject.messages.length === 1 ? '' : 'S'}</span><h3>Continue clarifying</h3></div><span className="editable-label">Revision {activeProject.revisions.length}</span></div>
+          <p>Paste only the new client reply. Earlier messages and approved details stay in the project history.</p>
+          <form onSubmit={submitReply}>
+            <label className="sr-only" htmlFor="client-reply">New client response</label><textarea id="client-reply" value={reply} onChange={(event) => setReply(event.target.value)} maxLength={12_000} placeholder="Paste a client response to update unresolved requirements or flag a possible scope change." />
+            <button className="primary-button" type="submit" disabled={replyLoading || !reply.trim()}>{replyLoading ? <><span className="spinner" />Reviewing reply</> : 'Review client reply'}</button>
+          </form>
+          <div className="message-history">{activeProject.messages.map((message, index) => <button className={`message-chip ${selectedSourceId === message.id ? 'message-chip-active' : ''}`} type="button" key={message.id} onClick={() => { setSelectedSourceId(message.id); setSelectedQuote(''); }}><b>{index === 0 ? 'Original request' : `Client reply ${index}`}</b><span>{message.text}</span></button>)}</div>
+          {activeProject.changes.filter((change) => change.status === 'pending').length > 0 && <div className="change-list"><span className="tiny-label">REVIEW PROPOSED CHANGES</span>{activeProject.changes.filter((change) => change.status === 'pending').map((change) => <article className="change-card" key={change.id}><div><span className={`change-kind change-${change.type}`}>{change.type}</span><h4>{analysis.decisions.find((item) => item.key === change.key)?.label}</h4><p>{change.note}</p><div className="change-values"><span>Previous: {change.previous}</span><span>Proposed: {change.value}</span></div><div className="change-evidence">{[...change.previousRefs, ...change.newRefs].map((ref, index) => <Citation key={`${change.id}-${index}`} quote={ref.quote} sourceId={ref.sourceId} onSelect={selectEvidence} active={selectedQuote === ref.quote && selectedSourceId === ref.sourceId} />)}</div></div><div className="change-actions"><button className="primary-button" type="button" onClick={() => decideChange(change.id, 'accept')}>Accept</button><button className="secondary-button" type="button" onClick={() => decideChange(change.id, 'reject')}>Keep previous</button><button className="quiet-button" type="button" onClick={() => decideChange(change.id, 'clarify')}>Ask client</button></div></article>)}</div>}
+          {activeProject.changes.filter((change) => change.status !== 'pending').length > 0 && <details className="change-history"><summary>Change history ({activeProject.changes.filter((change) => change.status !== 'pending').length})</summary>{activeProject.changes.filter((change) => change.status !== 'pending').map((change) => <p key={change.id}>{change.type}: {change.note}{change.userDecision ? ` · user chose ${change.userDecision}` : ''}</p>)}</details>}
+          {storageWarning && <div className="inline-warning" role="status">{storageWarning}</div>}
+          <details className="revision-history"><summary>Brief history · {activeProject.revisions.length} revisions</summary><div>{[...activeProject.revisions].reverse().map((revision) => <article key={revision.id}><span>{revision.kind || 'review'} · {new Date(revision.createdAt).toLocaleString()}</span><button className="quiet-button" type="button" onClick={() => restoreProjectRevision(revision.id)}>Restore this draft</button></article>)}</div></details>
+        </section>}
+
         <div className="review-grid">
           <section className="source-card">
-            <div className="card-kicker"><span className="tiny-label">SOURCE</span><span className="source-kept"><span />Original wording kept</span></div>
-            <h3>The request</h3>
-            <div className="source-body"><SourceText text={request} selectedQuote={selectedQuote} /></div>
-            <div className="source-foot"><Icon name="arrow" size={14} />Select any quote on the right to find it here.</div>
+            <div className="card-kicker"><span className="tiny-label">SOURCE MESSAGE</span><span className="source-kept"><span />History kept</span></div>
+            <h3>{activeSource.kind === 'original' ? 'Original request' : 'Client response'}</h3>
+            <div className="source-body"><SourceText text={activeSource.text} selectedQuote={selectedQuote} /></div>
+            <div className="source-foot"><Icon name="arrow" size={14} />Citations switch to their source message.</div>
           </section>
 
           <section className="review-card">
@@ -246,7 +389,7 @@ export default function App() {
               {analysis.decisions.map((decision) => <article className="decision-item" key={decision.key}>
                 <div className="decision-top"><span className="decision-label">{decision.label}</span><StatusBadge status={decision.status} /></div>
                 <p className={decision.status === 'Confirmed' ? '' : 'muted-value'}>{decision.status === 'Confirmed' ? decision.value : decision.status === 'Unclear' ? 'Needs clarification' : 'Not stated'}</p>
-                {decision.evidence?.length > 0 ? <div className="citation-list">{decision.evidence.map((quote, index) => <Citation key={`${decision.key}-${index}`} quote={quote} onSelect={setSelectedQuote} active={selectedQuote === quote} />)}</div> : <span className="decision-note">{decision.note || 'No source phrase was provided.'}</span>}
+                {decision.evidence?.length > 0 ? <div className="citation-list">{decision.evidence.map((quote, index) => <Citation key={`${decision.key}-${index}`} quote={quote} sourceId={decision.evidenceRefs?.find((ref) => ref.quote === quote)?.sourceId} onSelect={selectEvidence} active={selectedQuote === quote && selectedSourceId === decision.evidenceRefs?.find((ref) => ref.quote === quote)?.sourceId} />)}</div> : <span className="decision-note">{decision.note || 'No source phrase was provided.'}</span>}
               </article>)}
             </div>
             {analysis.points.length > 0 && <div className="signals-wrap">
@@ -254,7 +397,7 @@ export default function App() {
               <div className="signal-list">{analysis.points.map((point, index) => <article className="signal-item" key={point.id || `${point.title}-${index}`}>
                 <div className="signal-meta"><StatusBadge status={point.status} /><span>{point.category}</span></div>
                 <div className="signal-copy"><strong>{point.title}</strong>{point.value && <span>{point.value}</span>}{point.note && <small>{point.note}</small>}</div>
-                {point.evidence?.map((quote, quoteIndex) => <Citation key={`${index}-${quoteIndex}`} quote={quote} onSelect={setSelectedQuote} active={selectedQuote === quote} />)}
+                {point.evidence?.map((quote, quoteIndex) => <Citation key={`${index}-${quoteIndex}`} quote={quote} sourceId={point.sourceId} onSelect={selectEvidence} active={selectedQuote === quote && selectedSourceId === point.sourceId} />)}
               </article>)}</div>
             </div>}
           </section>
@@ -269,7 +412,7 @@ export default function App() {
                 const filled = decision.status === 'Confirmed';
                 return <label className="brief-field" key={decision.key}>
                   <span>{decision.label}<span className={`field-state ${filled ? 'field-confirmed' : ''}`}>{filled ? 'Confirmed' : 'To be confirmed'}</span></span>
-                  <textarea value={draft[decision.key] || 'To be confirmed.'} onChange={(event) => setDraft((current) => ({ ...current, [decision.key]: event.target.value }))} rows={decision.key === 'deliverables' || decision.key === 'features' ? 2 : 1} aria-label={decision.label} />
+                  <textarea value={draft[decision.key] || 'To be confirmed.'} onChange={(event) => updateDraftField(decision.key, event.target.value)} onBlur={saveDraftSnapshot} rows={decision.key === 'deliverables' || decision.key === 'features' ? 2 : 1} aria-label={decision.label} />
                 </label>;
               })}</div>
               <div className="human-review-note"><Icon name="shield" size={16} /><span>This is a draft for your review. Check the source and edit any interpretation before sending.</span></div>
@@ -278,22 +421,29 @@ export default function App() {
             <div className="output-side">
               <section className="checklist-card card-surface">
                 <div className="subcard-heading"><div><span className="tiny-label">DELIVERY</span><h3>Checklist</h3></div><span className="list-count">{checklist.length ? `${checklist.length} item${checklist.length === 1 ? '' : 's'}` : 'Awaiting scope'}</span></div>
-                {checklist.length ? <ul className="checklist">{checklist.map((item) => <li key={item.id}><label><input type="checkbox" checked={Boolean(checkedItems[item.id])} onChange={(event) => setCheckedItems((current) => ({ ...current, [item.id]: event.target.checked }))} /><span className="custom-check"><Icon name="check" size={13} /></span><span>{item.label}</span></label><div className="check-citations">{item.evidence?.map((quote, index) => <Citation key={index} quote={quote} onSelect={setSelectedQuote} active={selectedQuote === quote} />)}</div></li>)}</ul> : <div className="empty-checklist"><span className="empty-icon"><Icon name="plus" size={18} /></span><div><strong>No confirmed deliverables yet</strong><p>Ask the client to settle the scope before adding checklist items.</p></div></div>}
+                {checklist.length ? <ul className="checklist">{checklist.map((item) => <li key={item.id}><label><input type="checkbox" checked={Boolean(checkedItems[item.id] || activeProject?.checkedItems?.[item.id])} onChange={(event) => { const value = event.target.checked; setCheckedItems((current) => ({ ...current, [item.id]: value })); updateActiveProject((project) => ({ ...project, checkedItems: { ...(project.checkedItems || {}), [item.id]: value } })); }} /><span className="custom-check"><Icon name="check" size={13} /></span><span>{item.label}</span></label><div className="check-citations">{item.evidence?.map((quote, index) => { const sourceId = item.sourceId || item.evidenceRefs?.find((ref) => ref.quote === quote)?.sourceId; return <Citation key={index} quote={quote} sourceId={sourceId} onSelect={selectEvidence} active={selectedQuote === quote && selectedSourceId === sourceId} />; })}</div></li>)}</ul> : <div className="empty-checklist"><span className="empty-icon"><Icon name="plus" size={18} /></span><div><strong>No confirmed deliverables yet</strong><p>Ask the client to settle the scope before adding checklist items.</p></div></div>}
               </section>
 
               <section className="questions-card card-surface">
                 <div className="subcard-heading"><div><span className="tiny-label">NEXT CONVERSATION</span><h3>Questions for the client</h3></div><button className="icon-copy" type="button" onClick={copyQuestions} aria-label="Copy client questions" title="Copy questions"><Icon name="copy" size={16} /></button></div>
                 {questions.length ? <ol className="question-list">{questions.map((question, index) => <li key={question.key}>
                   <span className="question-index">{String(index + 1).padStart(2, '0')}</span>
-                  <div className="question-content"><textarea value={question.text} rows={2} onChange={(event) => setQuestions((current) => current.map((item) => item.key === question.key ? { ...item, text: event.target.value } : item))} aria-label={`Client question ${index + 1}`} /><span className={`priority priority-${question.priority.toLowerCase()}`}>{question.priority} priority</span></div>
+                  <div className="question-content"><textarea value={question.text} rows={2} onChange={(event) => updateQuestion(question.key, event.target.value)} aria-label={`Client question ${index + 1}`} /><span className={`priority priority-${question.priority.toLowerCase()}`}>{question.priority} priority</span></div>
                 </li>)}</ol> : <div className="all-set"><span><Icon name="check" size={16} /></span><p>No open decisions were found. Review the brief and ask any final questions you need.</p></div>}
                 <button className="text-copy-button" type="button" onClick={copyQuestions}><Icon name="copy" size={15} />{copied === 'questions' ? 'Copied questions' : 'Copy questions'}</button>
+              </section>
+
+              <section className="communication-card card-surface">
+                <div className="subcard-heading"><div><span className="tiny-label">CLIENT COMMUNICATION</span><h3>Clarification email</h3></div></div>
+                <label className="draft-style">Draft style<select value={emailDetail} onChange={(event) => setEmailDetail(event.target.value)}><option value="concise">Concise</option><option value="detailed">Detailed</option></select></label>
+                <div className="communication-actions"><button className="secondary-button" type="button" onClick={saveEmailDraft}>{emailBody ? 'Regenerate draft' : 'Draft email'}</button>{emailBody && <button className="text-copy-button" type="button" onClick={copyEmail}><Icon name="copy" size={15} />{copied === 'email' ? 'Copied email' : 'Copy email'}</button>}</div>
+                {emailBody && <><label className="email-field">Subject<input value={emailSubject} onChange={(event) => { setEmailSubject(event.target.value); updateActiveProject((project) => ({ ...project, emailDraft: { ...(project.emailDraft || {}), subject: event.target.value } })); }} /></label><label className="email-field">Message<textarea value={emailBody} onChange={(event) => { setEmailBody(event.target.value); updateActiveProject((project) => ({ ...project, emailDraft: { ...(project.emailDraft || {}), body: event.target.value } })); }} rows={8} /></label><a className="secondary-button email-open" href={`mailto:?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`}>Open in email app</a></>}
               </section>
             </div>
           </div>
           {copied === 'failed' && <div className="copy-error" role="status">Clipboard access is unavailable. Select and copy the text from the editable fields.</div>}
         </section>
-        <footer className="results-footnote"><Icon name="shield" size={16} /><span>Human review stays in the loop. BriefReady doesn’t send messages, decide scope or save this request.</span></footer>
+        <footer className="results-footnote"><Icon name="shield" size={16} /><span>Human review stays in the loop. BriefReady stores project history in this browser and never sends email automatically.</span></footer>
       </section>}
 
       <section id="features" className="landing-section feature-section">
@@ -335,11 +485,11 @@ export default function App() {
       <section id="scope" className="landing-section scope-section">
         <div className="section-opener"><div><div className="eyebrow"><span className="eyebrow-line" />SMALL BY DESIGN</div><h2>Useful before it<br />gets complicated.</h2></div><a className="section-link" href="#faq">Read the boundaries <Icon name="arrow" size={16} /></a></div>
         <div className="scope-cards">
-          <article><span className="scope-symbol">01</span><h3>One request</h3><p>Paste one project message and produce one review at a time.</p></article>
-          <article><span className="scope-symbol">02</span><h3>One editable draft</h3><p>Revise the scope, checklist and client questions before copying.</p></article>
+          <article><span className="scope-symbol">01</span><h3>One project thread</h3><p>Keep the original request and subsequent client replies together with their evidence.</p></article>
+          <article><span className="scope-symbol">02</span><h3>One evolving brief</h3><p>Reconcile answers and review proposed scope changes before updating the editable brief.</p></article>
           <article><span className="scope-symbol">03</span><h3>One human decision</h3><p>You stay in control of interpretation, approval and the next message.</p></article>
         </div>
-        <div className="scope-note"><Icon name="shield" size={16} /><span>No accounts, saved projects, email or project-management connections, or automatic sending in this MVP.</span></div>
+        <div className="scope-note"><Icon name="shield" size={16} /><span>Projects stay in browser storage. Email drafts are copied or opened for your review; there are no accounts, cloud sync or automatic sending.</span></div>
       </section>
 
       <section id="faq" className="landing-section faq-section">
@@ -348,9 +498,9 @@ export default function App() {
           <details><summary>What counts as a confirmed requirement?<span className="faq-plus" /></summary><p>A requirement the request states directly. Each confirmed point includes a quote from the original text so you can check the interpretation in context.</p></details>
           <details><summary>What happens to unclear wording?<span className="faq-plus" /></summary><p>It stays marked Unclear and is paired with the phrase that needs clarification. The generated brief does not turn it into an agreed detail.</p></details>
           <details><summary>Does BriefReady decide the scope for me?<span className="faq-plus" /></summary><p>No. It drafts from confirmed details, leaves unresolved fields as “To be confirmed,” and suggests questions for you to edit.</p></details>
-          <details><summary>Is my request stored or sent to the client?<span className="faq-plus" /></summary><p>BriefReady does not save request text or auto-send messages. In AI mode, the text is sent to the configured model provider for analysis. Review that provider’s data settings before pasting sensitive information.</p></details>
+          <details><summary>Where is project history stored?<span className="faq-plus" /></summary><p>Project messages and revisions are saved in this browser’s local storage. They are not synced or backed up by BriefReady. In AI mode, each submitted message is sent to the configured model provider for analysis. Review that provider’s data settings before pasting sensitive information. Email drafts are never auto-sent.</p></details>
           <details><summary>Can I use it without an AI key?<span className="faq-plus" /></summary><p>Yes. Local mode uses conservative text rules and is intentionally narrower. It may miss paraphrases, so check the source and ask follow-up questions.</p></details>
-          <details><summary>Does it connect to email or project tools?<span className="faq-plus" /></summary><p>No. The MVP works with one pasted request and uses copying as its only handoff.</p></details>
+          <details><summary>Does it connect to email or project tools?<span className="faq-plus" /></summary><p>No account connection is needed. You can edit a clarification email, copy it or open it in your email app; you review and send it yourself.</p></details>
         </div>
       </section>
 
@@ -362,11 +512,11 @@ export default function App() {
     </main>
 
     <footer className="site-footer">
-      <div className="footer-brand"><a className="brand" href="#top"><span className="brand-mark"><Icon name="check" size={18} /></span><span>Brief<span>Ready</span></span></a><p>Clearer project starts, one request at a time.</p><span className="footer-mode"><span className="live-dot" />{statusLine}</span></div>
+      <div className="footer-brand"><a className="brand" href="#top"><span className="brand-mark"><Icon name="check" size={18} /></span><span>Brief<span>Ready</span></span></a><p>Clearer project starts, one client conversation at a time.</p><span className="footer-mode"><span className="live-dot" />{statusLine}</span></div>
       <div className="footer-column"><span>EXPLORE</span><a href="#features">Features</a><a href="#process">How it works</a><a href="#principles">The evidence rule</a></div>
       <div className="footer-column"><span>USE IT</span><a href="#workspace">Review a request</a><a href="#scope">MVP scope</a><a href="#faq">Questions</a></div>
       <div className="footer-column"><span>PRIVACY</span><a href="#faq">Request handling</a><a href="#scope">Product boundaries</a><a href="#top">Back to top ↑</a></div>
-      <div className="footer-bottom"><span>BriefReady · Human-reviewed project briefs</span><span>No request history · no auto-send</span></div>
+      <div className="footer-bottom"><span>BriefReady · Human-reviewed project briefs</span><span>Browser-local project history · no auto-send</span></div>
     </footer>
   </div>;
 }

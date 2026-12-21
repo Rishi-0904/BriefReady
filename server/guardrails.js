@@ -43,10 +43,11 @@ export function getHealth() {
   };
 }
 
-function providerFailureMessage(error) {
+export function providerFailureMessage(error) {
   const status = Number(error?.status || error?.statusCode);
   if (error?.code === 'empty_output') return 'Adaption returned no text for this model. Check that ADAPTION_MODEL is a hosted model with Responses API support.';
   if (error?.code === 'model_refusal') return 'The configured Adaption model refused to review this request. Try a different hosted model.';
+  if (error?.code === 'upstream_timeout' || error?.name?.toLowerCase().includes('timeout')) return 'Adaption did not respond before the review timed out. Try again shortly.';
   if (String(error?.code || '').startsWith('incomplete_')) return 'Adaption returned an incomplete response. Try again or choose a model with a higher output limit.';
   if (error?.name === 'SyntaxError' || error?.name === 'ZodError') {
     return 'Adaption returned a response that did not match the expected review format. Check the configured model and try again.';
@@ -55,7 +56,6 @@ function providerFailureMessage(error) {
   if (status === 404) return 'Adaption could not find the configured model or endpoint. Check ADAPTION_MODEL and ADAPTION_BASE_URL.';
   if (status === 429) return 'Adaption rejected the request because of a rate or credit limit. Check your Adaption account usage.';
   if (status === 400) return 'Adaption rejected the request. Check the model ID and whether that hosted model supports Responses API requests.';
-  if (error?.name?.toLowerCase().includes('timeout')) return 'Adaption did not respond before the review timed out. Try again shortly.';
   return 'The Adaption review request failed. Check the local server log for a sanitized status code, then verify the key, model ID and endpoint.';
 }
 
