@@ -43,6 +43,19 @@ export function getHealth() {
   };
 }
 
+function providerFailureMessage(error) {
+  const status = Number(error?.status || error?.statusCode);
+  if (error?.name === 'SyntaxError' || error?.name === 'ZodError') {
+    return 'Adaption returned a response that did not match the expected review format. Check the configured model and try again.';
+  }
+  if (status === 401 || status === 403) return 'Adaption rejected the server API key or its access. Check ADAPTION_API_KEY and its model access.';
+  if (status === 404) return 'Adaption could not find the configured model or endpoint. Check ADAPTION_MODEL and ADAPTION_BASE_URL.';
+  if (status === 429) return 'Adaption rejected the request because of a rate or credit limit. Check your Adaption account usage.';
+  if (status === 400) return 'Adaption rejected the request. Check the model ID and whether that hosted model supports Responses API requests.';
+  if (error?.name?.toLowerCase().includes('timeout')) return 'Adaption did not respond before the review timed out. Try again shortly.';
+  return 'The Adaption review request failed. Check the local server log for a sanitized status code, then verify the key, model ID and endpoint.';
+}
+
 export async function runAnalysis(body, request) {
   if (isDisabled()) return { status: 503, body: { error: 'BriefReady reviews are temporarily paused.' } };
   const ip = getClientIp(request);
@@ -65,9 +78,14 @@ export async function runAnalysis(body, request) {
     return { status: 200, body: result };
   } catch (error) {
     const status = error.statusCode || 502;
+    if (status >= 500) {
+      const upstreamStatus = Number(error?.status || error?.statusCode) || 'none';
+      const code = String(error?.code || 'none').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+      process.stderr.write(`BriefReady analysis failed: name=${error?.name || 'Error'} upstream=${upstreamStatus} code=${code}\n`);
+    }
     return {
       status,
-      body: { error: status < 500 ? error.message : 'The review could not be completed. Check the server configuration and try again.' },
+      body: { error: status < 500 ? error.message : providerFailureMessage(error) },
     };
   } finally {
     inFlight -= 1;
