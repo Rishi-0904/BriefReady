@@ -59,6 +59,15 @@ function providerFailureMessage(error) {
   return 'The Adaption review request failed. Check the local server log for a sanitized status code, then verify the key, model ID and endpoint.';
 }
 
+function safeDiagnostic(value, fallback = 'none') {
+  return String(value || fallback)
+    .replace(/pt_live_[A-Za-z0-9_-]+/g, '[redacted]')
+    .replace(/Bearer\s+\S+/gi, 'Bearer [redacted]')
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/[^a-zA-Z0-9 _.:\/?()-]/g, '')
+    .slice(0, 120);
+}
+
 export async function runAnalysis(body, request) {
   if (isDisabled()) return { status: 503, body: { error: 'BriefReady reviews are temporarily paused.' } };
   const ip = getClientIp(request);
@@ -83,9 +92,13 @@ export async function runAnalysis(body, request) {
     const status = error.statusCode || 502;
     if (status >= 500) {
       const upstreamStatus = Number(error?.status || error?.statusCode) || 'none';
-      const responseStatus = String(error?.responseStatus || 'none').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32);
-      const code = String(error?.code || 'none').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
-      process.stderr.write(`BriefReady analysis failed: name=${error?.name || 'Error'} upstream=${upstreamStatus} response=${responseStatus} code=${code}\n`);
+      const cause = error?.cause?.cause || error?.cause;
+      const responseStatus = safeDiagnostic(error?.responseStatus);
+      const code = safeDiagnostic(error?.code);
+      const causeName = safeDiagnostic(cause?.name);
+      const causeCode = safeDiagnostic(cause?.code);
+      const message = error?.name === 'Error' ? safeDiagnostic(error?.message) : 'withheld';
+      process.stderr.write(`BriefReady analysis failed: name=${safeDiagnostic(error?.name, 'Error')} upstream=${upstreamStatus} response=${responseStatus} code=${code} cause=${causeName} causeCode=${causeCode} message=${message}\n`);
     }
     return {
       status,
