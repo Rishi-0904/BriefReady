@@ -45,6 +45,9 @@ export function getHealth() {
 
 function providerFailureMessage(error) {
   const status = Number(error?.status || error?.statusCode);
+  if (error?.code === 'empty_output') return 'Adaption returned no text for this model. Check that ADAPTION_MODEL is a hosted model with Responses API support.';
+  if (error?.code === 'model_refusal') return 'The configured Adaption model refused to review this request. Try a different hosted model.';
+  if (String(error?.code || '').startsWith('incomplete_')) return 'Adaption returned an incomplete response. Try again or choose a model with a higher output limit.';
   if (error?.name === 'SyntaxError' || error?.name === 'ZodError') {
     return 'Adaption returned a response that did not match the expected review format. Check the configured model and try again.';
   }
@@ -80,8 +83,9 @@ export async function runAnalysis(body, request) {
     const status = error.statusCode || 502;
     if (status >= 500) {
       const upstreamStatus = Number(error?.status || error?.statusCode) || 'none';
+      const responseStatus = String(error?.responseStatus || 'none').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32);
       const code = String(error?.code || 'none').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
-      process.stderr.write(`BriefReady analysis failed: name=${error?.name || 'Error'} upstream=${upstreamStatus} code=${code}\n`);
+      process.stderr.write(`BriefReady analysis failed: name=${error?.name || 'Error'} upstream=${upstreamStatus} response=${responseStatus} code=${code}\n`);
     }
     return {
       status,

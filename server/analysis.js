@@ -101,8 +101,21 @@ async function modelPass(input, stage) {
     tool_choice: 'none',
     max_output_tokens: 3_500,
   });
-  if (!response.output_text) throw new Error('The review service returned no structured result.');
-  const output = response.output_text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  const outputText = [
+    response.output_text,
+    ...(response.output || []).flatMap((item) => (item.content || [])
+      .filter((part) => part.type === 'output_text' && typeof part.text === 'string')
+      .map((part) => part.text)),
+  ].find((text) => typeof text === 'string' && text.trim());
+  if (!outputText) {
+    const hasRefusal = (response.output || []).some((item) => (item.content || []).some((part) => part.type === 'refusal'));
+    const reason = response.incomplete_details?.reason;
+    const error = new Error('Adaption returned no text output.');
+    error.code = hasRefusal ? 'model_refusal' : reason ? `incomplete_${reason}` : 'empty_output';
+    error.responseStatus = response.status || 'unknown';
+    throw error;
+  }
+  const output = outputText.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   return AnalysisSchema.parse(JSON.parse(output));
 }
 
