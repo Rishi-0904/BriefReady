@@ -90,12 +90,14 @@ Run the local regression suite with `npm test`.
 ADAPTION_API_KEY=your_server_side_key
 ADAPTION_MODEL=qwen3.5-397b
 ADAPTION_BASE_URL=https://api.prod.adaptionlabs.ai/api/v1
-ADAPTION_TIMEOUT_MS=120000
+ADAPTION_TIMEOUT_MS=90000
+ADAPTION_MAX_OUTPUT_TOKENS=8192
+ADAPTION_RECOVERY_MAX_OUTPUT_TOKENS=12288
 BRIEFREADY_DISABLED=false
 BRIEFREADY_MAX_REQUESTS_PER_DAY=250
 ```
 
-The model name can be changed to a hosted model available to your Adaption API key; availability can vary by key. The default model is the one used in Adaption’s hosted-model quickstart. `npm run dev` starts the Vite UI and local Node API. `npm run build` creates the static client bundle. For Vercel, use the Vite preset with the repository root and set the server-side environment variables above in the project settings. `/api/analyze` and `/api/health` are provided; the analysis function sets a 300-second maximum to cover the two sequential provider calls. Add the key separately to Preview and Production environments, then deploy and verify `/api/health` plus one full review.
+The model name can be changed to a hosted model available to your Adaption API key; availability can vary by key. The default model is the one used in Adaption’s hosted-model quickstart. `npm run dev` starts the Vite UI and local Node API. `npm run build` creates the static client bundle. For Vercel, use the Vite preset with the repository root and set the server-side environment variables above in the project settings. `/api/analyze` and `/api/health` are provided; the analysis function sets a 300-second maximum. Each provider call has a timeout of up to 90 seconds. A review can retry once when the provider reports `max_output_tokens` or returns a completed response that fails JSON validation. Token limit recovery uses the recovery budget. Set both token budgets to values supported by your model (1024–16384). Logs record the pass, completion status, reason and token usage without request content. Add the key separately to Preview and Production environments, then deploy and verify `/api/health` plus one full review.
 
 ## Project map
 
@@ -116,7 +118,7 @@ tests/                Labeled Node regression cases
 
 ### Automated test results
 
-The current labeled suite has 58 Node test cases covering local semantic extraction, relative dates, content responsibility, evidence validation, prompt-injection text, stable IDs, multiple replies, scope changes and user decisions, email drafting, readiness, local persistence, API input limits and safe provider error mapping. Run `npm test` to reproduce. Reported as of this repository revision; provider latency and extraction-accuracy metrics have not been measured by this suite.
+The current labeled suite has 63 Node test cases covering local semantic extraction, relative dates, content responsibility, evidence validation, prompt-injection text, stable IDs, multiple replies, scope changes and user decisions, email drafting, readiness, local persistence, API input limits and safe provider error mapping. Run `npm test` to reproduce. Reported as of this repository revision; provider latency and extraction-accuracy metrics have not been measured by this suite.
 
 The product plan is to use a labeled set containing vague terms, missing decisions, conflicting dates, indirect responsibilities, prompt-injection text and unsupported claims. Measure exact-quote validity, false confirmations, abstentions, latency, user corrections and task completion. Record changes from feedback and disclose reused libraries and AI assistance when preparing an event submission.
 
