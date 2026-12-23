@@ -122,7 +122,7 @@ async function modelPass(input, stage, outputBudget, attempt, formatCorrection =
   let httpStatus = 'none';
   try {
     const response = await getClient().responses.create({
-      model: process.env.ADAPTION_MODEL || 'qwen3.5-397b',
+      model: process.env.ADAPTION_MODEL || 'qwen4-35b-a3b',
       instructions: `${SYSTEM_INSTRUCTIONS}\n\nOutput must match this JSON Schema exactly:\n${COMPACT_OUTPUT_SCHEMA}\nPreserve all stated quantities, names, owners, dates and limits in each decision value. Deliverables are outputs and page structure; features are user actions and behavior; responsibilities assign owners; constraints restrict the project; acceptance requires an explicit completion test. Do not treat a review task as acceptance or a topic as a requirement. Mark unstated fields Missing and ambiguous fields Unclear. Keep notes and values short. Include at most 15 distinct points and one decision per key.\nPass: ${stage}${formatCorrection ? "\nThe previous response failed JSON format validation. Use only the exact enum values and field types in the schema." : ""}`,
       input,
       store: false,
