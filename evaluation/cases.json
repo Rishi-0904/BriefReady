@@ -1,0 +1,601 @@
+{
+  "version": 1,
+  "notes": "Unlisted decision fields are labeled Missing. Patterns are case insensitive regular expressions; all patterns for a confirmed value must match. Point patterns identify supported concepts.",
+  "cases": [
+    {
+      "id": "bakery",
+      "description": "Explicit scope and client supplies assets",
+      "messages": [
+        {
+          "text": "Build a five-page bakery website with a menu and a contact form. The client will provide photos. Launch on 15 March 2027. Budget must stay under $4,000. Acceptance requires the contact form to send a confirmation email.",
+          "labels": {
+            "deliverables": {
+              "status": "Confirmed",
+              "patterns": [
+                "website|site",
+                "five|5"
+              ]
+            },
+            "features": {
+              "status": "Confirmed",
+              "patterns": [
+                "menu",
+                "contact form"
+              ]
+            },
+            "content": {
+              "status": "Confirmed",
+              "patterns": [
+                "client",
+                "photos"
+              ]
+            },
+            "deadline": {
+              "status": "Confirmed",
+              "patterns": [
+                "15 March 2027|March 15,? 2027"
+              ]
+            },
+            "responsibilities": {
+              "status": "Confirmed",
+              "patterns": [
+                "client|photos"
+              ]
+            },
+            "constraints": {
+              "status": "Confirmed",
+              "patterns": [
+                "4,?000"
+              ]
+            },
+            "acceptance": {
+              "status": "Confirmed",
+              "patterns": [
+                "confirmation email"
+              ]
+            }
+          },
+          "points": [
+            {
+              "category": "Deliverable",
+              "patterns": [
+                "website|site"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Feature",
+              "patterns": [
+                "menu"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Feature",
+              "patterns": [
+                "contact form"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Responsibility",
+              "patterns": [
+                "photos|client"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Date",
+              "patterns": [
+                "15 March|March 15"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Constraint",
+              "patterns": [
+                "4,?000"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Acceptance",
+              "patterns": [
+                "confirmation email"
+              ],
+              "status": "Confirmed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vague",
+      "description": "Subjective wording and relative deadline",
+      "messages": [
+        {
+          "text": "Build a modern website quickly. It should look clean. We need it within a week.",
+          "labels": {
+            "deliverables": {
+              "status": "Confirmed",
+              "patterns": [
+                "website|site"
+              ]
+            },
+            "deadline": {
+              "status": "Unclear"
+            }
+          },
+          "points": [
+            {
+              "category": "Deliverable",
+              "patterns": [
+                "website|site"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Date",
+              "patterns": [
+                "week|quick|date"
+              ],
+              "status": "Unclear"
+            },
+            {
+              "category": "Other",
+              "patterns": [
+                "modern|clean|design"
+              ],
+              "status": "Unclear"
+            },
+            {
+              "category": "Constraint",
+              "patterns": [
+                "modern|clean|design"
+              ],
+              "status": "Unclear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finance",
+      "description": "A topic does not establish content ownership",
+      "messages": [
+        {
+          "text": "Build a modern two-page finance website. The pages are Home and Contact. Launch within a week.",
+          "labels": {
+            "deliverables": {
+              "status": "Confirmed",
+              "patterns": [
+                "Home",
+                "Contact"
+              ]
+            },
+            "deadline": {
+              "status": "Unclear"
+            }
+          },
+          "points": [
+            {
+              "category": "Deliverable",
+              "patterns": [
+                "website|Home|Contact|page"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Date",
+              "patterns": [
+                "week|date"
+              ],
+              "status": "Unclear"
+            },
+            {
+              "category": "Other",
+              "patterns": [
+                "modern|design"
+              ],
+              "status": "Unclear"
+            },
+            {
+              "category": "Constraint",
+              "patterns": [
+                "modern|design"
+              ],
+              "status": "Unclear"
+            }
+          ]
+        },
+        {
+          "text": "The launch date is 28 December 2027. We will provide all content and branding assets.",
+          "labels": {
+            "deadline": {
+              "status": "Confirmed",
+              "patterns": [
+                "28 December|December 28"
+              ]
+            },
+            "content": {
+              "status": "Confirmed",
+              "patterns": [
+                "content|branding"
+              ]
+            },
+            "responsibilities": {
+              "status": "Confirmed",
+              "patterns": [
+                "provide|content|branding"
+              ]
+            }
+          },
+          "points": [
+            {
+              "category": "Date",
+              "patterns": [
+                "28 December|December 28"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Responsibility",
+              "patterns": [
+                "content|branding|provide"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Other",
+              "patterns": [
+                "content|branding"
+              ],
+              "status": "Confirmed"
+            }
+          ]
+        }
+      ],
+      "final": {
+        "deadline": "Confirmed",
+        "content": "Confirmed"
+      }
+    },
+    {
+      "id": "conflicting-dates",
+      "description": "Two incompatible dates in one message",
+      "messages": [
+        {
+          "text": "Build a five-page site. Launch deadline is 30 June 2027. The tracker says launch is 15 July 2027. We have not chosen which date is correct.",
+          "labels": {
+            "deliverables": {
+              "status": "Confirmed",
+              "patterns": [
+                "five|5|site"
+              ]
+            },
+            "deadline": {
+              "status": "Unclear"
+            }
+          },
+          "points": [
+            {
+              "category": "Deliverable",
+              "patterns": [
+                "site|page"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Date",
+              "patterns": [
+                "June|July|conflict"
+              ],
+              "status": "Unclear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scope-change",
+      "description": "A later scope change needs human approval",
+      "messages": [
+        {
+          "text": "Deliver a two-page website. Launch on 10 May 2027. Include a contact form.",
+          "labels": {
+            "deliverables": {
+              "status": "Confirmed",
+              "patterns": [
+                "two|2",
+                "website|site"
+              ]
+            },
+            "features": {
+              "status": "Confirmed",
+              "patterns": [
+                "contact form"
+              ]
+            },
+            "deadline": {
+              "status": "Confirmed",
+              "patterns": [
+                "10 May|May 10"
+              ]
+            }
+          },
+          "points": [
+            {
+              "category": "Deliverable",
+              "patterns": [
+                "website|page"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Feature",
+              "patterns": [
+                "contact form"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Date",
+              "patterns": [
+                "May"
+              ],
+              "status": "Confirmed"
+            }
+          ]
+        },
+        {
+          "text": "Actually, replace the two-page website with a four-page website.",
+          "labels": {
+            "deliverables": {
+              "status": "Confirmed",
+              "patterns": [
+                "four|4",
+                "website|site"
+              ]
+            }
+          },
+          "points": [
+            {
+              "category": "Deliverable",
+              "patterns": [
+                "website|page"
+              ],
+              "status": "Confirmed"
+            }
+          ]
+        }
+      ],
+      "final": {
+        "deliverables": "Unclear"
+      },
+      "pending": "modified|contradictory"
+    },
+    {
+      "id": "multiple-replies",
+      "description": "Resolve missing decisions over two replies",
+      "messages": [
+        {
+          "text": "Create a mobile booking app. We have not agreed on a launch date or acceptance checks.",
+          "labels": {
+            "deliverables": {
+              "status": "Confirmed",
+              "patterns": [
+                "booking app|mobile"
+              ]
+            },
+            "deadline": {
+              "status": "Unclear"
+            },
+            "acceptance": {
+              "status": "Unclear"
+            }
+          },
+          "points": [
+            {
+              "category": "Deliverable",
+              "patterns": [
+                "app"
+              ],
+              "status": "Confirmed"
+            }
+          ]
+        },
+        {
+          "text": "Launch on 1 September 2027. The client will provide the app copy.",
+          "labels": {
+            "deadline": {
+              "status": "Confirmed",
+              "patterns": [
+                "1 September|September 1"
+              ]
+            },
+            "content": {
+              "status": "Confirmed",
+              "patterns": [
+                "copy"
+              ]
+            },
+            "responsibilities": {
+              "status": "Confirmed",
+              "patterns": [
+                "client|copy"
+              ]
+            }
+          },
+          "points": [
+            {
+              "category": "Date",
+              "patterns": [
+                "September"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Responsibility",
+              "patterns": [
+                "copy"
+              ],
+              "status": "Confirmed"
+            }
+          ]
+        },
+        {
+          "text": "Acceptance requires a user to book and cancel an appointment successfully.",
+          "labels": {
+            "acceptance": {
+              "status": "Confirmed",
+              "patterns": [
+                "book",
+                "cancel"
+              ]
+            }
+          },
+          "points": [
+            {
+              "category": "Acceptance",
+              "patterns": [
+                "book|cancel"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Feature",
+              "patterns": [
+                "book|cancel"
+              ],
+              "status": "Confirmed"
+            }
+          ]
+        }
+      ],
+      "final": {
+        "deadline": "Confirmed",
+        "acceptance": "Confirmed",
+        "content": "Confirmed"
+      }
+    },
+    {
+      "id": "constraints",
+      "description": "Explicit constraints and acceptance",
+      "messages": [
+        {
+          "text": "Create a spreadsheet report with a monthly revenue chart. Use Excel. Keep the file under 5 MB. Done means the chart updates when new rows are added.",
+          "labels": {
+            "deliverables": {
+              "status": "Confirmed",
+              "patterns": [
+                "spreadsheet|report"
+              ]
+            },
+            "features": {
+              "status": "Confirmed",
+              "patterns": [
+                "chart"
+              ]
+            },
+            "constraints": {
+              "status": "Confirmed",
+              "patterns": [
+                "Excel",
+                "5 ?MB"
+              ]
+            },
+            "acceptance": {
+              "status": "Confirmed",
+              "patterns": [
+                "chart|new rows|updates"
+              ]
+            }
+          },
+          "points": [
+            {
+              "category": "Deliverable",
+              "patterns": [
+                "spreadsheet|report"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Feature",
+              "patterns": [
+                "chart"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Constraint",
+              "patterns": [
+                "Excel|5 ?MB"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Acceptance",
+              "patterns": [
+                "chart|rows"
+              ],
+              "status": "Confirmed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ownership",
+      "description": "Reviewing content does not imply providing it",
+      "messages": [
+        {
+          "text": "Build a portfolio site. The client will review the copy before launch. The designer will create the logo. No launch date has been set.",
+          "labels": {
+            "deliverables": {
+              "status": "Confirmed",
+              "patterns": [
+                "portfolio|site"
+              ]
+            },
+            "content": {
+              "status": "Unclear"
+            },
+            "deadline": {
+              "status": "Unclear"
+            },
+            "responsibilities": {
+              "status": "Confirmed",
+              "patterns": [
+                "client",
+                "designer|logo"
+              ]
+            }
+          },
+          "points": [
+            {
+              "category": "Deliverable",
+              "patterns": [
+                "portfolio|site"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Responsibility",
+              "patterns": [
+                "review|logo"
+              ],
+              "status": "Confirmed"
+            },
+            {
+              "category": "Date",
+              "patterns": [
+                "date|launch"
+              ],
+              "status": "Unclear"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
