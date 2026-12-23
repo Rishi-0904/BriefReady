@@ -118,19 +118,15 @@ tests/                Labeled Node regression cases
 
 ### Automated test results
 
-The current labeled suite has 63 Node test cases covering local semantic extraction, relative dates, content responsibility, evidence validation, prompt-injection text, stable IDs, multiple replies, scope changes and user decisions, email drafting, readiness, local persistence, API input limits and safe provider error mapping. Run `npm test` to reproduce. Reported as of this repository revision; provider latency and extraction-accuracy metrics have not been measured by this suite.
+The current labeled suite has 65 Node test cases covering local semantic extraction, relative dates, content responsibility, evidence validation, prompt-injection text, stable IDs, multiple replies, scope changes and user decisions, email drafting, readiness, local persistence, API input limits and safe provider error mapping. Run `npm test` to reproduce. Reported as of this repository revision; provider latency and extraction-accuracy metrics have not been measured by this suite.
 
 ### Live AI evaluation
 
-The [saved evaluation](evaluation/results/latest.md) covers eight synthetic projects and twelve messages, including conflicting dates and multiple replies. The [methodology](evaluation/README.md) explains the labels and scoring. The [manual claim review](evaluation/results/manual-audit.md) records semantic judgments for this run.
+The [comparison](evaluation/comparison.md) records the latest run against the [baseline](evaluation/baseline/latest.md). The [current report](evaluation/results/latest.md) covers 12 messages across eight synthetic projects. The [methodology](evaluation/README.md) explains the scoring.
 
-The live run on qwen3.5-397b completed 12/12 reviews and 7/7 reconciliation checks. Decision agreement was 68/84 (80.95%). The automatic scorer flagged 10/34 confirmed decisions for status or value mismatch. Manual review classified those decisions as 5 assigned to the wrong field, 1 unsupported as an acceptance criterion, and 3 supported but incomplete. The remaining mismatch was a booking and cancellation feature reasonably inferred from explicit acceptance checks. The label expected that feature field to be missing. See the audit for the claim-level judgments.
+Decision agreement moved from 80.95% to 79.76%. The unsupported claim proxy moved from 26.67% to 19.44%. All 12 reviews completed, and 6/7 reconciliation checks passed. These results do not establish an improvement in semantic accuracy. The [manual baseline audit](evaluation/baseline/manual-audit.md) applies to the earlier run. A fresh manual review is needed for the current output.
 
-The returned reviews contained 101/101 exact source quotes after validation. Review latency was 90.7 s at p50 and 161.0 s at p95. The run observed 26 provider responses, including two recovery responses, with 19,663 input tokens and 134,114 output tokens, of which 110,375 were reasoning tokens.
-
-These figures describe one small synthetic run. The quote gate can remove invalid evidence before scoring. Pattern matching can flag valid paraphrases and overlook unsupported elaboration. The manual audit found two unsupported assertions among 75 confirmed decisions and points, including the same acceptance interpretation in both views. It also found 11 classification errors, 3 incomplete claims and 2 non-requirement points. Further labeled cases and user walkthroughs are needed to estimate real-world accuracy.
-
-To reproduce, set the server-side Adaption key and run npm run evaluate:ai. This uses billable provider calls and overwrites the latest automated results. The manual audit is tied to the saved run hash and must be redone for a new run.
+Run npm run evaluate:ai with the server-side Adaption key to reproduce. This uses billable provider calls and overwrites the latest automated report.
 
 The product plan is to use a labeled set containing vague terms, missing decisions, conflicting dates, indirect responsibilities, prompt-injection text and unsupported claims. Measure exact-quote validity, false confirmations, abstentions, latency, user corrections and task completion. Record changes from feedback and disclose reused libraries and AI assistance when preparing an event submission.
 

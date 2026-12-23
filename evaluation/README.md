@@ -20,4 +20,4 @@ Evidence validity and coverage use the returned review after server validation. 
 
 Latency measures wall time for each review, including its verification pass and recovery. Percentiles use nearest rank and include failed reviews. Provider response telemetry records stage, status, token counts and attempt when available. Transport failures may not produce telemetry. The sample is small and synthetic. It does not measure user task completion or real-world accuracy.
 
-The manual audit in results/manual-audit.json applies only to the saved run identified by its SHA-256 hash. Review new results separately after rerunning. The audit distinguishes missing detail, incorrect categorization and unsupported assertions.
+The manual audit in baseline/manual-audit.json applies to the baseline run identified by its SHA-256 hash. Review current results separately after rerunning. See comparison.md for the saved comparison. The audit distinguishes missing detail, incorrect categorization and unsupported assertions.
