@@ -51,7 +51,7 @@ function copyText(text, onDone) {
 }
 
 
-const REVIEW_DELAY_MESSAGE = 'AI review may take a minute or two. Please keep this page open.';
+const REVIEW_DELAY_MESSAGE = 'You will get the result in a few seconds.';
 const TEMPORARY_REVIEW_ERROR = 'The review service could not finish this request. It may be experiencing high traffic or a temporary deployment issue. Please try again shortly.';
 
 async function requestReview(text) {
