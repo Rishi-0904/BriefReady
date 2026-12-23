@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { assessReadiness, createProject, getQuestions, loadProjects, makeEmailDraft, reconcileReply, resolveChange, restoreRevision, saveDraftRevision, saveProjects } from './project-state.js';
+import { compareRevisions, assessReadiness, createProject, getQuestions, loadProjects, makeEmailDraft, reconcileReply, resolveChange, restoreRevision, saveDraftRevision, saveProjects } from './project-state.js';
 
 const SAMPLE_REQUEST = 'Build a 5-page website with a contact form. We can provide the copy. Launch deadline: 30 June 2027. Tracker launch deadline: 15 July 2027.';
 function Icon({ name, size = 18 }) {
@@ -48,6 +48,28 @@ function copyText(text, onDone) {
     return;
   }
   navigator.clipboard.writeText(text).then(onDone).catch(() => onDone(false));
+}
+
+
+const REVIEW_DELAY_MESSAGE = 'AI review may take a minute or two. Please keep this page open.';
+const TEMPORARY_REVIEW_ERROR = 'The review service could not finish this request. It may be experiencing high traffic or a temporary deployment issue. Please try again shortly.';
+
+async function requestReview(text) {
+  let response;
+  try {
+    response = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ request: text }),
+    });
+  } catch {
+    throw new Error(TEMPORARY_REVIEW_ERROR);
+  }
+  if (response.status >= 500 || response.status === 429) throw new Error(TEMPORARY_REVIEW_ERROR);
+  let payload;
+  try { payload = await response.json(); } catch { throw new Error(TEMPORARY_REVIEW_ERROR); }
+  if (!response.ok) throw new Error(payload.error || 'The review could not be completed.');
+  return payload;
 }
 
 export default function App() {
@@ -124,13 +146,7 @@ export default function App() {
     setAnalysis(null);
     setSelectedQuote('');
     try {
-      const response = await fetch('/api/analyze', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ request }),
-      });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || 'The review could not be completed.');
+      const payload = await requestReview(request);
       const project = createProject(projectName, request, payload);
       setProjects((current) => [project, ...current.filter((item) => item.id !== project.id)]);
       setActiveProjectId(project.id);
@@ -174,9 +190,7 @@ export default function App() {
     setReplyLoading(true);
     setError('');
     try {
-      const response = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ request: reply }) });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || 'The client response could not be reviewed.');
+      const payload = await requestReview(reply);
       const result = reconcileReply(activeProject, reply, payload);
       updateActiveProject(() => result.project);
       setReply('');
@@ -335,6 +349,7 @@ export default function App() {
             </div>
           </div>
         </form>
+        {loading && <div className="inline-warning" role="status">{REVIEW_DELAY_MESSAGE}</div>}
         {disabled && <div className="inline-warning" role="status">Reviews are temporarily paused by the server.</div>}
         {error && <div className="inline-error" role="alert">{error}</div>}
       </section>
@@ -368,11 +383,16 @@ export default function App() {
             <label className="sr-only" htmlFor="client-reply">New client response</label><textarea id="client-reply" value={reply} onChange={(event) => setReply(event.target.value)} maxLength={12_000} placeholder="Paste a client response to update unresolved requirements or flag a possible scope change." />
             <button className="primary-button" type="submit" disabled={replyLoading || !reply.trim()}>{replyLoading ? <><span className="spinner" />Reviewing reply</> : 'Review client reply'}</button>
           </form>
+          {replyLoading && <div className="inline-warning" role="status">{REVIEW_DELAY_MESSAGE}</div>}
           <div className="message-history">{activeProject.messages.map((message, index) => <button className={`message-chip ${selectedSourceId === message.id ? 'message-chip-active' : ''}`} type="button" key={message.id} onClick={() => { setSelectedSourceId(message.id); setSelectedQuote(''); }}><b>{index === 0 ? 'Original request' : `Client reply ${index}`}</b><span>{message.text}</span></button>)}</div>
           {activeProject.changes.filter((change) => change.status === 'pending').length > 0 && <div className="change-list"><span className="tiny-label">REVIEW PROPOSED CHANGES</span>{activeProject.changes.filter((change) => change.status === 'pending').map((change) => <article className="change-card" key={change.id}><div><span className={`change-kind change-${change.type}`}>{change.type}</span><h4>{analysis.decisions.find((item) => item.key === change.key)?.label}</h4><p>{change.note}</p><div className="change-values"><span>Previous: {change.previous}</span><span>Proposed: {change.value}</span></div><div className="change-evidence">{[...change.previousRefs, ...change.newRefs].map((ref, index) => <Citation key={`${change.id}-${index}`} quote={ref.quote} sourceId={ref.sourceId} onSelect={selectEvidence} active={selectedQuote === ref.quote && selectedSourceId === ref.sourceId} />)}</div></div><div className="change-actions"><button className="primary-button" type="button" onClick={() => decideChange(change.id, 'accept')}>Accept</button><button className="secondary-button" type="button" onClick={() => decideChange(change.id, 'reject')}>Keep previous</button><button className="quiet-button" type="button" onClick={() => decideChange(change.id, 'clarify')}>Ask client</button></div></article>)}</div>}
           {activeProject.changes.filter((change) => change.status !== 'pending').length > 0 && <details className="change-history"><summary>Change history ({activeProject.changes.filter((change) => change.status !== 'pending').length})</summary>{activeProject.changes.filter((change) => change.status !== 'pending').map((change) => <p key={change.id}>{change.type}: {change.note}{change.userDecision ? ` · user chose ${change.userDecision}` : ''}</p>)}</details>}
           {storageWarning && <div className="inline-warning" role="status">{storageWarning}</div>}
-          <details className="revision-history"><summary>Brief history · {activeProject.revisions.length} revisions</summary><div>{[...activeProject.revisions].reverse().map((revision) => <article key={revision.id}><span>{revision.kind || 'review'} · {new Date(revision.createdAt).toLocaleString()}</span><button className="quiet-button" type="button" onClick={() => restoreProjectRevision(revision.id)}>Restore this draft</button></article>)}</div></details>
+          <details className="revision-history"><summary>Compare brief revisions</summary><div>{activeProject.revisions.slice(1).map((revision, index) => {
+            const previous = activeProject.revisions[index];
+            const changes = compareRevisions(previous, revision);
+            return <article key={revision.id}><h4>Revision {index + 1} → {index + 2}</h4>{changes.length ? changes.map((item) => <p key={item.key}><b>{item.label}</b><br />Previous: {item.before}<br />Current: {item.after}</p>) : <p>No field changes.</p>}</article>;
+          })}</div></details><details className="revision-history"><summary>Brief history · {activeProject.revisions.length} revisions</summary><div>{[...activeProject.revisions].reverse().map((revision) => <article key={revision.id}><span>{revision.kind || 'review'} · {new Date(revision.createdAt).toLocaleString()}</span><button className="quiet-button" type="button" onClick={() => restoreProjectRevision(revision.id)}>Restore this draft</button></article>)}</div></details>
         </section>}
 
         <div className="review-grid">
