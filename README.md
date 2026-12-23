@@ -1,143 +1,276 @@
-# BriefReady
+# BriefReady 📋
 
-BriefReady turns an informal client conversation into an evidence-linked, editable project brief. It separates Confirmed, Unclear and Missing decisions, preserves each source message, and leaves scope decisions and client communication with the user.
+### Turn messy client conversations into clear, actionable project briefs.
 
-## Product plan
+**Stop guessing what your client meant. Start building with clarity.**
 
-### Problem and users
+BriefReady transforms informal client conversations into structured, evidence-backed project briefs. It identifies what's confirmed, what's unclear, and what's missing — so freelancers and small teams can make better decisions before development begins.
 
-Freelancers and small delivery teams often receive requests in chat or email without enough detail to estimate or deliver safely. The first version is for a freelancer or small team member who needs to identify stated scope, open decisions and useful follow-up questions. The client is a secondary user who benefits from short, neutral questions.
+Instead of manually digging through endless chats and emails, let BriefReady organize the requirements while keeping you in control.
 
-The supplied brief uses secondary survey findings as evidence of the problem and calls out that primary interviews have not yet been done. Before judging impact, the team should interview about five target users and run a small walkthrough study. Treat that as planned validation, not completed research.
+---
 
-### Product workflow
+## ✨ What makes BriefReady different?
 
-1. Name a project and paste the initial client request.
-2. Review extracted requirements against exact phrases in the source.
-3. See confirmed details, unclear wording, missing decisions and readiness blockers separately.
-4. Paste later client replies into the same project; each message remains a separate source.
-5. Reconcile the new review field by field, with stable requirement IDs and source-message evidence.
-6. Review proposed modifications, removals and contradictions. Accept, keep the previous value or ask the client.
-7. Edit the brief and checklist, then draft a concise or detailed clarification email for manual review.
+Most project briefs start with incomplete information. BriefReady helps you identify those gaps before they become development problems.
 
-### MVP scope
+- 🔍 **Smart Requirement Extraction** — Turn unstructured client messages into organized project requirements.
+- 📌 **Evidence-Linked Reviews** — Every confirmed or unclear requirement is backed by an exact quote from the original conversation.
+- 🚦 **Clarity & Readiness Tracking** — See what's confirmed, unclear, missing, and blocking progress.
+- 🔄 **Conversation Reconciliation** — Add new client replies without losing previous messages or decisions.
+- ⚖️ **Conflict Detection** — Identify contradictory requirements and review proposed changes before accepting them.
+- ✉️ **Intelligent Follow-ups** — Generate prioritized clarification questions and editable client emails.
+- 📝 **Editable Project Briefs** — Build, refine and copy your final brief and checklist.
 
-- Browser-local projects, source-message history and review revisions. No accounts, cloud sync or auto-send.
-- Each client response is analyzed on its own and reconciled against the saved review. Earlier messages and evidence remain intact.
-- Stable requirement IDs link decisions and evidence to source-message IDs. New details, unchanged values, explicit corrections, removals and conflicts appear in change history.
-- Different confirmed values stay unresolved until the user accepts the proposal, keeps the prior value or asks the client.
-- Extract deliverables, features, constraints, dates, responsibilities, content and acceptance criteria.
-- Keep exact source quotes for every Confirmed or Unclear item, including which project message supplied each quote. A missing decision has no fabricated quote.
-- Build brief fields only from Confirmed details. Every unresolved field starts as `To be confirmed`.
-- Keep source messages beside the review and highlight cited phrases when selected.
-- Generate prioritized questions and editable email drafts from unresolved decisions. Copy or open the draft in an email app; the app does not send it.
-- Calculate readiness from fixed field weights and expose unresolved counts and critical blockers.
-- Let users edit and copy the brief, checklist, questions and email draft.
-- Use a server-side, two-pass Adaption Labs Responses API review when an Adaption API key is configured. With no key, use a clearly identified conservative local heuristic review.
+## 🚀 How it works
 
-### Architecture and design decisions
+```mermaid
+flowchart TD
+    A["💬 Paste Client Conversation"] --> B["🤖 Analyze Requirements"]
+    B --> C["🔍 Verify Source Evidence"]
+    C --> D["📊 Review Project Clarity"]
+    D --> E["🔄 Add Client Replies"]
+    E --> F["⚖️ Reconcile Changes"]
+    F --> G["📝 Finalize Project Brief"]
+    G --> H["✉️ Generate Follow-up Questions"]
+```
 
-- **React + Vite:** responsive single-page project workspace. Project data stays in browser `localStorage`; there is no account, server database or cloud sync.
-- **Node HTTP API:** keeps provider credentials off the browser, enforces input limits and throttling, and can run locally. `api/` exposes the same analysis service as Vercel serverless functions.
-- **Adaption Labs Responses API:** the OpenAI JavaScript SDK is pointed at Adaption’s Responses-compatible endpoint. Two bounded passes use no tools, request `store: false`, and return JSON under a server-defined contract.
-- **Zod evidence gate:** validates response shape and exact source quote matches. Invalid evidence cannot remain Confirmed. Obvious API tokens, private-key blocks and credential assignments are masked before model submission. The user still reviews meaning before copying.
-- **Project reconciliation:** every request or reply goes through the existing analysis endpoint separately. A deterministic state layer merges results by stable decision ID, retains message-level evidence, identifies changed values and records human decisions.
-- **Readiness:** a deterministic weighted calculation counts Confirmed, Unclear and Missing decisions. Unresolved critical fields and scope proposals block the “Ready to plan” state.
-- **Client communication:** questions are generated from open decision fields. Email subject/body templates are editable and never transmitted by BriefReady.
-- **Local persistence:** browser storage keeps project metadata, messages, reviews, evidence references, checklist state and revision history. Storage is not encrypted by BriefReady, backed up or synced.
+### The workflow
+
+1. **Start with a conversation:** Create a project and paste the client's initial request.
+2. **Analyze the details:** Extract deliverables, features, deadlines, responsibilities and constraints.
+3. **Verify everything:** Check the original message alongside each extracted requirement.
+4. **Track missing information:** Identify unresolved decisions and readiness blockers.
+5. **Handle new replies:** Add subsequent client messages and compare them with existing requirements.
+6. **Stay in control:** Accept proposed changes, retain previous decisions or ask the client for clarification.
+7. **Get your brief:** Edit and export your organized project information through copyable outputs and follow-up drafts.
+
+## 🧠 Understanding the review system
+
+BriefReady organizes requirements into three categories:
+
+| Status       | Meaning                                         |
+| ------------ | ----------------------------------------------- |
+| 🟢 Confirmed | Clearly supported by the client's message       |
+| 🟡 Unclear   | Mentioned, but needs further clarification      |
+| 🔴 Missing   | Important information that hasn't been provided |
+
+The readiness score is calculated using fixed field weights, with unresolved critical decisions preventing the project from being marked ready to plan.
+
+## 🛠️ Tech Stack
+
+| Technology          | Purpose                                     |
+| ------------------- | ------------------------------------------- |
+| React + Vite        | Frontend and project workspace              |
+| Node.js             | Backend API and analysis service            |
+| Adaption Labs API   | AI-powered requirement analysis             |
+| Zod                 | Structured response and evidence validation |
+| LocalStorage        | Browser-local project persistence           |
+| Node.js Test Runner | Automated regression testing                |
+
+## 🏗️ Architecture
+
+BriefReady follows a simple architecture designed around evidence validation and user-controlled decisions.
 
 ```mermaid
 flowchart LR
-  Browser[React workspace] -->|request or reply| API[Node API]
-  API -->|two-pass extraction and verification| Model[Adaption Responses API]
-  Model -->|structured review| Gate[Zod schema and exact-quote gate]
-  Gate -->|review plus evidence| Browser
-  Browser -->|project, messages, revisions| Local[(Browser localStorage)]
-  Browser -->|field-by-field reconciliation| State[Project state and change ledger]
-  State -->|readiness, questions, draft| Browser
+    A["React Workspace"] --> B["Node.js API"]
+    B --> C["Adaption Responses API"]
+    C --> D["Zod Evidence Validation"]
+    D --> A
+    A --> E["LocalStorage"]
+    A --> F["Reconciliation Engine"]
+    F --> A
 ```
 
-### Visual design
+**Key architectural decisions:**
 
-- **Direction:** quiet, precise and source-led. The page uses a near-black `#0f1012` ground, flat graphite surfaces, thin outline borders and a pale blue `#b4d3ff` accent reserved for primary actions and evidence cues.
-- **Type:** Host Grotesk Variable for display headings and Instrument Sans Variable for reading text and controls. Both are bundled through Fontsource so the page does not rely on a remote font request.
-- **Opening:** split hero copy and a framed, clearly illustrative review preview. The live request composer follows immediately, so the main action is available without scrolling far.
-- **Page sequence:** request composer, project workspace and conversation history, evidence review, readiness, brief/checklist, questions and communication, followed by the existing product explanation and FAQs.
-- **Truthful proof:** no fictional customer quotes, partner logos or invented plan prices. The design uses real request formats and product behavior as its visual proof.
-- **Responsive behavior:** desktop uses shared 1200px content edges and paired reading columns; at tablet and phone widths the hero, evidence views, output editor and navigation reflow into a readable single-column order.
-- **Controls:** visible keyboard focus, explicit labels, editable text areas, native expandable FAQ controls, custom accessible checklist states, reduced-motion handling and matching dark browser surfaces.
+- **Evidence-first analysis:** AI-generated requirements must pass exact-source-quote validation.
+- **Two-pass analysis:** Separate bounded extraction and verification stages.
+- **Human-in-the-loop:** No conflicting requirement is silently accepted.
+- **Stable requirement IDs:** Decisions remain traceable across multiple client messages.
+- **Privacy-conscious API:** Provider credentials stay server-side, and requests use `store: false` and `agentic_memory: false`.
 
-### Responsible design and known limits
+## 💻 Getting Started
 
-The UI discloses whether analysis is local or sent to Adaption. Do not paste secrets or sensitive personal information. Project history is saved in browser `localStorage` and can be seen by other people with access to the same browser profile; it is not encrypted by the app. `store: false` and `agentic_memory: false` prevent response storage and memory use for these calls; they are not a blanket claim about provider data handling. Review Adaption’s account settings and policies. The API limits request size, per-IP rate, concurrent analyses and daily process-level reviews. In-memory limits reset on restart and are not a substitute for an edge gateway or provider billing limit in a multi-instance deployment. `BRIEFREADY_DISABLED=true` is the emergency switch.
+Want to run BriefReady locally? Follow these steps.
 
-The local analyzer is intentionally narrow and may miss paraphrases. Cross-message reconciliation compares seven decision fields and requirement points; semantic scope changes that the analyzer misses still need a human to notice. The AI review can still misread language even when a quote matches. Users must compare the interpretation with the source. Primary user research and measured false-confirmation/abstention rates remain future validation work. Gmail, collaboration, cloud storage and authentication are deferred.
+### Prerequisites
 
-## Run locally
+- Node.js 20.19+ or 22.12+
+- npm
 
-Requirements: Node.js 20.19+ (or 22.12+) and npm, as required by Vite 7.
+### Installation
+
+**1. Clone the repository**
+
+```bash
+git clone <YOUR_REPOSITORY_URL>
+cd BriefReady
+```
+
+**2. Install dependencies**
 
 ```bash
 npm install
-npm run dev
 ```
 
-The app opens at `http://localhost:5173`. Without an API key it runs the local review mode. To enable AI analysis, copy `.env.example` to `.env` and set `ADAPTION_API_KEY`. Keep the key server-side; never add it to a `VITE_` variable.
+**3. Configure environment variables (optional)**
 
-Run the local regression suite with `npm test`.
+Without an API key, BriefReady uses its local heuristic analysis mode.
+
+For AI-powered analysis, copy `.env.example` to `.env` and configure:
 
 ```env
 ADAPTION_API_KEY=your_server_side_key
 ADAPTION_MODEL=qwen3.5-397b
 ADAPTION_BASE_URL=https://api.prod.adaptionlabs.ai/api/v1
+
 ADAPTION_TIMEOUT_MS=90000
 ADAPTION_MAX_OUTPUT_TOKENS=8192
 ADAPTION_RECOVERY_MAX_OUTPUT_TOKENS=12288
+
 BRIEFREADY_DISABLED=false
 BRIEFREADY_MAX_REQUESTS_PER_DAY=250
 ```
 
-The model name can be changed to a hosted model available to your Adaption API key; availability can vary by key. The default model is the one used in Adaption’s hosted-model quickstart. `npm run dev` starts the Vite UI and local Node API. `npm run build` creates the static client bundle. For Vercel, use the Vite preset with the repository root and set the server-side environment variables above in the project settings. `/api/analyze` and `/api/health` are provided; the analysis function sets a 300-second maximum. Each provider call has a timeout of up to 90 seconds. A review can retry once when the provider reports `max_output_tokens` or returns a completed response that fails JSON validation. Token limit recovery uses the recovery budget. Set both token budgets to values supported by your model (1024–16384). Logs record the pass, completion status, reason and token usage without request content. Add the key separately to Preview and Production environments, then deploy and verify `/api/health` plus one full review.
+Keep your API key on the server. Never expose it through a `VITE_` environment variable.
 
-## Project map
+**4. Start the application**
 
-```text
-api/                  Vercel serverless entry points
-server/               shared analysis service and local HTTP API
-src/                  React UI, local project state, review utilities and styles
-tests/                Labeled Node regression cases
+```bash
+npm run dev
 ```
 
-## Validation and next steps
+Open your browser at:
 
-### Round 2 improvements
+`http://localhost:5173`
 
-1. **Client response reconciliation:** separate messages, stable requirement IDs, evidence-to-message references, revisions, and user-reviewed field updates.
-2. **Contradiction and scope changes:** differing confirmed values are blocked pending user action; explicit correction/removal language is captured; new and unchanged requirement points are recorded in the change history.
-3. **Intelligent communication:** prioritized open questions feed concise or detailed editable email drafts, with copy and `mailto:` handoff.
+**5. Run tests**
 
-### Automated test results
+```bash
+npm test
+```
 
-The current labeled suite has 65 Node test cases covering local semantic extraction, relative dates, content responsibility, evidence validation, prompt-injection text, stable IDs, multiple replies, scope changes and user decisions, email drafting, readiness, local persistence, API input limits and safe provider error mapping. Run `npm test` to reproduce. Reported as of this repository revision; provider latency and extraction-accuracy metrics have not been measured by this suite.
+**6. Build for production**
 
-### Live AI evaluation
+```bash
+npm run build
+```
 
-The [comparison](evaluation/comparison.md) records the latest run against the [baseline](evaluation/baseline/latest.md). The [current report](evaluation/results/latest.md) covers 12 messages across eight synthetic projects. The [methodology](evaluation/README.md) explains the scoring.
+## 📁 Project Structure
 
-Decision agreement moved from 80.95% to 79.76%. The unsupported claim proxy moved from 26.67% to 19.44%. All 12 reviews completed, and 6/7 reconciliation checks passed. These results do not establish an improvement in semantic accuracy. The [manual baseline audit](evaluation/baseline/manual-audit.md) applies to the earlier run. A fresh manual review is needed for the current output.
+```text
+BriefReady/
+│
+├── api/                  # Vercel serverless entry points
+├── server/               # Shared analysis service and Node API
+├── src/                  # React frontend and project logic
+├── tests/                # Automated regression tests
+│
+├── evaluation/           # AI evaluation reports and methodology
+├── .env.example          # Environment configuration template
+└── README.md
+```
 
-Run npm run evaluate:ai with the server-side Adaption key to reproduce. This uses billable provider calls and overwrites the latest automated report.
+## 🧪 Testing & Evaluation
 
-The product plan is to use a labeled set containing vague terms, missing decisions, conflicting dates, indirect responsibilities, prompt-injection text and unsupported claims. Measure exact-quote validity, false confirmations, abstentions, latency, user corrections and task completion. Record changes from feedback and disclose reused libraries and AI assistance when preparing an event submission.
+BriefReady includes an automated regression suite covering important application scenarios.
 
-Suggested build stages:
+\<details> \<summary>\<strong>Automated test coverage\</strong>\</summary>
 
-1. **Plan and validate:** freeze the labels and output contract; interview target users; refine the wireframe and edge cases.
-2. **Build:** extend the source evidence gate into a persistent, human-reviewed project conversation.
-3. **Evaluate and present:** review edge cases and user feedback; document limits, architecture, contributions and actual test results; prepare a functional demo.
+The current suite contains **65 labeled Node.js test cases**, covering:
 
-## License and contributions
+- Local semantic extraction
+- Relative date interpretation
+- Content responsibilities
+- Evidence and quote validation
+- Prompt-injection text
+- Stable requirement IDs
+- Multiple client replies
+- Scope changes and contradictions
+- Human-reviewed decisions
+- Email drafting
+- Readiness calculations
+- Local persistence
+- API input limits
+- Safe provider error handling
 
-Runtime components use React, Vite, the OpenAI JavaScript SDK configured for Adaption Labs, and Zod. Development used Codex as an AI coding assistant; all generated changes remain subject to human review. No customer research or participant feedback is claimed in this repository.
+Run the suite using:
 
-This repository is the project implementation. Check the licenses of dependencies before redistribution. Add actual participant roles, build-window evidence and measured results to the event submission rather than claiming outcomes that have not been observed.
+```bash
+npm test
+```
+
+\</details>
+
+### Live AI Evaluation
+
+The current synthetic evaluation includes:
+
+- 12 messages
+- 8 synthetic projects
+- Decision agreement: 79.76%
+- Unsupported claim proxy: 19.44%
+- Successful review completion: 12/12
+- Reconciliation checks passed: 6/7
+
+These results are experimental and do not establish improved semantic accuracy.
+
+To reproduce the evaluation:
+
+```bash
+npm run evaluate:ai
+```
+
+This requires a configured Adaption API key, uses billable provider calls and overwrites the latest automated report.
+
+For detailed results, see:
+
+- `evaluation/comparison.md`
+- `evaluation/results/latest.md`
+- `evaluation/README.md`
+
+## 🔐 Privacy & Limitations
+
+BriefReady is designed to keep users in control of their project information.
+
+A few things worth knowing:
+
+- Projects and conversation history are stored in browser LocalStorage.
+- There are currently no user accounts, cloud synchronization or automatic email sending.
+- LocalStorage is not encrypted by the application.
+- AI analysis sends request content to Adaption when AI mode is enabled.
+- Exact quote validation does not guarantee that an AI interpretation is correct.
+- Local heuristic analysis is intentionally conservative and may miss paraphrased requirements.
+- Users should avoid submitting passwords, API keys or sensitive personal information.
+
+The application also includes request-size limits, rate limiting, concurrency limits and an emergency disable switch.
+
+## 🗺️ What's Next?
+
+BriefReady is still evolving. Some areas we're looking to improve include:
+
+- 👥 Primary user interviews and usability testing.
+- 🎯 Better semantic extraction and evaluation accuracy.
+- 🔍 Improved detection of subtle scope changes.
+- 📈 More comprehensive evaluation using labeled real-world-style scenarios.
+- 🤝 Future collaboration and cloud-storage capabilities.
+
+These are planned improvements, not currently implemented features.
+
+## 🤝 Contributing
+
+Contributions, suggestions and bug reports are welcome!
+
+If you have ideas for improving requirement extraction, evidence validation, project workflows or the overall experience, feel free to open an issue or submit a pull request.
+
+## 📄 License
+
+Add your project's chosen license here before publishing.
+
+---
+
+\<p align="center">
+&#x20; \*\*BriefReady — Less guessing. More building.\*\* 🚀
+\</p>
