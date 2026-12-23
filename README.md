@@ -259,15 +259,6 @@ BriefReady is still evolving. Some areas we're looking to improve include:
 
 These are planned improvements, not currently implemented features.
 
-## 🤝 Contributing
-
-Contributions, suggestions and bug reports are welcome!
-
-If you have ideas for improving requirement extraction, evidence validation, project workflows or the overall experience, feel free to open an issue or submit a pull request.
-
-## 📄 License
-
-Add your project's chosen license here before publishing.
 
 ---
 
