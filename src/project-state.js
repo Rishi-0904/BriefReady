@@ -1,3 +1,4 @@
+import { DECISION_FIELDS } from '../server/contracts.js';
 export const PROJECT_STORAGE_KEY = 'briefready.projects.v1';
 
 export const QUESTION_TEXT = {
@@ -161,7 +162,9 @@ export function getQuestions(analysis) {
   return analysis.decisions.filter((decision) => decision.status !== 'Confirmed').map((decision) => ({
     key: decision.key,
     requirementId: decision.id || `requirement-${decision.key}`,
-    text: QUESTION_TEXT[decision.key],
+    text: decision.status === 'Unclear' && decision.evidence?.length
+      ? 'Could you clarify ' + decision.label.toLowerCase() + ' in “' + decision.evidence[0].slice(0, 120) + '”?'
+      : QUESTION_TEXT[decision.key],
     priority: PRIORITY[decision.key] === 0 ? 'High' : 'Medium',
   })).sort((a, b) => (PRIORITY[a.key] ?? 2) - (PRIORITY[b.key] ?? 2));
 }
@@ -195,4 +198,12 @@ export function loadProjects(storage = globalThis.localStorage) {
 
 export function saveProjects(projects, storage = globalThis.localStorage) {
   try { storage?.setItem(PROJECT_STORAGE_KEY, JSON.stringify(projects)); return Boolean(storage); } catch { return false; }
+}
+
+export function compareRevisions(before, after) {
+  if (!before || !after) return [];
+  return DECISION_FIELDS.map(([key, label]) => {
+    const read = (revision) => revision.userEdits?.[key] || revision.analysis?.decisions.find((d) => d.key === key)?.value || revision.analysis?.decisions.find((d) => d.key === key)?.status || 'Missing';
+    return { key, label, before: read(before), after: read(after) };
+  }).filter((item) => item.before !== item.after);
 }
