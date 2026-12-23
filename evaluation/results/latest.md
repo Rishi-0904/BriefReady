@@ -1,38 +1,38 @@
 # Live AI evaluation
 
-Generated 2026-12-23T10:30:49.881Z using qwen3.5-397b.
+Generated 2026-12-23T11:12:23.530Z using qwen3.5-397b.
 
 ## Results
 
 | Metric | Result |
 |---|---|
 | Successful reviews | 12/12 (100%) |
-| Decision accuracy, successful reviews | 68/84 (80.95%) |
-| End to end decision accuracy | 80.95% |
-| Confirmed decision label mismatches | 10/34 (29.41%) |
-| Unmatched confirmed points | 10/41 (24.39%) |
-| Unsupported claim proxy | 26.67% |
-| Exact evidence quotes after validation | 101/101 (100%) |
-| Evidence coverage after validation | 92/92 (100%) |
+| Decision accuracy, successful reviews | 67/84 (79.76%) |
+| End to end decision accuracy | 79.76% |
+| Confirmed decision label mismatches | 8/33 (24.24%) |
+| Unmatched confirmed points | 6/39 (15.38%) |
+| Unsupported claim proxy | 19.44% |
+| Exact evidence quotes after validation | 104/104 (100%) |
+| Evidence coverage after validation | 90/90 (100%) |
 | Labeled point coverage | 27/36 (75%) |
-| Unclear or missing decisions | 50/84 (59.52%) |
-| Reconciliation checks | 7/7 |
-| Latency p50 / p95 / max | 90654 / 160986 / 160986 ms |
-| Observed input / output / reasoning tokens | 19663 / 134114 / 110375 |
+| Unclear or missing decisions | 51/84 (60.71%) |
+| Reconciliation checks | 6/7 |
+| Latency p50 / p95 / max | 92142 / 167117 / 167117 ms |
+| Observed input / output / reasoning tokens | 21536 / 136171 / 113094 |
 | Observed provider responses / recovery responses | 26 / 2 |
 
 ## Cases
 
 | Case | Reviews | Decision checks | Confirmed label mismatches |
 |---|---:|---:|---:|
-| bakery | 1/1 | 5/7 | 2 |
+| bakery | 1/1 | 6/7 | 0 |
 | vague | 1/1 | 5/7 | 0 |
-| finance | 2/2 | 10/14 | 3 |
-| conflicting-dates | 1/1 | 7/7 | 0 |
-| scope-change | 2/2 | 12/14 | 2 |
-| multiple-replies | 3/3 | 18/21 | 1 |
-| constraints | 1/1 | 7/7 | 0 |
-| ownership | 1/1 | 4/7 | 2 |
+| finance | 2/2 | 11/14 | 2 |
+| conflicting-dates | 1/1 | 6/7 | 1 |
+| scope-change | 2/2 | 13/14 | 1 |
+| multiple-replies | 3/3 | 16/21 | 2 |
+| constraints | 1/1 | 6/7 | 1 |
+| ownership | 1/1 | 4/7 | 1 |
 
 ## Interpretation and limits
 

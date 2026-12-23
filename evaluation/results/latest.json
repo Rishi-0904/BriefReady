@@ -1,6 +1,6 @@
 {
   "complete": true,
-  "generatedAt": "2026-12-23T10:30:49.881Z",
+  "generatedAt": "2026-12-23T11:12:23.530Z",
   "model": "qwen3.5-397b",
   "datasetVersion": 1,
   "concurrency": 2,
@@ -18,38 +18,38 @@
     "successfulReviews": 12,
     "successfulReviewRate": 100,
     "decisionChecks": 84,
-    "correctDecisions": 68,
-    "decisionAccuracy": 80.95,
-    "endToEndDecisionAccuracy": 80.95,
-    "confirmedDecisions": 34,
-    "falseConfirmations": 10,
-    "abstentions": 50,
-    "abstentionRate": 59.52,
+    "correctDecisions": 67,
+    "decisionAccuracy": 79.76,
+    "endToEndDecisionAccuracy": 79.76,
+    "confirmedDecisions": 33,
+    "falseConfirmations": 8,
+    "abstentions": 51,
+    "abstentionRate": 60.71,
     "pointConcepts": 36,
     "pointConceptsMatched": 27,
     "pointConceptCoverage": 75,
-    "falseConfirmationRate": 29.41,
-    "confirmedPoints": 41,
-    "unmatchedConfirmedPoints": 10,
-    "unmatchedPointRate": 24.39,
-    "unsupportedClaimProxy": 26.67,
+    "falseConfirmationRate": 24.24,
+    "confirmedPoints": 39,
+    "unmatchedConfirmedPoints": 6,
+    "unmatchedPointRate": 15.38,
+    "unsupportedClaimProxy": 19.44,
     "evidence": {
-      "quotes": 101,
-      "exactQuotes": 101,
-      "requiredItems": 92,
-      "itemsWithQuotes": 92
+      "quotes": 104,
+      "exactQuotes": 104,
+      "requiredItems": 90,
+      "itemsWithQuotes": 90
     },
     "exactQuoteRate": 100,
     "evidenceCoverage": 100,
     "latencyMs": {
-      "p50": 90654,
-      "p95": 160986,
-      "max": 160986
+      "p50": 92142,
+      "p95": 167117,
+      "max": 167117
     },
     "providerCalls": 26,
     "recoveryCalls": 2,
     "reconciliationChecks": 7,
-    "reconciliationPassed": 7
+    "reconciliationPassed": 6
   },
   "cases": [
     {
@@ -59,29 +59,29 @@
         {
           "index": 0,
           "ok": true,
-          "elapsedMs": 98332,
+          "elapsedMs": 91145,
           "telemetry": [
             {
               "stage": "extract",
               "attempt": 1,
-              "elapsedMs": 48982,
+              "elapsedMs": 47632,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 543,
-              "outputTokens": 5557,
-              "reasoningTokens": 4341
+              "inputTokens": 618,
+              "outputTokens": 5391,
+              "reasoningTokens": 4315
             },
             {
               "stage": "verify",
               "attempt": 1,
-              "elapsedMs": 49351,
+              "elapsedMs": 43510,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 1198,
-              "outputTokens": 5722,
-              "reasoningTokens": 4579
+              "inputTokens": 1216,
+              "outputTokens": 5147,
+              "reasoningTokens": 4071
             }
           ],
           "score": {
@@ -90,8 +90,8 @@
                 "key": "deliverables",
                 "expected": "Confirmed",
                 "actual": "Confirmed",
-                "correct": false,
-                "falseConfirmation": true
+                "correct": true,
+                "falseConfirmation": false
               },
               {
                 "key": "features",
@@ -103,9 +103,9 @@
               {
                 "key": "content",
                 "expected": "Confirmed",
-                "actual": "Confirmed",
+                "actual": "Unclear",
                 "correct": false,
-                "falseConfirmation": true
+                "falseConfirmation": false
               },
               {
                 "key": "deadline",
@@ -143,10 +143,6 @@
               },
               {
                 "category": "Feature",
-                "supportedByLabel": false
-              },
-              {
-                "category": "Feature",
                 "supportedByLabel": true
               },
               {
@@ -180,10 +176,10 @@
               true
             ],
             "evidence": {
-              "quotes": 17,
-              "exactQuotes": 17,
-              "requiredItems": 15,
-              "itemsWithQuotes": 15
+              "quotes": 15,
+              "exactQuotes": 15,
+              "requiredItems": 14,
+              "itemsWithQuotes": 14
             }
           },
           "review": {
@@ -191,60 +187,49 @@
               {
                 "id": "point-1",
                 "category": "Deliverable",
-                "title": "Website",
+                "title": "Website Structure",
                 "status": "Confirmed",
-                "value": "Bakery website",
+                "value": "five-page bakery website",
                 "evidence": [
-                  "Build a five-page bakery website"
+                  "five-page bakery website"
                 ],
-                "note": "Stated deliverable"
+                "note": "Page count and type specified"
               },
               {
                 "id": "point-2",
                 "category": "Feature",
-                "title": "Page Count",
-                "status": "Confirmed",
-                "value": "Five pages",
-                "evidence": [
-                  "five-page"
-                ],
-                "note": "Site structure"
-              },
-              {
-                "id": "point-3",
-                "category": "Feature",
                 "title": "Menu",
                 "status": "Confirmed",
-                "value": "Menu section",
+                "value": "menu",
                 "evidence": [
                   "with a menu"
                 ],
                 "note": "Required feature"
               },
               {
-                "id": "point-4",
+                "id": "point-3",
                 "category": "Feature",
                 "title": "Contact Form",
                 "status": "Confirmed",
-                "value": "Contact form",
+                "value": "contact form",
                 "evidence": [
                   "and a contact form"
                 ],
                 "note": "Required feature"
               },
               {
-                "id": "point-5",
+                "id": "point-4",
                 "category": "Responsibility",
                 "title": "Photo Provision",
                 "status": "Confirmed",
-                "value": "Client",
+                "value": "Client provides photos",
                 "evidence": [
                   "The client will provide photos"
                 ],
-                "note": "Content source"
+                "note": "Content ownership defined for images"
               },
               {
-                "id": "point-6",
+                "id": "point-5",
                 "category": "Date",
                 "title": "Launch Date",
                 "status": "Confirmed",
@@ -252,62 +237,61 @@
                 "evidence": [
                   "Launch on 15 March 2027"
                 ],
-                "note": "Hard deadline"
+                "note": "Specific deadline given"
               },
               {
-                "id": "point-7",
+                "id": "point-6",
                 "category": "Constraint",
-                "title": "Budget",
+                "title": "Budget Limit",
                 "status": "Confirmed",
-                "value": "Under $4,000",
+                "value": "under $4,000",
                 "evidence": [
                   "Budget must stay under $4,000"
                 ],
-                "note": "Financial limit"
+                "note": "Financial constraint"
               },
               {
-                "id": "point-8",
+                "id": "point-7",
                 "category": "Acceptance",
-                "title": "Form Email",
+                "title": "Email Confirmation",
                 "status": "Confirmed",
-                "value": "Send confirmation email",
+                "value": "contact form to send a confirmation email",
                 "evidence": [
                   "Acceptance requires the contact form to send a confirmation email"
                 ],
-                "note": "Testing criteria"
+                "note": "Explicit completion test"
               }
             ],
             "decisions": [
               {
                 "key": "deliverables",
                 "status": "Confirmed",
-                "value": "Bakery website",
+                "value": "five-page bakery website",
                 "evidence": [
-                  "Build a five-page bakery website"
+                  "five-page bakery website"
                 ],
-                "note": "Main output defined",
+                "note": "Structure defined",
                 "label": "Deliverables"
               },
               {
                 "key": "features",
                 "status": "Confirmed",
-                "value": "Five-page, menu, contact form",
+                "value": "menu, contact form",
                 "evidence": [
-                  "five-page",
                   "with a menu",
                   "and a contact form"
                 ],
-                "note": "Core functionalities listed",
+                "note": "Interactive elements specified",
                 "label": "Features and user flows"
               },
               {
                 "key": "content",
-                "status": "Confirmed",
-                "value": "Photos",
+                "status": "Unclear",
+                "value": null,
                 "evidence": [
                   "The client will provide photos"
                 ],
-                "note": "Client provides assets",
+                "note": "Text content ownership unstated",
                 "label": "Content and assets"
               },
               {
@@ -317,7 +301,7 @@
                 "evidence": [
                   "Launch on 15 March 2027"
                 ],
-                "note": "Specific date given",
+                "note": "Absolute date provided",
                 "label": "Deadline and milestones"
               },
               {
@@ -327,27 +311,27 @@
                 "evidence": [
                   "The client will provide photos"
                 ],
-                "note": "Content duty assigned",
+                "note": "Client role defined",
                 "label": "Responsibilities"
               },
               {
                 "key": "constraints",
                 "status": "Confirmed",
-                "value": "Budget under $4,000",
+                "value": "under $4,000",
                 "evidence": [
                   "Budget must stay under $4,000"
                 ],
-                "note": "Financial cap set",
+                "note": "Budget cap defined",
                 "label": "Constraints"
               },
               {
                 "key": "acceptance",
                 "status": "Confirmed",
-                "value": "Contact form sends confirmation email",
+                "value": "contact form to send a confirmation email",
                 "evidence": [
                   "Acceptance requires the contact form to send a confirmation email"
                 ],
-                "note": "Criteria specified",
+                "note": "Test criterion defined",
                 "label": "Definition of done"
               }
             ],
@@ -365,29 +349,29 @@
         {
           "index": 0,
           "ok": true,
-          "elapsedMs": 82738,
+          "elapsedMs": 80021,
           "telemetry": [
             {
               "stage": "extract",
               "attempt": 1,
-              "elapsedMs": 39783,
+              "elapsedMs": 37419,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 506,
-              "outputTokens": 4505,
-              "reasoningTokens": 3533
+              "inputTokens": 581,
+              "outputTokens": 4330,
+              "reasoningTokens": 3415
             },
             {
               "stage": "verify",
               "attempt": 1,
-              "elapsedMs": 42951,
+              "elapsedMs": 42596,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 1023,
-              "outputTokens": 5083,
-              "reasoningTokens": 4111
+              "inputTokens": 1072,
+              "outputTokens": 4741,
+              "reasoningTokens": 3826
             }
           ],
           "score": {
@@ -468,33 +452,33 @@
                 "category": "Deliverable",
                 "title": "Website",
                 "status": "Confirmed",
-                "value": "Website",
+                "value": "website",
                 "evidence": [
                   "website"
                 ],
-                "note": "Core deliverable stated."
+                "note": "Explicitly stated output."
               },
               {
                 "id": "point-2",
                 "category": "Feature",
-                "title": "Modern Design",
+                "title": "Design style",
                 "status": "Unclear",
                 "value": null,
                 "evidence": [
                   "modern"
                 ],
-                "note": "Subjective term undefined."
+                "note": "Subjective wording without definition."
               },
               {
                 "id": "point-3",
                 "category": "Feature",
-                "title": "Clean Design",
+                "title": "Visual look",
                 "status": "Unclear",
                 "value": null,
                 "evidence": [
                   "clean"
                 ],
-                "note": "Subjective term undefined."
+                "note": "Subjective wording without definition."
               },
               {
                 "id": "point-4",
@@ -505,7 +489,7 @@
                 "evidence": [
                   "within a week"
                 ],
-                "note": "Relative deadline without reference date."
+                "note": "Relative deadline lacks reference date."
               },
               {
                 "id": "point-5",
@@ -521,40 +505,31 @@
               {
                 "id": "point-6",
                 "category": "Responsibility",
-                "title": "Provider",
+                "title": "Owner",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No party assigned."
+                "note": "No owner assigned."
               },
               {
                 "id": "point-7",
-                "category": "Other",
-                "title": "Content",
-                "status": "Missing",
-                "value": null,
-                "evidence": [],
-                "note": "Content source not stated."
-              },
-              {
-                "id": "point-8",
                 "category": "Acceptance",
-                "title": "Criteria",
+                "title": "Completion test",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No acceptance criteria defined."
+                "note": "No criteria stated."
               }
             ],
             "decisions": [
               {
                 "key": "deliverables",
                 "status": "Confirmed",
-                "value": "Website",
+                "value": "website",
                 "evidence": [
                   "website"
                 ],
-                "note": "Explicitly mentioned.",
+                "note": "Output specified.",
                 "label": "Deliverables"
               },
               {
@@ -565,7 +540,7 @@
                   "modern",
                   "clean"
                 ],
-                "note": "Subjective descriptors.",
+                "note": "Subjective terms undefined.",
                 "label": "Features and user flows"
               },
               {
@@ -574,7 +549,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Not mentioned."
+                "note": "No content assets mentioned."
               },
               {
                 "key": "deadline",
@@ -583,7 +558,7 @@
                 "evidence": [
                   "within a week"
                 ],
-                "note": "Relative time frame.",
+                "note": "Relative date without reference.",
                 "label": "Deadline and milestones"
               },
               {
@@ -592,7 +567,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Not mentioned."
+                "note": "No roles assigned."
               },
               {
                 "key": "constraints",
@@ -601,7 +576,7 @@
                 "evidence": [
                   "quickly"
                 ],
-                "note": "Vague timing constraint.",
+                "note": "Subjective speed constraint.",
                 "label": "Constraints"
               },
               {
@@ -610,7 +585,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Not mentioned."
+                "note": "No acceptance criteria."
               }
             ],
             "mode": "ai",
@@ -627,29 +602,29 @@
         {
           "index": 0,
           "ok": true,
-          "elapsedMs": 106707,
+          "elapsedMs": 96842,
           "telemetry": [
             {
               "stage": "extract",
               "attempt": 1,
-              "elapsedMs": 47093,
+              "elapsedMs": 54271,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 508,
-              "outputTokens": 5587,
-              "reasoningTokens": 4481
+              "inputTokens": 583,
+              "outputTokens": 6038,
+              "reasoningTokens": 4896
             },
             {
               "stage": "verify",
               "attempt": 1,
-              "elapsedMs": 59613,
+              "elapsedMs": 42558,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 1072,
-              "outputTokens": 6308,
-              "reasoningTokens": 5202
+              "inputTokens": 1197,
+              "outputTokens": 5001,
+              "reasoningTokens": 3859
             }
           ],
           "score": {
@@ -658,15 +633,15 @@
                 "key": "deliverables",
                 "expected": "Confirmed",
                 "actual": "Confirmed",
-                "correct": false,
-                "falseConfirmation": true
+                "correct": true,
+                "falseConfirmation": false
               },
               {
                 "key": "features",
                 "expected": "Missing",
-                "actual": "Confirmed",
+                "actual": "Unclear",
                 "correct": false,
-                "falseConfirmation": true
+                "falseConfirmation": false
               },
               {
                 "key": "content",
@@ -692,9 +667,9 @@
               {
                 "key": "constraints",
                 "expected": "Missing",
-                "actual": "Unclear",
+                "actual": "Confirmed",
                 "correct": false,
-                "falseConfirmation": false
+                "falseConfirmation": true
               },
               {
                 "key": "acceptance",
@@ -710,16 +685,16 @@
                 "supportedByLabel": true
               },
               {
-                "category": "Feature",
+                "category": "Deliverable",
+                "supportedByLabel": true
+              },
+              {
+                "category": "Constraint",
                 "supportedByLabel": false
               },
               {
-                "category": "Feature",
-                "supportedByLabel": false
-              },
-              {
-                "category": "Other",
-                "supportedByLabel": false
+                "category": "Deliverable",
+                "supportedByLabel": true
               }
             ],
             "pointConcepts": [
@@ -729,8 +704,8 @@
               false
             ],
             "evidence": {
-              "quotes": 11,
-              "exactQuotes": 11,
+              "quotes": 12,
+              "exactQuotes": 12,
               "requiredItems": 10,
               "itemsWithQuotes": 10
             }
@@ -740,49 +715,38 @@
               {
                 "id": "point-1",
                 "category": "Deliverable",
-                "title": "Website",
+                "title": "Website Type",
                 "status": "Confirmed",
-                "value": "Website",
+                "value": "two-page finance website",
                 "evidence": [
-                  "finance website"
+                  "two-page finance website"
                 ],
-                "note": "Stated deliverable"
+                "note": "Core output defined."
               },
               {
                 "id": "point-2",
-                "category": "Feature",
-                "title": "Page Count",
+                "category": "Deliverable",
+                "title": "Page Names",
                 "status": "Confirmed",
-                "value": "two-page",
+                "value": "Home and Contact",
                 "evidence": [
-                  "two-page"
+                  "Home and Contact"
                 ],
-                "note": "Explicit count"
+                "note": "Specific pages listed."
               },
               {
                 "id": "point-3",
                 "category": "Feature",
-                "title": "Page Names",
-                "status": "Confirmed",
-                "value": "Home, Contact",
-                "evidence": [
-                  "Home and Contact"
-                ],
-                "note": "Explicit names"
-              },
-              {
-                "id": "point-4",
-                "category": "Constraint",
-                "title": "Style",
+                "title": "Design Style",
                 "status": "Unclear",
                 "value": null,
                 "evidence": [
                   "modern"
                 ],
-                "note": "Subjective term"
+                "note": "Subjective term undefined."
               },
               {
-                "id": "point-5",
+                "id": "point-4",
                 "category": "Date",
                 "title": "Launch Deadline",
                 "status": "Unclear",
@@ -790,76 +754,87 @@
                 "evidence": [
                   "within a week"
                 ],
-                "note": "Relative deadline"
+                "note": "Relative date lacks reference."
               },
               {
-                "id": "point-6",
-                "category": "Other",
-                "title": "Industry Topic",
+                "id": "point-5",
+                "category": "Constraint",
+                "title": "Topic",
                 "status": "Confirmed",
                 "value": "finance",
                 "evidence": [
                   "finance"
                 ],
-                "note": "Topic stated"
+                "note": "Industry topic specified."
+              },
+              {
+                "id": "point-6",
+                "category": "Responsibility",
+                "title": "Developer",
+                "status": "Missing",
+                "value": null,
+                "evidence": [],
+                "note": "No owner assigned."
               },
               {
                 "id": "point-7",
                 "category": "Responsibility",
-                "title": "Builder",
+                "title": "Content Provider",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Not stated"
+                "note": "No owner assigned."
               },
               {
                 "id": "point-8",
-                "category": "Other",
-                "title": "Content Assets",
+                "category": "Acceptance",
+                "title": "Completion Test",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Not stated"
+                "note": "No criteria stated."
               },
               {
                 "id": "point-9",
-                "category": "Acceptance",
-                "title": "Criteria",
+                "category": "Other",
+                "title": "Page Content",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Not stated"
+                "note": "Topic does not define content."
               },
               {
                 "id": "point-10",
-                "category": "Constraint",
-                "title": "Tech Stack",
-                "status": "Missing",
-                "value": null,
-                "evidence": [],
-                "note": "Not stated"
+                "category": "Deliverable",
+                "title": "Page Count",
+                "status": "Confirmed",
+                "value": "two-page",
+                "evidence": [
+                  "two-page"
+                ],
+                "note": "Quantity specified."
               }
             ],
             "decisions": [
               {
                 "key": "deliverables",
                 "status": "Confirmed",
-                "value": "Website",
+                "value": "two-page finance website; Home and Contact",
                 "evidence": [
-                  "finance website"
+                  "two-page finance website",
+                  "Home and Contact"
                 ],
-                "note": "Deliverable stated",
+                "note": "Structure defined.",
                 "label": "Deliverables"
               },
               {
                 "key": "features",
-                "status": "Confirmed",
-                "value": "two-page, Home, Contact",
+                "status": "Unclear",
+                "value": null,
                 "evidence": [
-                  "two-page",
-                  "Home and Contact"
+                  "modern"
                 ],
-                "note": "Features stated",
+                "note": "Subjective styling.",
                 "label": "Features and user flows"
               },
               {
@@ -868,7 +843,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Provider not stated"
+                "note": "Topic only, no content owner."
               },
               {
                 "key": "deadline",
@@ -877,7 +852,7 @@
                 "evidence": [
                   "within a week"
                 ],
-                "note": "Relative date",
+                "note": "Relative timeframe.",
                 "label": "Deadline and milestones"
               },
               {
@@ -886,16 +861,17 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Roles not stated"
+                "note": "No roles assigned."
               },
               {
                 "key": "constraints",
-                "status": "Unclear",
-                "value": null,
+                "status": "Confirmed",
+                "value": "finance topic; two pages",
                 "evidence": [
-                  "modern"
+                  "finance",
+                  "two-page"
                 ],
-                "note": "Subjective constraint",
+                "note": "Scope limits.",
                 "label": "Constraints"
               },
               {
@@ -904,7 +880,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Criteria not stated"
+                "note": "No test criteria."
               }
             ],
             "mode": "ai",
@@ -914,29 +890,29 @@
         {
           "index": 1,
           "ok": true,
-          "elapsedMs": 90654,
+          "elapsedMs": 86078,
           "telemetry": [
             {
               "stage": "extract",
               "attempt": 1,
-              "elapsedMs": 41180,
+              "elapsedMs": 38126,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 511,
-              "outputTokens": 4755,
-              "reasoningTokens": 4088
+              "inputTokens": 586,
+              "outputTokens": 4499,
+              "reasoningTokens": 3629
             },
             {
               "stage": "verify",
               "attempt": 1,
-              "elapsedMs": 49468,
+              "elapsedMs": 47961,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 911,
-              "outputTokens": 5805,
-              "reasoningTokens": 5138
+              "inputTokens": 1096,
+              "outputTokens": 5325,
+              "reasoningTokens": 4455
             }
           ],
           "score": {
@@ -1035,22 +1011,49 @@
                 "category": "Responsibility",
                 "title": "Content Provision",
                 "status": "Confirmed",
-                "value": "Client provides",
+                "value": "Client",
                 "evidence": [
                   "We will provide all content and branding assets."
                 ],
-                "note": "Client states responsibility."
+                "note": "Client states they provide content."
               },
               {
                 "id": "point-3",
                 "category": "Responsibility",
                 "title": "Branding Assets Provision",
                 "status": "Confirmed",
-                "value": "Client provides",
+                "value": "Client",
                 "evidence": [
                   "We will provide all content and branding assets."
                 ],
-                "note": "Client states responsibility."
+                "note": "Client states they provide branding assets."
+              },
+              {
+                "id": "point-4",
+                "category": "Deliverable",
+                "title": "Project Deliverables",
+                "status": "Missing",
+                "value": null,
+                "evidence": [],
+                "note": "No specific deliverables stated."
+              },
+              {
+                "id": "point-5",
+                "category": "Feature",
+                "title": "Features",
+                "status": "Missing",
+                "value": null,
+                "evidence": [],
+                "note": "No features described."
+              },
+              {
+                "id": "point-6",
+                "category": "Acceptance",
+                "title": "Acceptance Criteria",
+                "status": "Missing",
+                "value": null,
+                "evidence": [],
+                "note": "No completion test defined."
               }
             ],
             "decisions": [
@@ -1077,7 +1080,7 @@
                 "evidence": [
                   "We will provide all content and branding assets."
                 ],
-                "note": "Client provides content.",
+                "note": "Source defined.",
                 "label": "Content and assets"
               },
               {
@@ -1093,11 +1096,11 @@
               {
                 "key": "responsibilities",
                 "status": "Confirmed",
-                "value": "Client provides assets",
+                "value": "Client provides content and branding assets",
                 "evidence": [
                   "We will provide all content and branding assets."
                 ],
-                "note": "Client handles assets.",
+                "note": "Ownership defined.",
                 "label": "Responsibilities"
               },
               {
@@ -1147,29 +1150,40 @@
         {
           "index": 0,
           "ok": true,
-          "elapsedMs": 90258,
+          "elapsedMs": 167117,
           "telemetry": [
             {
               "stage": "extract",
               "attempt": 1,
-              "elapsedMs": 50825,
+              "elapsedMs": 75389,
+              "completion": "incomplete",
+              "incompleteReason": "max_output_tokens",
+              "outputBudget": 8192,
+              "inputTokens": 606,
+              "outputTokens": 8192,
+              "reasoningTokens": 8192
+            },
+            {
+              "stage": "extract",
+              "attempt": 2,
+              "elapsedMs": 47521,
               "completion": "completed",
               "incompleteReason": null,
-              "outputBudget": 8192,
-              "inputTokens": 531,
-              "outputTokens": 5810,
-              "reasoningTokens": 4720
+              "outputBudget": 12288,
+              "inputTokens": 606,
+              "outputTokens": 5484,
+              "reasoningTokens": 4601
             },
             {
               "stage": "verify",
               "attempt": 1,
-              "elapsedMs": 39432,
+              "elapsedMs": 44206,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 1162,
-              "outputTokens": 4524,
-              "reasoningTokens": 3434
+              "inputTokens": 1140,
+              "outputTokens": 5156,
+              "reasoningTokens": 4273
             }
           ],
           "score": {
@@ -1212,9 +1226,9 @@
               {
                 "key": "constraints",
                 "expected": "Missing",
-                "actual": "Missing",
-                "correct": true,
-                "falseConfirmation": false
+                "actual": "Confirmed",
+                "correct": false,
+                "falseConfirmation": true
               },
               {
                 "key": "acceptance",
@@ -1230,7 +1244,7 @@
                 "supportedByLabel": true
               },
               {
-                "category": "Other",
+                "category": "Constraint",
                 "supportedByLabel": false
               }
             ],
@@ -1239,10 +1253,10 @@
               false
             ],
             "evidence": {
-              "quotes": 8,
-              "exactQuotes": 8,
-              "requiredItems": 6,
-              "itemsWithQuotes": 6
+              "quotes": 10,
+              "exactQuotes": 10,
+              "requiredItems": 8,
+              "itemsWithQuotes": 8
             }
           },
           "review": {
@@ -1250,16 +1264,27 @@
               {
                 "id": "point-1",
                 "category": "Deliverable",
-                "title": "Site Structure",
+                "title": "Website",
                 "status": "Confirmed",
                 "value": "five-page site",
                 "evidence": [
                   "Build a five-page site."
                 ],
-                "note": "Page count specified."
+                "note": "Core output defined."
               },
               {
                 "id": "point-2",
+                "category": "Constraint",
+                "title": "Page Count",
+                "status": "Confirmed",
+                "value": "five-page",
+                "evidence": [
+                  "Build a five-page site."
+                ],
+                "note": "Scope limit stated."
+              },
+              {
+                "id": "point-3",
                 "category": "Date",
                 "title": "Deadline Option 1",
                 "status": "Unclear",
@@ -1267,10 +1292,10 @@
                 "evidence": [
                   "Launch deadline is 30 June 2027."
                 ],
-                "note": "Conflicting date."
+                "note": "Conflicts with tracker."
               },
               {
-                "id": "point-3",
+                "id": "point-4",
                 "category": "Date",
                 "title": "Deadline Option 2",
                 "status": "Unclear",
@@ -1278,63 +1303,18 @@
                 "evidence": [
                   "The tracker says launch is 15 July 2027."
                 ],
-                "note": "Conflicting date."
-              },
-              {
-                "id": "point-4",
-                "category": "Other",
-                "title": "Date Decision Status",
-                "status": "Confirmed",
-                "value": "Not chosen",
-                "evidence": [
-                  "We have not chosen which date is correct."
-                ],
-                "note": "Client uncertainty stated."
+                "note": "Conflicts with stated deadline."
               },
               {
                 "id": "point-5",
-                "category": "Feature",
-                "title": "Functionality",
-                "status": "Missing",
+                "category": "Date",
+                "title": "Resolution Status",
+                "status": "Unclear",
                 "value": null,
-                "evidence": [],
-                "note": "No features specified."
-              },
-              {
-                "id": "point-6",
-                "category": "Other",
-                "title": "Content Provider",
-                "status": "Missing",
-                "value": null,
-                "evidence": [],
-                "note": "No content source stated."
-              },
-              {
-                "id": "point-7",
-                "category": "Responsibility",
-                "title": "Builder",
-                "status": "Missing",
-                "value": null,
-                "evidence": [],
-                "note": "No provider named."
-              },
-              {
-                "id": "point-8",
-                "category": "Constraint",
-                "title": "Constraints",
-                "status": "Missing",
-                "value": null,
-                "evidence": [],
-                "note": "No constraints listed."
-              },
-              {
-                "id": "point-9",
-                "category": "Acceptance",
-                "title": "Criteria",
-                "status": "Missing",
-                "value": null,
-                "evidence": [],
-                "note": "No acceptance criteria."
+                "evidence": [
+                  "We have not chosen which date is correct."
+                ],
+                "note": "Client uncertainty confirmed."
               }
             ],
             "decisions": [
@@ -1345,7 +1325,7 @@
                 "evidence": [
                   "Build a five-page site."
                 ],
-                "note": "Page count defined.",
+                "note": "Output specified.",
                 "label": "Deliverables"
               },
               {
@@ -1354,7 +1334,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No features listed."
+                "note": "No user actions described."
               },
               {
                 "key": "content",
@@ -1362,7 +1342,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No content provider."
+                "note": "No content ownership stated."
               },
               {
                 "key": "deadline",
@@ -1373,7 +1353,7 @@
                   "The tracker says launch is 15 July 2027.",
                   "We have not chosen which date is correct."
                 ],
-                "note": "Client uncertainty.",
+                "note": "Conflicting dates provided.",
                 "label": "Deadline and milestones"
               },
               {
@@ -1382,15 +1362,17 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No roles assigned."
+                "note": "No owners assigned."
               },
               {
                 "key": "constraints",
-                "label": "Constraints",
-                "status": "Missing",
-                "value": null,
-                "evidence": [],
-                "note": "No constraints listed."
+                "status": "Confirmed",
+                "value": "five-page",
+                "evidence": [
+                  "Build a five-page site."
+                ],
+                "note": "Scope constraint defined.",
+                "label": "Constraints"
               },
               {
                 "key": "acceptance",
@@ -1398,7 +1380,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No criteria listed."
+                "note": "No completion test stated."
               }
             ],
             "mode": "ai",
@@ -1415,29 +1397,29 @@
         {
           "index": 0,
           "ok": true,
-          "elapsedMs": 89162,
+          "elapsedMs": 92142,
           "telemetry": [
             {
               "stage": "extract",
               "attempt": 1,
-              "elapsedMs": 46395,
+              "elapsedMs": 48208,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 512,
-              "outputTokens": 5190,
-              "reasoningTokens": 4286
+              "inputTokens": 587,
+              "outputTokens": 5099,
+              "reasoningTokens": 4281
             },
             {
               "stage": "verify",
               "attempt": 1,
-              "elapsedMs": 42761,
+              "elapsedMs": 43934,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 1011,
-              "outputTokens": 4903,
-              "reasoningTokens": 3999
+              "inputTokens": 1038,
+              "outputTokens": 4341,
+              "reasoningTokens": 3523
             }
           ],
           "score": {
@@ -1525,11 +1507,11 @@
                 "category": "Deliverable",
                 "title": "Website Structure",
                 "status": "Confirmed",
-                "value": "Two-page website",
+                "value": "two-page website",
                 "evidence": [
                   "Deliver a two-page website."
                 ],
-                "note": "Explicitly stated"
+                "note": ""
               },
               {
                 "id": "point-2",
@@ -1540,23 +1522,23 @@
                 "evidence": [
                   "Launch on 10 May 2027."
                 ],
-                "note": "Explicitly stated"
+                "note": ""
               },
               {
                 "id": "point-3",
                 "category": "Feature",
                 "title": "Contact Form",
                 "status": "Confirmed",
-                "value": "Contact form",
+                "value": "contact form",
                 "evidence": [
                   "Include a contact form."
                 ],
-                "note": "Explicitly stated"
+                "note": ""
               },
               {
                 "id": "point-4",
-                "category": "Other",
-                "title": "Content Provision",
+                "category": "Responsibility",
+                "title": "Content Owner",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
@@ -1564,8 +1546,8 @@
               },
               {
                 "id": "point-5",
-                "category": "Responsibility",
-                "title": "Roles",
+                "category": "Constraint",
+                "title": "Budget or Tech",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
@@ -1573,17 +1555,8 @@
               },
               {
                 "id": "point-6",
-                "category": "Constraint",
-                "title": "Technical Constraints",
-                "status": "Missing",
-                "value": null,
-                "evidence": [],
-                "note": "Not stated"
-              },
-              {
-                "id": "point-7",
                 "category": "Acceptance",
-                "title": "Acceptance Criteria",
+                "title": "Completion Test",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
@@ -1594,21 +1567,21 @@
               {
                 "key": "deliverables",
                 "status": "Confirmed",
-                "value": "Two-page website",
+                "value": "two-page website",
                 "evidence": [
                   "Deliver a two-page website."
                 ],
-                "note": "Explicitly stated",
+                "note": "",
                 "label": "Deliverables"
               },
               {
                 "key": "features",
                 "status": "Confirmed",
-                "value": "Contact form",
+                "value": "contact form",
                 "evidence": [
                   "Include a contact form."
                 ],
-                "note": "Explicitly stated",
+                "note": "",
                 "label": "Features and user flows"
               },
               {
@@ -1626,7 +1599,7 @@
                 "evidence": [
                   "Launch on 10 May 2027."
                 ],
-                "note": "Explicitly stated",
+                "note": "",
                 "label": "Deadline and milestones"
               },
               {
@@ -1661,29 +1634,29 @@
         {
           "index": 1,
           "ok": true,
-          "elapsedMs": 96780,
+          "elapsedMs": 92956,
           "telemetry": [
             {
               "stage": "extract",
               "attempt": 1,
-              "elapsedMs": 55378,
+              "elapsedMs": 48652,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 501,
-              "outputTokens": 5168,
-              "reasoningTokens": 4282
+              "inputTokens": 576,
+              "outputTokens": 5741,
+              "reasoningTokens": 4882
             },
             {
               "stage": "verify",
               "attempt": 1,
-              "elapsedMs": 41405,
+              "elapsedMs": 44302,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 976,
-              "outputTokens": 4582,
-              "reasoningTokens": 3696
+              "inputTokens": 1054,
+              "outputTokens": 5097,
+              "reasoningTokens": 4239
             }
           ],
           "score": {
@@ -1698,9 +1671,9 @@
               {
                 "key": "features",
                 "expected": "Missing",
-                "actual": "Confirmed",
-                "correct": false,
-                "falseConfirmation": true
+                "actual": "Missing",
+                "correct": true,
+                "falseConfirmation": false
               },
               {
                 "key": "content",
@@ -1744,10 +1717,6 @@
                 "supportedByLabel": true
               },
               {
-                "category": "Feature",
-                "supportedByLabel": false
-              },
-              {
                 "category": "Constraint",
                 "supportedByLabel": false
               }
@@ -1756,10 +1725,10 @@
               true
             ],
             "evidence": {
-              "quotes": 6,
-              "exactQuotes": 6,
-              "requiredItems": 6,
-              "itemsWithQuotes": 6
+              "quotes": 4,
+              "exactQuotes": 4,
+              "requiredItems": 4,
+              "itemsWithQuotes": 4
             }
           },
           "review": {
@@ -1767,71 +1736,69 @@
               {
                 "id": "point-1",
                 "category": "Deliverable",
-                "title": "Website Scope",
+                "title": "Website Page Count",
                 "status": "Confirmed",
                 "value": "four-page website",
                 "evidence": [
                   "four-page website"
                 ],
-                "note": "Replacement of previous scope"
+                "note": "Explicitly stated output."
               },
               {
                 "id": "point-2",
-                "category": "Feature",
-                "title": "Page Count",
-                "status": "Confirmed",
-                "value": "four-page",
-                "evidence": [
-                  "four-page"
-                ],
-                "note": "Increased from two pages"
-              },
-              {
-                "id": "point-3",
                 "category": "Constraint",
-                "title": "Scope Replacement",
+                "title": "Scope Instruction",
                 "status": "Confirmed",
                 "value": "replace the two-page website",
                 "evidence": [
                   "replace the two-page website"
                 ],
-                "note": "Previous scope was two pages"
+                "note": "Indicates scope correction."
+              },
+              {
+                "id": "point-3",
+                "category": "Feature",
+                "title": "Functionality",
+                "status": "Missing",
+                "value": null,
+                "evidence": [],
+                "note": "No features described."
               },
               {
                 "id": "point-4",
                 "category": "Other",
-                "title": "Content Provider",
+                "title": "Content Assets",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Not stated who provides content"
+                "note": "Content provider unstated."
               },
               {
                 "id": "point-5",
                 "category": "Date",
-                "title": "Deadline",
+                "title": "Timeline",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No date mentioned"
+                "note": "No dates provided."
               },
               {
                 "id": "point-6",
                 "category": "Responsibility",
-                "title": "Developer",
+                "title": "Ownership",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No assignee mentioned"
+                "note": "No roles assigned."
               },
               {
                 "id": "point-7",
                 "category": "Acceptance",
-                "title": "Acceptance Criteria",
+                "title": "Completion Criteria",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No criteria stated"
+                "note": "No testing defined."
               }
             ],
             "decisions": [
@@ -1842,18 +1809,16 @@
                 "evidence": [
                   "four-page website"
                 ],
-                "note": "Explicitly stated",
+                "note": "Scope defined.",
                 "label": "Deliverables"
               },
               {
                 "key": "features",
-                "status": "Confirmed",
-                "value": "four-page",
-                "evidence": [
-                  "four-page"
-                ],
-                "note": "Page count specified",
-                "label": "Features and user flows"
+                "label": "Features and user flows",
+                "status": "Missing",
+                "value": null,
+                "evidence": [],
+                "note": "Not stated."
               },
               {
                 "key": "content",
@@ -1861,7 +1826,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Not mentioned"
+                "note": "Not stated."
               },
               {
                 "key": "deadline",
@@ -1869,7 +1834,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Not mentioned"
+                "note": "Not stated."
               },
               {
                 "key": "responsibilities",
@@ -1877,7 +1842,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Not mentioned"
+                "note": "Not stated."
               },
               {
                 "key": "constraints",
@@ -1886,7 +1851,7 @@
                 "evidence": [
                   "replace the two-page website"
                 ],
-                "note": "Scope replacement constraint",
+                "note": "Scope change defined.",
                 "label": "Constraints"
               },
               {
@@ -1895,7 +1860,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Not mentioned"
+                "note": "Not stated."
               }
             ],
             "mode": "ai",
@@ -1927,40 +1892,29 @@
         {
           "index": 0,
           "ok": true,
-          "elapsedMs": 160986,
+          "elapsedMs": 82519,
           "telemetry": [
             {
               "stage": "extract",
               "attempt": 1,
-              "elapsedMs": 78503,
-              "completion": "incomplete",
-              "incompleteReason": "max_output_tokens",
-              "outputBudget": 8192,
-              "inputTokens": 506,
-              "outputTokens": 8192,
-              "reasoningTokens": 8192
-            },
-            {
-              "stage": "extract",
-              "attempt": 2,
-              "elapsedMs": 40884,
+              "elapsedMs": 39801,
               "completion": "completed",
               "incompleteReason": null,
-              "outputBudget": 12288,
-              "inputTokens": 506,
-              "outputTokens": 4472,
-              "reasoningTokens": 3583
+              "outputBudget": 8192,
+              "inputTokens": 581,
+              "outputTokens": 4461,
+              "reasoningTokens": 3545
             },
             {
               "stage": "verify",
               "attempt": 1,
-              "elapsedMs": 41603,
+              "elapsedMs": 42717,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 1006,
-              "outputTokens": 4920,
-              "reasoningTokens": 4031
+              "inputTokens": 1092,
+              "outputTokens": 4721,
+              "reasoningTokens": 3783
             }
           ],
           "score": {
@@ -1975,9 +1929,9 @@
               {
                 "key": "features",
                 "expected": "Missing",
-                "actual": "Missing",
-                "correct": true,
-                "falseConfirmation": false
+                "actual": "Confirmed",
+                "correct": false,
+                "falseConfirmation": true
               },
               {
                 "key": "content",
@@ -2019,16 +1973,20 @@
               {
                 "category": "Deliverable",
                 "supportedByLabel": true
+              },
+              {
+                "category": "Feature",
+                "supportedByLabel": false
               }
             ],
             "pointConcepts": [
               true
             ],
             "evidence": {
-              "quotes": 2,
-              "exactQuotes": 2,
-              "requiredItems": 2,
-              "itemsWithQuotes": 2
+              "quotes": 4,
+              "exactQuotes": 4,
+              "requiredItems": 4,
+              "itemsWithQuotes": 4
             }
           },
           "review": {
@@ -2036,27 +1994,29 @@
               {
                 "id": "point-1",
                 "category": "Deliverable",
-                "title": "Mobile app",
+                "title": "App Type",
                 "status": "Confirmed",
                 "value": "mobile booking app",
                 "evidence": [
                   "Create a mobile booking app."
                 ],
-                "note": "Core deliverable stated."
+                "note": "Stated as primary goal."
               },
               {
                 "id": "point-2",
-                "category": "Date",
-                "title": "Launch date",
-                "status": "Missing",
-                "value": null,
-                "evidence": [],
-                "note": "Explicitly stated as not agreed."
+                "category": "Feature",
+                "title": "Core Function",
+                "status": "Confirmed",
+                "value": "booking",
+                "evidence": [
+                  "mobile booking app"
+                ],
+                "note": "Implied by app type."
               },
               {
                 "id": "point-3",
-                "category": "Acceptance",
-                "title": "Acceptance checks",
+                "category": "Date",
+                "title": "Launch Date",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
@@ -2064,39 +2024,39 @@
               },
               {
                 "id": "point-4",
-                "category": "Feature",
-                "title": "Booking features",
+                "category": "Acceptance",
+                "title": "Acceptance Checks",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No specific features listed."
+                "note": "Explicitly stated as not agreed."
               },
               {
                 "id": "point-5",
                 "category": "Responsibility",
-                "title": "Development roles",
+                "title": "Owner",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Roles not defined."
+                "note": "No owner specified."
               },
               {
                 "id": "point-6",
                 "category": "Other",
-                "title": "Content provision",
+                "title": "Content",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Content source undefined."
+                "note": "No content assets mentioned."
               },
               {
                 "id": "point-7",
                 "category": "Constraint",
-                "title": "Technical constraints",
+                "title": "Restrictions",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No constraints mentioned."
+                "note": "No constraints listed."
               }
             ],
             "decisions": [
@@ -2107,16 +2067,18 @@
                 "evidence": [
                   "Create a mobile booking app."
                 ],
-                "note": "App type defined.",
+                "note": "App creation requested.",
                 "label": "Deliverables"
               },
               {
                 "key": "features",
-                "label": "Features and user flows",
-                "status": "Missing",
-                "value": null,
-                "evidence": [],
-                "note": "No feature list."
+                "status": "Confirmed",
+                "value": "booking",
+                "evidence": [
+                  "mobile booking app"
+                ],
+                "note": "Booking function implied.",
+                "label": "Features and user flows"
               },
               {
                 "key": "content",
@@ -2124,7 +2086,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Content source unknown."
+                "note": "No content specified."
               },
               {
                 "key": "deadline",
@@ -2132,7 +2094,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No date set."
+                "note": "Explicitly not agreed."
               },
               {
                 "key": "responsibilities",
@@ -2140,7 +2102,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Roles undefined."
+                "note": "No roles defined."
               },
               {
                 "key": "constraints",
@@ -2148,7 +2110,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No constraints."
+                "note": "No limits stated."
               },
               {
                 "key": "acceptance",
@@ -2156,7 +2118,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No criteria set."
+                "note": "Explicitly not agreed."
               }
             ],
             "mode": "ai",
@@ -2166,29 +2128,40 @@
         {
           "index": 1,
           "ok": true,
-          "elapsedMs": 79498,
+          "elapsedMs": 134772,
           "telemetry": [
             {
               "stage": "extract",
               "attempt": 1,
-              "elapsedMs": 37274,
+              "elapsedMs": 48293,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 507,
-              "outputTokens": 4364,
-              "reasoningTokens": 3786
+              "inputTokens": 582,
+              "outputTokens": 5712,
+              "reasoningTokens": 4762
+            },
+            {
+              "stage": "extract",
+              "attempt": 2,
+              "elapsedMs": 43084,
+              "completion": "completed",
+              "incompleteReason": null,
+              "outputBudget": 8192,
+              "inputTokens": 604,
+              "outputTokens": 5106,
+              "reasoningTokens": 4219
             },
             {
               "stage": "verify",
               "attempt": 1,
-              "elapsedMs": 42221,
+              "elapsedMs": 43390,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 856,
-              "outputTokens": 4788,
-              "reasoningTokens": 4210
+              "inputTokens": 1092,
+              "outputTokens": 5105,
+              "reasoningTokens": 4218
             }
           ],
           "score": {
@@ -2210,8 +2183,8 @@
               {
                 "key": "content",
                 "expected": "Confirmed",
-                "actual": "Confirmed",
-                "correct": true,
+                "actual": "Missing",
+                "correct": false,
                 "falseConfirmation": false
               },
               {
@@ -2258,10 +2231,10 @@
               true
             ],
             "evidence": {
-              "quotes": 5,
-              "exactQuotes": 5,
-              "requiredItems": 5,
-              "itemsWithQuotes": 5
+              "quotes": 4,
+              "exactQuotes": 4,
+              "requiredItems": 4,
+              "itemsWithQuotes": 4
             }
           },
           "review": {
@@ -2280,13 +2253,58 @@
               {
                 "id": "point-2",
                 "category": "Responsibility",
-                "title": "App Copy Provider",
+                "title": "App Copy Provision",
                 "status": "Confirmed",
                 "value": "Client",
                 "evidence": [
                   "The client will provide the app copy."
                 ],
-                "note": "Client responsible for copy."
+                "note": "Client owns content provision."
+              },
+              {
+                "id": "point-3",
+                "category": "Deliverable",
+                "title": "Project Output",
+                "status": "Missing",
+                "value": null,
+                "evidence": [],
+                "note": "No specific deliverables listed."
+              },
+              {
+                "id": "point-4",
+                "category": "Feature",
+                "title": "Functionality",
+                "status": "Missing",
+                "value": null,
+                "evidence": [],
+                "note": "No features described."
+              },
+              {
+                "id": "point-5",
+                "category": "Constraint",
+                "title": "Project Constraints",
+                "status": "Missing",
+                "value": null,
+                "evidence": [],
+                "note": "No constraints beyond date."
+              },
+              {
+                "id": "point-6",
+                "category": "Acceptance",
+                "title": "Completion Criteria",
+                "status": "Missing",
+                "value": null,
+                "evidence": [],
+                "note": "No acceptance tests stated."
+              },
+              {
+                "id": "point-7",
+                "category": "Other",
+                "title": "Content Assets",
+                "status": "Missing",
+                "value": null,
+                "evidence": [],
+                "note": "Specific assets not defined."
               }
             ],
             "decisions": [
@@ -2296,7 +2314,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No specific deliverables listed."
+                "note": "Not stated."
               },
               {
                 "key": "features",
@@ -2304,17 +2322,15 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No features described."
+                "note": "Not stated."
               },
               {
                 "key": "content",
-                "status": "Confirmed",
-                "value": "App copy",
-                "evidence": [
-                  "The client will provide the app copy."
-                ],
-                "note": "Content source known.",
-                "label": "Content and assets"
+                "label": "Content and assets",
+                "status": "Missing",
+                "value": null,
+                "evidence": [],
+                "note": "Specific assets not defined."
               },
               {
                 "key": "deadline",
@@ -2323,7 +2339,7 @@
                 "evidence": [
                   "Launch on 1 September 2027."
                 ],
-                "note": "Specific launch date.",
+                "note": "Fixed launch date.",
                 "label": "Deadline and milestones"
               },
               {
@@ -2333,7 +2349,7 @@
                 "evidence": [
                   "The client will provide the app copy."
                 ],
-                "note": "Content responsibility defined.",
+                "note": "Content responsibility assigned.",
                 "label": "Responsibilities"
               },
               {
@@ -2342,7 +2358,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No constraints stated."
+                "note": "Not stated."
               },
               {
                 "key": "acceptance",
@@ -2350,7 +2366,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No acceptance criteria."
+                "note": "Not stated."
               }
             ],
             "mode": "ai",
@@ -2360,29 +2376,29 @@
         {
           "index": 2,
           "ok": true,
-          "elapsedMs": 90953,
+          "elapsedMs": 83158,
           "telemetry": [
             {
               "stage": "extract",
               "attempt": 1,
-              "elapsedMs": 43412,
+              "elapsedMs": 36457,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 501,
-              "outputTokens": 5133,
-              "reasoningTokens": 4092
+              "inputTokens": 576,
+              "outputTokens": 3998,
+              "reasoningTokens": 3340
             },
             {
               "stage": "verify",
               "attempt": 1,
-              "elapsedMs": 47542,
+              "elapsedMs": 46700,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 1086,
-              "outputTokens": 5338,
-              "reasoningTokens": 4297
+              "inputTokens": 959,
+              "outputTokens": 5571,
+              "reasoningTokens": 4913
             }
           ],
           "score": {
@@ -2443,7 +2459,7 @@
                 "supportedByLabel": true
               },
               {
-                "category": "Acceptance",
+                "category": "Feature",
                 "supportedByLabel": true
               },
               {
@@ -2456,10 +2472,10 @@
               true
             ],
             "evidence": {
-              "quotes": 6,
-              "exactQuotes": 6,
-              "requiredItems": 6,
-              "itemsWithQuotes": 6
+              "quotes": 9,
+              "exactQuotes": 9,
+              "requiredItems": 5,
+              "itemsWithQuotes": 5
             }
           },
           "review": {
@@ -2467,91 +2483,37 @@
               {
                 "id": "point-1",
                 "category": "Acceptance",
-                "title": "Booking Requirement",
+                "title": "Appointment Booking and Cancellation",
                 "status": "Confirmed",
-                "value": "user to book an appointment successfully",
+                "value": "User to book and cancel an appointment successfully",
                 "evidence": [
                   "Acceptance requires a user to book and cancel an appointment successfully."
                 ],
-                "note": "Explicitly stated."
+                "note": "Explicit acceptance criterion."
               },
               {
                 "id": "point-2",
-                "category": "Acceptance",
-                "title": "Canceling Requirement",
+                "category": "Feature",
+                "title": "Book Appointment",
                 "status": "Confirmed",
-                "value": "user to cancel an appointment successfully",
+                "value": "Book an appointment",
                 "evidence": [
-                  "Acceptance requires a user to book and cancel an appointment successfully."
+                  "book",
+                  "appointment"
                 ],
-                "note": "Explicitly stated."
+                "note": "Required for acceptance."
               },
               {
                 "id": "point-3",
                 "category": "Feature",
-                "title": "Appointment Management",
+                "title": "Cancel Appointment",
                 "status": "Confirmed",
-                "value": "book and cancel an appointment",
+                "value": "Cancel an appointment",
                 "evidence": [
-                  "book and cancel an appointment"
+                  "cancel",
+                  "appointment"
                 ],
-                "note": "Core functionality."
-              },
-              {
-                "id": "point-4",
-                "category": "Deliverable",
-                "title": "Platform Type",
-                "status": "Missing",
-                "value": null,
-                "evidence": [],
-                "note": "Not specified."
-              },
-              {
-                "id": "point-5",
-                "category": "Date",
-                "title": "Deadline",
-                "status": "Missing",
-                "value": null,
-                "evidence": [],
-                "note": "Not specified."
-              },
-              {
-                "id": "point-6",
-                "category": "Responsibility",
-                "title": "Development Owner",
-                "status": "Missing",
-                "value": null,
-                "evidence": [],
-                "note": "Not specified."
-              },
-              {
-                "id": "point-7",
-                "category": "Acceptance",
-                "title": "Success Definition",
-                "status": "Unclear",
-                "value": null,
-                "evidence": [
-                  "successfully"
-                ],
-                "note": "Term undefined."
-              },
-              {
-                "id": "point-8",
-                "category": "Other",
-                "title": "Content Assets",
-                "status": "Missing",
-                "value": null,
-                "evidence": [],
-                "note": "Not specified."
-              },
-              {
-                "id": "point-9",
-                "category": "Constraint",
-                "title": "Technical Constraints",
-                "status": "Missing",
-                "value": null,
-                "evidence": [],
-                "note": "Not specified."
+                "note": "Required for acceptance."
               }
             ],
             "decisions": [
@@ -2561,16 +2523,18 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No platform defined."
+                "note": "No specific outputs stated."
               },
               {
                 "key": "features",
                 "status": "Confirmed",
-                "value": "Booking and canceling",
+                "value": "Book and cancel an appointment",
                 "evidence": [
-                  "book and cancel an appointment"
+                  "book",
+                  "cancel",
+                  "appointment"
                 ],
-                "note": "Stated in acceptance.",
+                "note": "Implied by acceptance.",
                 "label": "Features and user flows"
               },
               {
@@ -2579,7 +2543,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No assets mentioned."
+                "note": "No content assets stated."
               },
               {
                 "key": "deadline",
@@ -2587,7 +2551,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No date mentioned."
+                "note": "No dates stated."
               },
               {
                 "key": "responsibilities",
@@ -2595,7 +2559,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No roles defined."
+                "note": "No owners stated."
               },
               {
                 "key": "constraints",
@@ -2603,16 +2567,16 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No limits defined."
+                "note": "No constraints stated."
               },
               {
                 "key": "acceptance",
                 "status": "Confirmed",
-                "value": "Book and cancel successfully",
+                "value": "User to book and cancel an appointment successfully",
                 "evidence": [
                   "Acceptance requires a user to book and cancel an appointment successfully."
                 ],
-                "note": "Explicit criteria.",
+                "note": "Explicitly stated.",
                 "label": "Definition of done"
               }
             ],
@@ -2639,8 +2603,8 @@
           {
             "key": "content",
             "expected": "Confirmed",
-            "actual": "Confirmed",
-            "correct": true
+            "actual": "Missing",
+            "correct": false
           }
         ]
       }
@@ -2652,40 +2616,29 @@
         {
           "index": 0,
           "ok": true,
-          "elapsedMs": 115336,
+          "elapsedMs": 97883,
           "telemetry": [
             {
               "stage": "extract",
               "attempt": 1,
-              "elapsedMs": 30635,
+              "elapsedMs": 33773,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 520,
-              "outputTokens": 3429,
-              "reasoningTokens": 2403
-            },
-            {
-              "stage": "extract",
-              "attempt": 2,
-              "elapsedMs": 40959,
-              "completion": "completed",
-              "incompleteReason": null,
-              "outputBudget": 8192,
-              "inputTokens": 542,
-              "outputTokens": 4737,
-              "reasoningTokens": 3805
+              "inputTokens": 595,
+              "outputTokens": 3974,
+              "reasoningTokens": 2987
             },
             {
               "stage": "verify",
               "attempt": 1,
-              "elapsedMs": 43738,
+              "elapsedMs": 64110,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 1023,
-              "outputTokens": 5082,
-              "reasoningTokens": 4146
+              "inputTokens": 1136,
+              "outputTokens": 6203,
+              "reasoningTokens": 5200
             }
           ],
           "score": {
@@ -2707,9 +2660,9 @@
               {
                 "key": "content",
                 "expected": "Missing",
-                "actual": "Missing",
-                "correct": true,
-                "falseConfirmation": false
+                "actual": "Confirmed",
+                "correct": false,
+                "falseConfirmation": true
               },
               {
                 "key": "deadline",
@@ -2769,10 +2722,10 @@
               true
             ],
             "evidence": {
-              "quotes": 10,
-              "exactQuotes": 10,
-              "requiredItems": 9,
-              "itemsWithQuotes": 9
+              "quotes": 11,
+              "exactQuotes": 11,
+              "requiredItems": 10,
+              "itemsWithQuotes": 10
             }
           },
           "review": {
@@ -2784,20 +2737,20 @@
                 "status": "Confirmed",
                 "value": "Spreadsheet report",
                 "evidence": [
-                  "Create a spreadsheet report"
+                  "Create a spreadsheet report with a monthly revenue chart."
                 ],
-                "note": ""
+                "note": "Output format specified"
               },
               {
                 "id": "point-2",
                 "category": "Feature",
-                "title": "Monthly revenue chart",
+                "title": "Dynamic chart",
                 "status": "Confirmed",
-                "value": "Monthly revenue chart",
+                "value": "Chart updates when new rows are added",
                 "evidence": [
-                  "with a monthly revenue chart"
+                  "Done means the chart updates when new rows are added."
                 ],
-                "note": ""
+                "note": "Behavioral requirement"
               },
               {
                 "id": "point-3",
@@ -2806,9 +2759,9 @@
                 "status": "Confirmed",
                 "value": "Excel",
                 "evidence": [
-                  "Use Excel"
+                  "Use Excel."
                 ],
-                "note": ""
+                "note": "Required application"
               },
               {
                 "id": "point-4",
@@ -2817,20 +2770,20 @@
                 "status": "Confirmed",
                 "value": "Under 5 MB",
                 "evidence": [
-                  "Keep the file under 5 MB"
+                  "Keep the file under 5 MB."
                 ],
-                "note": ""
+                "note": "Size restriction"
               },
               {
                 "id": "point-5",
                 "category": "Acceptance",
-                "title": "Dynamic chart update",
+                "title": "Completion criteria",
                 "status": "Confirmed",
                 "value": "Chart updates when new rows are added",
                 "evidence": [
-                  "Done means the chart updates when new rows are added"
+                  "Done means the chart updates when new rows are added."
                 ],
-                "note": ""
+                "note": "Explicit completion test"
               },
               {
                 "id": "point-6",
@@ -2839,16 +2792,16 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No date mentioned"
+                "note": "No date stated"
               },
               {
                 "id": "point-7",
                 "category": "Responsibility",
-                "title": "Data source provider",
+                "title": "Owner",
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Who provides revenue data not stated"
+                "note": "No owner stated"
               }
             ],
             "decisions": [
@@ -2857,28 +2810,30 @@
                 "status": "Confirmed",
                 "value": "Spreadsheet report",
                 "evidence": [
-                  "Create a spreadsheet report"
+                  "Create a spreadsheet report with a monthly revenue chart."
                 ],
-                "note": "",
+                "note": "Output defined",
                 "label": "Deliverables"
               },
               {
                 "key": "features",
                 "status": "Confirmed",
-                "value": "Monthly revenue chart",
+                "value": "Chart updates when new rows are added",
                 "evidence": [
-                  "with a monthly revenue chart"
+                  "Done means the chart updates when new rows are added."
                 ],
-                "note": "",
+                "note": "Dynamic behavior specified",
                 "label": "Features and user flows"
               },
               {
                 "key": "content",
-                "label": "Content and assets",
-                "status": "Missing",
-                "value": null,
-                "evidence": [],
-                "note": "No exact source phrase could be verified for this item."
+                "status": "Confirmed",
+                "value": "Monthly revenue chart",
+                "evidence": [
+                  "with a monthly revenue chart."
+                ],
+                "note": "Chart topic specified",
+                "label": "Content and assets"
               },
               {
                 "key": "deadline",
@@ -2886,7 +2841,7 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No date mentioned"
+                "note": "No timeline provided"
               },
               {
                 "key": "responsibilities",
@@ -2894,17 +2849,17 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Roles not defined"
+                "note": "No roles assigned"
               },
               {
                 "key": "constraints",
                 "status": "Confirmed",
-                "value": "Excel, under 5 MB",
+                "value": "Excel; under 5 MB",
                 "evidence": [
-                  "Use Excel",
-                  "Keep the file under 5 MB"
+                  "Use Excel.",
+                  "Keep the file under 5 MB."
                 ],
-                "note": "",
+                "note": "Tool and size limits",
                 "label": "Constraints"
               },
               {
@@ -2912,9 +2867,9 @@
                 "status": "Confirmed",
                 "value": "Chart updates when new rows are added",
                 "evidence": [
-                  "Done means the chart updates when new rows are added"
+                  "Done means the chart updates when new rows are added."
                 ],
-                "note": "",
+                "note": "Completion definition provided",
                 "label": "Definition of done"
               }
             ],
@@ -2932,29 +2887,29 @@
         {
           "index": 0,
           "ok": true,
-          "elapsedMs": 87680,
+          "elapsedMs": 106849,
           "telemetry": [
             {
               "stage": "extract",
               "attempt": 1,
-              "elapsedMs": 38523,
+              "elapsedMs": 50005,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 516,
-              "outputTokens": 4427,
-              "reasoningTokens": 3317
+              "inputTokens": 591,
+              "outputTokens": 5952,
+              "reasoningTokens": 4918
             },
             {
               "stage": "verify",
               "attempt": 1,
-              "elapsedMs": 49158,
+              "elapsedMs": 56842,
               "completion": "completed",
               "incompleteReason": null,
               "outputBudget": 8192,
-              "inputTokens": 1129,
-              "outputTokens": 5733,
-              "reasoningTokens": 4623
+              "inputTokens": 1172,
+              "outputTokens": 5786,
+              "reasoningTokens": 4752
             }
           ],
           "score": {
@@ -2976,9 +2931,9 @@
               {
                 "key": "content",
                 "expected": "Unclear",
-                "actual": "Unclear",
-                "correct": true,
-                "falseConfirmation": false
+                "actual": "Confirmed",
+                "correct": false,
+                "falseConfirmation": true
               },
               {
                 "key": "deadline",
@@ -2997,16 +2952,16 @@
               {
                 "key": "constraints",
                 "expected": "Missing",
-                "actual": "Confirmed",
-                "correct": false,
-                "falseConfirmation": true
+                "actual": "Missing",
+                "correct": true,
+                "falseConfirmation": false
               },
               {
                 "key": "acceptance",
                 "expected": "Missing",
-                "actual": "Confirmed",
+                "actual": "Unclear",
                 "correct": false,
-                "falseConfirmation": true
+                "falseConfirmation": false
               }
             ],
             "confirmedPoints": [
@@ -3027,11 +2982,7 @@
                 "supportedByLabel": true
               },
               {
-                "category": "Acceptance",
-                "supportedByLabel": false
-              },
-              {
-                "category": "Constraint",
+                "category": "Other",
                 "supportedByLabel": false
               }
             ],
@@ -3041,10 +2992,10 @@
               false
             ],
             "evidence": {
-              "quotes": 14,
-              "exactQuotes": 14,
-              "requiredItems": 12,
-              "itemsWithQuotes": 12
+              "quotes": 13,
+              "exactQuotes": 13,
+              "requiredItems": 10,
+              "itemsWithQuotes": 10
             }
           },
           "review": {
@@ -3058,7 +3009,7 @@
                 "evidence": [
                   "Build a portfolio site."
                 ],
-                "note": "Main project output"
+                "note": "Main output defined"
               },
               {
                 "id": "point-2",
@@ -3069,29 +3020,29 @@
                 "evidence": [
                   "The designer will create the logo."
                 ],
-                "note": "Design asset"
+                "note": "Asset deliverable"
               },
               {
                 "id": "point-3",
                 "category": "Responsibility",
                 "title": "Client Copy Review",
                 "status": "Confirmed",
-                "value": "Client reviews copy",
+                "value": "client",
                 "evidence": [
                   "The client will review the copy before launch."
                 ],
-                "note": "Approval step"
+                "note": "Client owns review"
               },
               {
                 "id": "point-4",
                 "category": "Responsibility",
                 "title": "Designer Logo Creation",
                 "status": "Confirmed",
-                "value": "Designer creates logo",
+                "value": "designer",
                 "evidence": [
                   "The designer will create the logo."
                 ],
-                "note": "Design task"
+                "note": "Designer owns logo"
               },
               {
                 "id": "point-5",
@@ -3100,52 +3051,41 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "Explicitly unset"
+                "note": "Date not defined"
               },
               {
                 "id": "point-6",
-                "category": "Acceptance",
-                "title": "Copy Review Timing",
+                "category": "Other",
+                "title": "Copy Content",
                 "status": "Confirmed",
-                "value": "Before launch",
+                "value": "copy",
                 "evidence": [
                   "The client will review the copy before launch."
                 ],
-                "note": "Condition for launch"
+                "note": "Content asset required"
               },
               {
                 "id": "point-7",
-                "category": "Constraint",
-                "title": "Review Timing",
-                "status": "Confirmed",
-                "value": "Before launch",
-                "evidence": [
-                  "The client will review the copy before launch."
-                ],
-                "note": "Process constraint"
-              },
-              {
-                "id": "point-8",
-                "category": "Other",
-                "title": "Copy Author",
+                "category": "Acceptance",
+                "title": "Copy Review Gate",
                 "status": "Unclear",
                 "value": null,
                 "evidence": [
-                  "The client will review the copy"
+                  "The client will review the copy before launch."
                 ],
-                "note": "Writer not stated"
+                "note": "Review stated, approval criteria undefined"
               }
             ],
             "decisions": [
               {
                 "key": "deliverables",
                 "status": "Confirmed",
-                "value": "Portfolio site, logo",
+                "value": "portfolio site, logo",
                 "evidence": [
                   "Build a portfolio site.",
                   "The designer will create the logo."
                 ],
-                "note": "Two assets defined",
+                "note": "Site and logo identified",
                 "label": "Deliverables"
               },
               {
@@ -3154,16 +3094,17 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No specific features detailed"
+                "note": "No user actions described"
               },
               {
                 "key": "content",
-                "status": "Unclear",
-                "value": null,
+                "status": "Confirmed",
+                "value": "copy, logo",
                 "evidence": [
-                  "The client will review the copy"
+                  "The client will review the copy before launch.",
+                  "The designer will create the logo."
                 ],
-                "note": "Copy writer not specified",
+                "note": "Copy and logo assets",
                 "label": "Content and assets"
               },
               {
@@ -3172,37 +3113,35 @@
                 "status": "Missing",
                 "value": null,
                 "evidence": [],
-                "note": "No date defined"
+                "note": "No date provided"
               },
               {
                 "key": "responsibilities",
                 "status": "Confirmed",
-                "value": "Client reviews copy, Designer creates logo",
+                "value": "client reviews copy, designer creates logo",
                 "evidence": [
                   "The client will review the copy before launch.",
                   "The designer will create the logo."
                 ],
-                "note": "Specific roles assigned",
+                "note": "Roles assigned",
                 "label": "Responsibilities"
               },
               {
                 "key": "constraints",
-                "status": "Confirmed",
-                "value": "Review before launch",
-                "evidence": [
-                  "The client will review the copy before launch."
-                ],
-                "note": "Process constraint",
-                "label": "Constraints"
+                "label": "Constraints",
+                "status": "Missing",
+                "value": null,
+                "evidence": [],
+                "note": "No restrictions stated"
               },
               {
                 "key": "acceptance",
-                "status": "Confirmed",
-                "value": "Client review before launch",
+                "status": "Unclear",
+                "value": null,
                 "evidence": [
                   "The client will review the copy before launch."
                 ],
-                "note": "Launch condition",
+                "note": "Review process not acceptance test",
                 "label": "Definition of done"
               }
             ],
