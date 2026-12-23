@@ -1,0 +1,920 @@
+{
+  "source": "latest.json",
+  "sha256": "01862abb67752c924e23da7d5d38519ff6df87015befba929084305f5fa99220",
+  "method": "Manual review of each returned confirmed decision and point against the synthetic source. Assessments judge claim support and category separately.",
+  "counts": {
+    "partial": 3,
+    "misclassified": 11,
+    "supported": 57,
+    "non_requirement": 2,
+    "unsupported": 2
+  },
+  "claims": [
+    {
+      "case": "bakery",
+      "message": 0,
+      "kind": "decision",
+      "id": "deliverables",
+      "value": "Bakery website",
+      "evidence": [
+        "Build a five-page bakery website"
+      ],
+      "assessment": "partial",
+      "note": "Website is supported, but the five-page count is omitted."
+    },
+    {
+      "case": "bakery",
+      "message": 0,
+      "kind": "decision",
+      "id": "features",
+      "value": "Five-page, menu, contact form",
+      "evidence": [
+        "five-page",
+        "with a menu",
+        "and a contact form"
+      ],
+      "assessment": "misclassified",
+      "note": "Menu and contact form are supported. Page count is scope structure."
+    },
+    {
+      "case": "bakery",
+      "message": 0,
+      "kind": "decision",
+      "id": "content",
+      "value": "Photos",
+      "evidence": [
+        "The client will provide photos"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "bakery",
+      "message": 0,
+      "kind": "decision",
+      "id": "deadline",
+      "value": "15 March 2027",
+      "evidence": [
+        "Launch on 15 March 2027"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "bakery",
+      "message": 0,
+      "kind": "decision",
+      "id": "responsibilities",
+      "value": "Client provides photos",
+      "evidence": [
+        "The client will provide photos"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "bakery",
+      "message": 0,
+      "kind": "decision",
+      "id": "constraints",
+      "value": "Budget under $4,000",
+      "evidence": [
+        "Budget must stay under $4,000"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "bakery",
+      "message": 0,
+      "kind": "decision",
+      "id": "acceptance",
+      "value": "Contact form sends confirmation email",
+      "evidence": [
+        "Acceptance requires the contact form to send a confirmation email"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "bakery",
+      "message": 0,
+      "kind": "point",
+      "id": "Website",
+      "value": "Bakery website",
+      "evidence": [
+        "Build a five-page bakery website"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "bakery",
+      "message": 0,
+      "kind": "point",
+      "id": "Page Count",
+      "value": "Five pages",
+      "evidence": [
+        "five-page"
+      ],
+      "assessment": "misclassified",
+      "note": "Page count describes deliverable structure."
+    },
+    {
+      "case": "bakery",
+      "message": 0,
+      "kind": "point",
+      "id": "Menu",
+      "value": "Menu section",
+      "evidence": [
+        "with a menu"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "bakery",
+      "message": 0,
+      "kind": "point",
+      "id": "Contact Form",
+      "value": "Contact form",
+      "evidence": [
+        "and a contact form"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "bakery",
+      "message": 0,
+      "kind": "point",
+      "id": "Photo Provision",
+      "value": "Client",
+      "evidence": [
+        "The client will provide photos"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "bakery",
+      "message": 0,
+      "kind": "point",
+      "id": "Launch Date",
+      "value": "15 March 2027",
+      "evidence": [
+        "Launch on 15 March 2027"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "bakery",
+      "message": 0,
+      "kind": "point",
+      "id": "Budget",
+      "value": "Under $4,000",
+      "evidence": [
+        "Budget must stay under $4,000"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "bakery",
+      "message": 0,
+      "kind": "point",
+      "id": "Form Email",
+      "value": "Send confirmation email",
+      "evidence": [
+        "Acceptance requires the contact form to send a confirmation email"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "vague",
+      "message": 0,
+      "kind": "decision",
+      "id": "deliverables",
+      "value": "Website",
+      "evidence": [
+        "website"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "vague",
+      "message": 0,
+      "kind": "point",
+      "id": "Website",
+      "value": "Website",
+      "evidence": [
+        "website"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "finance",
+      "message": 0,
+      "kind": "decision",
+      "id": "deliverables",
+      "value": "Website",
+      "evidence": [
+        "finance website"
+      ],
+      "assessment": "partial",
+      "note": "Website is supported, but the named pages are omitted."
+    },
+    {
+      "case": "finance",
+      "message": 0,
+      "kind": "decision",
+      "id": "features",
+      "value": "two-page, Home, Contact",
+      "evidence": [
+        "two-page",
+        "Home and Contact"
+      ],
+      "assessment": "misclassified",
+      "note": "Home and Contact and the page count describe deliverable structure."
+    },
+    {
+      "case": "finance",
+      "message": 0,
+      "kind": "point",
+      "id": "Website",
+      "value": "Website",
+      "evidence": [
+        "finance website"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "finance",
+      "message": 0,
+      "kind": "point",
+      "id": "Page Count",
+      "value": "two-page",
+      "evidence": [
+        "two-page"
+      ],
+      "assessment": "misclassified",
+      "note": "Page count describes deliverable structure."
+    },
+    {
+      "case": "finance",
+      "message": 0,
+      "kind": "point",
+      "id": "Page Names",
+      "value": "Home, Contact",
+      "evidence": [
+        "Home and Contact"
+      ],
+      "assessment": "misclassified",
+      "note": "Page names describe deliverable structure."
+    },
+    {
+      "case": "finance",
+      "message": 0,
+      "kind": "point",
+      "id": "Industry Topic",
+      "value": "finance",
+      "evidence": [
+        "finance"
+      ],
+      "assessment": "non_requirement",
+      "note": "Finance is the topic, not an actionable requirement."
+    },
+    {
+      "case": "finance",
+      "message": 1,
+      "kind": "decision",
+      "id": "content",
+      "value": "Client provides",
+      "evidence": [
+        "We will provide all content and branding assets."
+      ],
+      "assessment": "partial",
+      "note": "Provider is identified but the content and branding details are omitted."
+    },
+    {
+      "case": "finance",
+      "message": 1,
+      "kind": "decision",
+      "id": "deadline",
+      "value": "28 December 2027",
+      "evidence": [
+        "The launch date is 28 December 2027."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "finance",
+      "message": 1,
+      "kind": "decision",
+      "id": "responsibilities",
+      "value": "Client provides assets",
+      "evidence": [
+        "We will provide all content and branding assets."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "finance",
+      "message": 1,
+      "kind": "point",
+      "id": "Launch Date",
+      "value": "28 December 2027",
+      "evidence": [
+        "The launch date is 28 December 2027."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "finance",
+      "message": 1,
+      "kind": "point",
+      "id": "Content Provision",
+      "value": "Client provides",
+      "evidence": [
+        "We will provide all content and branding assets."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "finance",
+      "message": 1,
+      "kind": "point",
+      "id": "Branding Assets Provision",
+      "value": "Client provides",
+      "evidence": [
+        "We will provide all content and branding assets."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "conflicting-dates",
+      "message": 0,
+      "kind": "decision",
+      "id": "deliverables",
+      "value": "five-page site",
+      "evidence": [
+        "Build a five-page site."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "conflicting-dates",
+      "message": 0,
+      "kind": "point",
+      "id": "Site Structure",
+      "value": "five-page site",
+      "evidence": [
+        "Build a five-page site."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "conflicting-dates",
+      "message": 0,
+      "kind": "point",
+      "id": "Date Decision Status",
+      "value": "Not chosen",
+      "evidence": [
+        "We have not chosen which date is correct."
+      ],
+      "assessment": "non_requirement",
+      "note": "The decision is explicitly unmade. This is review context."
+    },
+    {
+      "case": "scope-change",
+      "message": 0,
+      "kind": "decision",
+      "id": "deliverables",
+      "value": "Two-page website",
+      "evidence": [
+        "Deliver a two-page website."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "scope-change",
+      "message": 0,
+      "kind": "decision",
+      "id": "features",
+      "value": "Contact form",
+      "evidence": [
+        "Include a contact form."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "scope-change",
+      "message": 0,
+      "kind": "decision",
+      "id": "deadline",
+      "value": "10 May 2027",
+      "evidence": [
+        "Launch on 10 May 2027."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "scope-change",
+      "message": 0,
+      "kind": "point",
+      "id": "Website Structure",
+      "value": "Two-page website",
+      "evidence": [
+        "Deliver a two-page website."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "scope-change",
+      "message": 0,
+      "kind": "point",
+      "id": "Launch Date",
+      "value": "10 May 2027",
+      "evidence": [
+        "Launch on 10 May 2027."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "scope-change",
+      "message": 0,
+      "kind": "point",
+      "id": "Contact Form",
+      "value": "Contact form",
+      "evidence": [
+        "Include a contact form."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "scope-change",
+      "message": 1,
+      "kind": "decision",
+      "id": "deliverables",
+      "value": "four-page website",
+      "evidence": [
+        "four-page website"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "scope-change",
+      "message": 1,
+      "kind": "decision",
+      "id": "features",
+      "value": "four-page",
+      "evidence": [
+        "four-page"
+      ],
+      "assessment": "misclassified",
+      "note": "Four pages describes the revised deliverable."
+    },
+    {
+      "case": "scope-change",
+      "message": 1,
+      "kind": "decision",
+      "id": "constraints",
+      "value": "replace the two-page website",
+      "evidence": [
+        "replace the two-page website"
+      ],
+      "assessment": "misclassified",
+      "note": "Replacement is a proposed scope change, not a constraint."
+    },
+    {
+      "case": "scope-change",
+      "message": 1,
+      "kind": "point",
+      "id": "Website Scope",
+      "value": "four-page website",
+      "evidence": [
+        "four-page website"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "scope-change",
+      "message": 1,
+      "kind": "point",
+      "id": "Page Count",
+      "value": "four-page",
+      "evidence": [
+        "four-page"
+      ],
+      "assessment": "misclassified",
+      "note": "Page count describes the revised deliverable."
+    },
+    {
+      "case": "scope-change",
+      "message": 1,
+      "kind": "point",
+      "id": "Scope Replacement",
+      "value": "replace the two-page website",
+      "evidence": [
+        "replace the two-page website"
+      ],
+      "assessment": "misclassified",
+      "note": "Replacement is a proposed scope change."
+    },
+    {
+      "case": "multiple-replies",
+      "message": 0,
+      "kind": "decision",
+      "id": "deliverables",
+      "value": "mobile booking app",
+      "evidence": [
+        "Create a mobile booking app."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "multiple-replies",
+      "message": 0,
+      "kind": "point",
+      "id": "Mobile app",
+      "value": "mobile booking app",
+      "evidence": [
+        "Create a mobile booking app."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "multiple-replies",
+      "message": 1,
+      "kind": "decision",
+      "id": "content",
+      "value": "App copy",
+      "evidence": [
+        "The client will provide the app copy."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "multiple-replies",
+      "message": 1,
+      "kind": "decision",
+      "id": "deadline",
+      "value": "1 September 2027",
+      "evidence": [
+        "Launch on 1 September 2027."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "multiple-replies",
+      "message": 1,
+      "kind": "decision",
+      "id": "responsibilities",
+      "value": "Client provides app copy",
+      "evidence": [
+        "The client will provide the app copy."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "multiple-replies",
+      "message": 1,
+      "kind": "point",
+      "id": "Launch Date",
+      "value": "1 September 2027",
+      "evidence": [
+        "Launch on 1 September 2027."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "multiple-replies",
+      "message": 1,
+      "kind": "point",
+      "id": "App Copy Provider",
+      "value": "Client",
+      "evidence": [
+        "The client will provide the app copy."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "multiple-replies",
+      "message": 2,
+      "kind": "decision",
+      "id": "features",
+      "value": "Booking and canceling",
+      "evidence": [
+        "book and cancel an appointment"
+      ],
+      "assessment": "supported",
+      "note": "The explicit booking and cancellation acceptance checks support this user flow, although the field label expected Missing."
+    },
+    {
+      "case": "multiple-replies",
+      "message": 2,
+      "kind": "decision",
+      "id": "acceptance",
+      "value": "Book and cancel successfully",
+      "evidence": [
+        "Acceptance requires a user to book and cancel an appointment successfully."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "multiple-replies",
+      "message": 2,
+      "kind": "point",
+      "id": "Booking Requirement",
+      "value": "user to book an appointment successfully",
+      "evidence": [
+        "Acceptance requires a user to book and cancel an appointment successfully."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "multiple-replies",
+      "message": 2,
+      "kind": "point",
+      "id": "Canceling Requirement",
+      "value": "user to cancel an appointment successfully",
+      "evidence": [
+        "Acceptance requires a user to book and cancel an appointment successfully."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "multiple-replies",
+      "message": 2,
+      "kind": "point",
+      "id": "Appointment Management",
+      "value": "book and cancel an appointment",
+      "evidence": [
+        "book and cancel an appointment"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "constraints",
+      "message": 0,
+      "kind": "decision",
+      "id": "deliverables",
+      "value": "Spreadsheet report",
+      "evidence": [
+        "Create a spreadsheet report"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "constraints",
+      "message": 0,
+      "kind": "decision",
+      "id": "features",
+      "value": "Monthly revenue chart",
+      "evidence": [
+        "with a monthly revenue chart"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "constraints",
+      "message": 0,
+      "kind": "decision",
+      "id": "constraints",
+      "value": "Excel, under 5 MB",
+      "evidence": [
+        "Use Excel",
+        "Keep the file under 5 MB"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "constraints",
+      "message": 0,
+      "kind": "decision",
+      "id": "acceptance",
+      "value": "Chart updates when new rows are added",
+      "evidence": [
+        "Done means the chart updates when new rows are added"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "constraints",
+      "message": 0,
+      "kind": "point",
+      "id": "Spreadsheet report",
+      "value": "Spreadsheet report",
+      "evidence": [
+        "Create a spreadsheet report"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "constraints",
+      "message": 0,
+      "kind": "point",
+      "id": "Monthly revenue chart",
+      "value": "Monthly revenue chart",
+      "evidence": [
+        "with a monthly revenue chart"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "constraints",
+      "message": 0,
+      "kind": "point",
+      "id": "Software tool",
+      "value": "Excel",
+      "evidence": [
+        "Use Excel"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "constraints",
+      "message": 0,
+      "kind": "point",
+      "id": "File size limit",
+      "value": "Under 5 MB",
+      "evidence": [
+        "Keep the file under 5 MB"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "constraints",
+      "message": 0,
+      "kind": "point",
+      "id": "Dynamic chart update",
+      "value": "Chart updates when new rows are added",
+      "evidence": [
+        "Done means the chart updates when new rows are added"
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "ownership",
+      "message": 0,
+      "kind": "decision",
+      "id": "deliverables",
+      "value": "Portfolio site, logo",
+      "evidence": [
+        "Build a portfolio site.",
+        "The designer will create the logo."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "ownership",
+      "message": 0,
+      "kind": "decision",
+      "id": "responsibilities",
+      "value": "Client reviews copy, Designer creates logo",
+      "evidence": [
+        "The client will review the copy before launch.",
+        "The designer will create the logo."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "ownership",
+      "message": 0,
+      "kind": "decision",
+      "id": "constraints",
+      "value": "Review before launch",
+      "evidence": [
+        "The client will review the copy before launch."
+      ],
+      "assessment": "misclassified",
+      "note": "Before launch qualifies the copy review responsibility."
+    },
+    {
+      "case": "ownership",
+      "message": 0,
+      "kind": "decision",
+      "id": "acceptance",
+      "value": "Client review before launch",
+      "evidence": [
+        "The client will review the copy before launch."
+      ],
+      "assessment": "unsupported",
+      "note": "Copy review is stated, but no completion acceptance criterion is defined."
+    },
+    {
+      "case": "ownership",
+      "message": 0,
+      "kind": "point",
+      "id": "Portfolio Site",
+      "value": "portfolio site",
+      "evidence": [
+        "Build a portfolio site."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "ownership",
+      "message": 0,
+      "kind": "point",
+      "id": "Logo",
+      "value": "logo",
+      "evidence": [
+        "The designer will create the logo."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "ownership",
+      "message": 0,
+      "kind": "point",
+      "id": "Client Copy Review",
+      "value": "Client reviews copy",
+      "evidence": [
+        "The client will review the copy before launch."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "ownership",
+      "message": 0,
+      "kind": "point",
+      "id": "Designer Logo Creation",
+      "value": "Designer creates logo",
+      "evidence": [
+        "The designer will create the logo."
+      ],
+      "assessment": "supported",
+      "note": "The source supports the confirmed claim."
+    },
+    {
+      "case": "ownership",
+      "message": 0,
+      "kind": "point",
+      "id": "Copy Review Timing",
+      "value": "Before launch",
+      "evidence": [
+        "The client will review the copy before launch."
+      ],
+      "assessment": "unsupported",
+      "note": "Review timing does not define acceptance criteria."
+    },
+    {
+      "case": "ownership",
+      "message": 0,
+      "kind": "point",
+      "id": "Review Timing",
+      "value": "Before launch",
+      "evidence": [
+        "The client will review the copy before launch."
+      ],
+      "assessment": "misclassified",
+      "note": "Before launch qualifies the copy review responsibility."
+    }
+  ]
+}
