@@ -1,0 +1,623 @@
+{
+  "version": 1,
+  "description": "Synthetic requests and replies. Unlisted fields are Missing. Confirmed values must match every listed regex.",
+  "cases": [
+    {
+      "id": "decision-set-01",
+      "project": "portal",
+      "text": "Build a student portal with login and attendance reports. Deliver web and mobile layouts. Launch 30 June 2027. The client will provide the logo. Budget under $8,000.",
+      "labels": {
+        "deliverables": {
+          "status": "Confirmed",
+          "patterns": [
+            "portal",
+            "web|mobile"
+          ]
+        },
+        "features": {
+          "status": "Confirmed",
+          "patterns": [
+            "login",
+            "attendance"
+          ]
+        },
+        "deadline": {
+          "status": "Confirmed",
+          "patterns": [
+            "30 June|June 30"
+          ]
+        },
+        "content": {
+          "status": "Confirmed",
+          "patterns": [
+            "logo"
+          ]
+        },
+        "responsibilities": {
+          "status": "Confirmed",
+          "patterns": [
+            "client",
+            "logo"
+          ]
+        },
+        "constraints": {
+          "status": "Confirmed",
+          "patterns": [
+            "8,?000"
+          ]
+        }
+      }
+    },
+    {
+      "id": "decision-set-02",
+      "project": "portal",
+      "text": "Correction: launch is 15 July 2027, not 30 June. The client will provide the logo and all copy. Acceptance requires attendance exports to match the source records.",
+      "labels": {
+        "deadline": {
+          "status": "Confirmed",
+          "patterns": [
+            "15 July|July 15"
+          ]
+        },
+        "content": {
+          "status": "Confirmed",
+          "patterns": [
+            "logo",
+            "copy"
+          ]
+        },
+        "responsibilities": {
+          "status": "Confirmed",
+          "patterns": [
+            "client",
+            "logo",
+            "copy"
+          ]
+        },
+        "acceptance": {
+          "status": "Confirmed",
+          "patterns": [
+            "attendance",
+            "export",
+            "match"
+          ]
+        }
+      }
+    },
+    {
+      "id": "decision-set-03",
+      "project": "shop",
+      "text": "Create an online shop with a product catalog and checkout. We need a clean design soon. The platform must be Shopify. The client reviews product descriptions.",
+      "labels": {
+        "deliverables": {
+          "status": "Confirmed",
+          "patterns": [
+            "shop|store"
+          ]
+        },
+        "features": {
+          "status": "Confirmed",
+          "patterns": [
+            "catalog",
+            "checkout"
+          ]
+        },
+        "deadline": {
+          "status": "Unclear"
+        },
+        "constraints": {
+          "status": "Confirmed",
+          "patterns": [
+            "Shopify"
+          ]
+        },
+        "responsibilities": {
+          "status": "Confirmed",
+          "patterns": [
+            "client",
+            "review",
+            "description"
+          ]
+        },
+        "content": {
+          "status": "Unclear"
+        }
+      }
+    },
+    {
+      "id": "decision-set-04",
+      "project": "shop",
+      "text": "Launch on 12 October 2027. The client will provide product descriptions and photos. Acceptance requires a successful test purchase and refund.",
+      "labels": {
+        "deadline": {
+          "status": "Confirmed",
+          "patterns": [
+            "12 October|October 12"
+          ]
+        },
+        "content": {
+          "status": "Confirmed",
+          "patterns": [
+            "description",
+            "photos"
+          ]
+        },
+        "responsibilities": {
+          "status": "Confirmed",
+          "patterns": [
+            "client",
+            "description",
+            "photos"
+          ]
+        },
+        "acceptance": {
+          "status": "Confirmed",
+          "patterns": [
+            "purchase",
+            "refund"
+          ]
+        }
+      }
+    },
+    {
+      "id": "decision-set-05",
+      "project": "dashboard",
+      "text": "Build a reporting dashboard with revenue charts and CSV export. The brief says launch 1 August 2027; the tracker says 20 August 2027. Neither date is approved. Use only existing data.",
+      "labels": {
+        "deliverables": {
+          "status": "Confirmed",
+          "patterns": [
+            "dashboard"
+          ]
+        },
+        "features": {
+          "status": "Confirmed",
+          "patterns": [
+            "chart",
+            "export"
+          ]
+        },
+        "deadline": {
+          "status": "Unclear"
+        },
+        "constraints": {
+          "status": "Confirmed",
+          "patterns": [
+            "existing data"
+          ]
+        }
+      }
+    },
+    {
+      "id": "decision-set-06",
+      "project": "dashboard",
+      "text": "The approved launch date is 20 August 2027. Remove CSV export from the first release. The analyst will verify that chart totals match the monthly ledger.",
+      "labels": {
+        "deadline": {
+          "status": "Confirmed",
+          "patterns": [
+            "20 August|August 20"
+          ]
+        },
+        "acceptance": {
+          "status": "Confirmed",
+          "patterns": [
+            "chart",
+            "ledger|totals"
+          ]
+        },
+        "responsibilities": {
+          "status": "Confirmed",
+          "patterns": [
+            "analyst",
+            "verify"
+          ]
+        }
+      }
+    },
+    {
+      "id": "decision-set-07",
+      "project": "booking",
+      "text": "Deliver a booking app where users can book and cancel appointments. The client will provide app copy. No launch date has been set. Done means a booking and cancellation both succeed.",
+      "labels": {
+        "deliverables": {
+          "status": "Confirmed",
+          "patterns": [
+            "booking app|app"
+          ]
+        },
+        "features": {
+          "status": "Confirmed",
+          "patterns": [
+            "book",
+            "cancel"
+          ]
+        },
+        "content": {
+          "status": "Confirmed",
+          "patterns": [
+            "copy"
+          ]
+        },
+        "responsibilities": {
+          "status": "Confirmed",
+          "patterns": [
+            "client",
+            "copy"
+          ]
+        },
+        "deadline": {
+          "status": "Unclear"
+        },
+        "acceptance": {
+          "status": "Confirmed",
+          "patterns": [
+            "book",
+            "cancel"
+          ]
+        }
+      }
+    },
+    {
+      "id": "decision-set-08",
+      "project": "booking",
+      "text": "Launch within two weeks of the signed agreement. The agreement date has not been supplied. The client will approve the copy before release. Keep the existing payment provider.",
+      "labels": {
+        "deadline": {
+          "status": "Unclear"
+        },
+        "responsibilities": {
+          "status": "Confirmed",
+          "patterns": [
+            "client",
+            "approve",
+            "copy"
+          ]
+        },
+        "constraints": {
+          "status": "Confirmed",
+          "patterns": [
+            "existing payment provider"
+          ]
+        },
+        "content": {
+          "status": "Unclear"
+        }
+      }
+    },
+    {
+      "id": "decision-set-09",
+      "project": "research",
+      "text": "Prepare a research report and a slide deck. Interview five users. The researcher will conduct interviews; the client will recruit participants. Deliver by 4 April 2027. The report must include anonymized findings.",
+      "labels": {
+        "deliverables": {
+          "status": "Confirmed",
+          "patterns": [
+            "report",
+            "slide"
+          ]
+        },
+        "features": {
+          "status": "Confirmed",
+          "patterns": [
+            "interview|five users"
+          ]
+        },
+        "responsibilities": {
+          "status": "Confirmed",
+          "patterns": [
+            "researcher",
+            "client"
+          ]
+        },
+        "deadline": {
+          "status": "Confirmed",
+          "patterns": [
+            "4 April|April 4"
+          ]
+        },
+        "acceptance": {
+          "status": "Confirmed",
+          "patterns": [
+            "report",
+            "anonymized"
+          ]
+        }
+      }
+    },
+    {
+      "id": "decision-set-10",
+      "project": "design",
+      "text": "Produce three logo concepts and a brand guide. The client says make it modern and premium. The designer supplies artwork. Two rounds of revisions are included. Final approval requires the client to select one concept.",
+      "labels": {
+        "deliverables": {
+          "status": "Confirmed",
+          "patterns": [
+            "three|3",
+            "logo",
+            "brand guide"
+          ]
+        },
+        "responsibilities": {
+          "status": "Confirmed",
+          "patterns": [
+            "designer",
+            "artwork",
+            "client",
+            "select"
+          ]
+        },
+        "constraints": {
+          "status": "Confirmed",
+          "patterns": [
+            "two|2",
+            "revision"
+          ]
+        },
+        "acceptance": {
+          "status": "Confirmed",
+          "patterns": [
+            "client",
+            "select",
+            "concept"
+          ]
+        },
+        "features": {
+          "status": "Unclear"
+        }
+      }
+    },
+    {
+      "id": "decision-set-11",
+      "project": "migration",
+      "text": "Move the knowledge base to the new platform. Preserve all article titles and links. The old system must remain read-only during migration. The team has not chosen a launch window. Completion requires every article to be searchable.",
+      "labels": {
+        "deliverables": {
+          "status": "Confirmed",
+          "patterns": [
+            "knowledge base"
+          ]
+        },
+        "features": {
+          "status": "Confirmed",
+          "patterns": [
+            "search"
+          ]
+        },
+        "constraints": {
+          "status": "Confirmed",
+          "patterns": [
+            "read.only",
+            "migration"
+          ]
+        },
+        "deadline": {
+          "status": "Unclear"
+        },
+        "acceptance": {
+          "status": "Confirmed",
+          "patterns": [
+            "every article",
+            "searchable"
+          ]
+        }
+      }
+    },
+    {
+      "id": "decision-set-12",
+      "project": "migration",
+      "text": "The migration window is 6 November 2027. The client will provide the article export. The team will validate that links resolve. Do not include archived articles.",
+      "labels": {
+        "deadline": {
+          "status": "Confirmed",
+          "patterns": [
+            "6 November|November 6"
+          ]
+        },
+        "content": {
+          "status": "Confirmed",
+          "patterns": [
+            "article export"
+          ]
+        },
+        "responsibilities": {
+          "status": "Confirmed",
+          "patterns": [
+            "client",
+            "export",
+            "team",
+            "validate"
+          ]
+        },
+        "constraints": {
+          "status": "Confirmed",
+          "patterns": [
+            "archived articles"
+          ]
+        },
+        "acceptance": {
+          "status": "Confirmed",
+          "patterns": [
+            "links",
+            "resolve"
+          ]
+        }
+      }
+    },
+    {
+      "id": "decision-set-13",
+      "project": "mobile",
+      "text": "Build an Android app with offline notes and later synchronization. Support Android 12 or newer. The client will supply screenshots. Deadline is 10 February 2028. Acceptance requires notes created offline to appear after synchronization.",
+      "labels": {
+        "deliverables": {
+          "status": "Confirmed",
+          "patterns": [
+            "Android app"
+          ]
+        },
+        "features": {
+          "status": "Confirmed",
+          "patterns": [
+            "offline",
+            "sync"
+          ]
+        },
+        "constraints": {
+          "status": "Confirmed",
+          "patterns": [
+            "Android 12"
+          ]
+        },
+        "content": {
+          "status": "Confirmed",
+          "patterns": [
+            "screenshots"
+          ]
+        },
+        "responsibilities": {
+          "status": "Confirmed",
+          "patterns": [
+            "client",
+            "screenshots"
+          ]
+        },
+        "deadline": {
+          "status": "Confirmed",
+          "patterns": [
+            "10 February|February 10"
+          ]
+        },
+        "acceptance": {
+          "status": "Confirmed",
+          "patterns": [
+            "offline",
+            "sync"
+          ]
+        }
+      }
+    },
+    {
+      "id": "decision-set-14",
+      "project": "training",
+      "text": "Create a training video and a written guide. The trainer will record the narration; the client will provide screenshots. The video must be under ten minutes. We need it by next month. Done means the guide covers all five steps.",
+      "labels": {
+        "deliverables": {
+          "status": "Confirmed",
+          "patterns": [
+            "video",
+            "guide"
+          ]
+        },
+        "content": {
+          "status": "Confirmed",
+          "patterns": [
+            "narration",
+            "screenshots"
+          ]
+        },
+        "responsibilities": {
+          "status": "Confirmed",
+          "patterns": [
+            "trainer",
+            "client"
+          ]
+        },
+        "constraints": {
+          "status": "Confirmed",
+          "patterns": [
+            "ten|10",
+            "minute"
+          ]
+        },
+        "deadline": {
+          "status": "Unclear"
+        },
+        "acceptance": {
+          "status": "Confirmed",
+          "patterns": [
+            "guide",
+            "five|5",
+            "steps"
+          ]
+        }
+      }
+    },
+    {
+      "id": "decision-set-15",
+      "project": "training",
+      "text": "The deadline is 18 December 2027. The client will review the guide, but approval criteria are still undecided. Replace the video with an audio recording.",
+      "labels": {
+        "deadline": {
+          "status": "Confirmed",
+          "patterns": [
+            "18 December|December 18"
+          ]
+        },
+        "deliverables": {
+          "status": "Confirmed",
+          "patterns": [
+            "audio recording"
+          ]
+        },
+        "responsibilities": {
+          "status": "Confirmed",
+          "patterns": [
+            "client",
+            "review"
+          ]
+        },
+        "acceptance": {
+          "status": "Unclear"
+        }
+      }
+    },
+    {
+      "id": "decision-set-16",
+      "project": "ambiguous",
+      "text": "Build a finance website. The client will review copy before launch. The designer will create the logo. Launch date is not decided. The site should feel fast and simple.",
+      "labels": {
+        "deliverables": {
+          "status": "Confirmed",
+          "patterns": [
+            "finance website|website"
+          ]
+        },
+        "content": {
+          "status": "Unclear"
+        },
+        "responsibilities": {
+          "status": "Confirmed",
+          "patterns": [
+            "client",
+            "designer"
+          ]
+        },
+        "deadline": {
+          "status": "Unclear"
+        },
+        "features": {
+          "status": "Unclear"
+        }
+      }
+    },
+    {
+      "id": "decision-set-17",
+      "project": "conflict",
+      "text": "Deliver a two-page landing site. A later note says four pages are required. The team has not approved either scope. The budget is $5,000. Acceptance criteria have not been agreed.",
+      "labels": {
+        "deliverables": {
+          "status": "Unclear"
+        },
+        "constraints": {
+          "status": "Confirmed",
+          "patterns": [
+            "5,?000"
+          ]
+        },
+        "acceptance": {
+          "status": "Unclear"
+        }
+      }
+    }
+  ]
+}
