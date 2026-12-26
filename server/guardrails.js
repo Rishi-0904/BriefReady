@@ -68,7 +68,7 @@ function safeDiagnostic(value, fallback = 'none') {
     .slice(0, 120);
 }
 
-export async function runAnalysis(body, request) {
+export async function runAnalysis(body, request, options = {}) {
   if (isDisabled()) return { status: 503, body: { error: 'BriefReady reviews are temporarily paused.' } };
   const ip = getClientIp(request);
   if (!consumeRate(ip)) return { status: 429, body: { error: 'Too many requests. Please wait a few minutes and try again.' } };
@@ -86,7 +86,7 @@ export async function runAnalysis(body, request) {
   if (inFlight >= MAX_CONCURRENT) return { status: 503, body: { error: 'The review queue is full. Please try again shortly.' } };
   inFlight += 1;
   try {
-    const result = await analyzeRequest(body?.request);
+    const result = await analyzeRequest(body?.request, options);
     return { status: 200, body: result };
   } catch (error) {
     const status = error.statusCode || 502;

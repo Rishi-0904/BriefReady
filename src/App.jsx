@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { loadPendingReview, savePendingReview, clearPendingReview, resumeReviewJob } from './review-client.js';
 import { compareRevisions, assessReadiness, createProject, getQuestions, loadProjects, makeEmailDraft, reconcileReply, resolveChange, restoreRevision, saveDraftRevision, saveProjects } from './project-state.js';
 
 const SAMPLE_REQUEST = 'Build a 5-page website with a contact form. We can provide the copy. Launch deadline: 30 June 2027. Tracker launch deadline: 15 July 2027.';
@@ -95,6 +96,10 @@ export default function App() {
   const [emailSubject, setEmailSubject] = useState('');
   const [emailBody, setEmailBody] = useState('');
   const [storageWarning, setStorageWarning] = useState('');
+  const [jobsEnabled, setJobsEnabled] = useState(false);
+  const [pendingReview, setPendingReview] = useState(() => loadPendingReview());
+  const [reviewStage, setReviewStage] = useState('');
+  const resumed = useRef(false);
 
   const activeProject = projects.find((item) => item.id === activeProjectId) || null;
 
@@ -120,6 +125,7 @@ export default function App() {
     fetch('/api/health').then((response) => response.json()).then((health) => {
       setMode(health.mode || 'local');
       setDisabled(!health.analysisEnabled);
+      setJobsEnabled(Boolean(health.reviewJobs));
     }).catch(() => setError('The review service is not reachable. Start the local API, then try again.'));
   }, []);
 
@@ -135,6 +141,73 @@ export default function App() {
     return [];
   }, [analysis]);
 
+  async function runReview(context) {
+    if (!jobsEnabled) return requestReview(context.text);
+    if (pendingReview) throw new Error('Resume or dismiss the pending review first.');
+    const job = { ...context, id: crypto.randomUUID() };
+    savePendingReview(job);
+    setPendingReview(job);
+    try { return { ...(await resumeReviewJob(job, setReviewStage)), reviewJobId: job.id }; }
+    catch (error) {
+      if (error.terminal) { clearPendingReview(); setPendingReview(null); }
+      throw error;
+    }
+  }
+
+  function finishReviewTracking() {
+    clearPendingReview();
+    setPendingReview(null);
+    setReviewStage('');
+  }
+
+  async function resumePending(job) {
+    if (!job) return;
+    setError('');
+    setLoading(job.kind === 'initial');
+    setReplyLoading(job.kind === 'reply');
+    try {
+      const payload = await resumeReviewJob(job, setReviewStage);
+      const saved = loadProjects();
+      if (job.kind === 'initial') {
+        const project = saved.find((item) => item.id === 'project-' + job.id) || { ...createProject(job.name, job.text, payload), id: 'project-' + job.id };
+        const next = [project, ...saved.filter((item) => item.id !== project.id)];
+        saveProjects(next);
+        setProjects(next);
+        setActiveProjectId(project.id);
+        setAnalysis(project.analysis);
+        setQuestions(project.questions);
+        setDraft(buildDraft(project.analysis.decisions));
+        setRequest(job.text);
+        setProjectName(project.name);
+      } else {
+        const project = saved.find((item) => item.id === job.projectId);
+        if (!project) { const error = new Error('The original project is no longer in this browser.'); error.terminal = true; throw error; }
+        const alreadyApplied = project.messages.some((message) => message.reviewJobId === job.id);
+        const result = alreadyApplied ? { project } : reconcileReply(project, job.text, payload);
+        if (!alreadyApplied) result.project.messages.at(-1).reviewJobId = job.id;
+        const next = saved.map((item) => item.id === project.id ? result.project : item);
+        saveProjects(next);
+        setProjects(next);
+        setActiveProjectId(project.id);
+        setAnalysis(result.project.analysis);
+        setQuestions(result.project.questions);
+        setDraft({ ...buildDraft(result.project.analysis.decisions), ...(result.project.userEdits || {}) });
+      }
+      setMode(payload.mode || 'local');
+      finishReviewTracking();
+    } catch (problem) {
+      if (problem.terminal) finishReviewTracking();
+      setError(problem.message || 'The review could not be resumed.');
+    } finally { setLoading(false); setReplyLoading(false); }
+  }
+
+  useEffect(() => {
+    if (resumed.current) return;
+    resumed.current = true;
+    const job = loadPendingReview();
+    if (job) void resumePending(job);
+  }, []);
+
   async function submitRequest(event) {
     event?.preventDefault();
     if (!request.trim()) {
@@ -146,8 +219,9 @@ export default function App() {
     setAnalysis(null);
     setSelectedQuote('');
     try {
-      const payload = await requestReview(request);
-      const project = createProject(projectName, request, payload);
+      const payload = await runReview({ kind: 'initial', text: request, name: projectName });
+      const created = createProject(projectName, request, payload);
+      const project = payload.reviewJobId ? { ...created, id: "project-" + payload.reviewJobId } : created;
       setProjects((current) => [project, ...current.filter((item) => item.id !== project.id)]);
       setActiveProjectId(project.id);
       setSelectedSourceId(project.messages[0].id);
@@ -156,6 +230,7 @@ export default function App() {
       setDraft(buildDraft(payload.decisions));
       setQuestions(project.questions);
       setCheckedItems({});
+      finishReviewTracking();
       window.setTimeout(() => document.getElementById('review-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
     } catch (problem) {
       setError(problem.message || 'The review could not be completed.');
@@ -190,8 +265,9 @@ export default function App() {
     setReplyLoading(true);
     setError('');
     try {
-      const payload = await requestReview(reply);
+      const payload = await runReview({ kind: 'reply', text: reply, projectId: activeProject.id });
       const result = reconcileReply(activeProject, reply, payload);
+      if (payload.reviewJobId) result.project.messages.at(-1).reviewJobId = payload.reviewJobId;
       updateActiveProject(() => result.project);
       setReply('');
       setAnalysis(result.project.analysis);
@@ -200,6 +276,7 @@ export default function App() {
       setSelectedSourceId(result.message.id);
       setSelectedQuote('');
       setMode(payload.mode || mode);
+      finishReviewTracking();
       window.setTimeout(() => document.getElementById('project-continuity')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
     } catch (problem) {
       setError(problem.message || 'The client response could not be reviewed.');
@@ -349,7 +426,8 @@ export default function App() {
             </div>
           </div>
         </form>
-        {loading && <div className="inline-warning" role="status">{REVIEW_DELAY_MESSAGE}</div>}
+        {loading && <div className="inline-warning" role="status">{reviewStage === 'verify' ? 'Verifying the review…' : REVIEW_DELAY_MESSAGE}</div>}
+        {pendingReview && !loading && !replyLoading && <div className="inline-warning" role="status">A review is saved for this browser. <button type="button" className="quiet-button" onClick={() => void resumePending(pendingReview)}>Resume review</button> <button type="button" className="quiet-button" onClick={finishReviewTracking}>Dismiss tracking</button></div>}
         {disabled && <div className="inline-warning" role="status">Reviews are temporarily paused by the server.</div>}
         {error && <div className="inline-error" role="alert">{error}</div>}
       </section>
@@ -383,7 +461,7 @@ export default function App() {
             <label className="sr-only" htmlFor="client-reply">New client response</label><textarea id="client-reply" value={reply} onChange={(event) => setReply(event.target.value)} maxLength={12_000} placeholder="Paste a client response to update unresolved requirements or flag a possible scope change." />
             <button className="primary-button" type="submit" disabled={replyLoading || !reply.trim()}>{replyLoading ? <><span className="spinner" />Reviewing reply</> : 'Review client reply'}</button>
           </form>
-          {replyLoading && <div className="inline-warning" role="status">{REVIEW_DELAY_MESSAGE}</div>}
+          {replyLoading && <div className="inline-warning" role="status">{reviewStage === "verify" ? "Verifying the reply…" : REVIEW_DELAY_MESSAGE}</div>}
           <div className="message-history">{activeProject.messages.map((message, index) => <button className={`message-chip ${selectedSourceId === message.id ? 'message-chip-active' : ''}`} type="button" key={message.id} onClick={() => { setSelectedSourceId(message.id); setSelectedQuote(''); }}><b>{index === 0 ? 'Original request' : `Client reply ${index}`}</b><span>{message.text}</span></button>)}</div>
           {activeProject.changes.filter((change) => change.status === 'pending').length > 0 && <div className="change-list"><span className="tiny-label">REVIEW PROPOSED CHANGES</span>{activeProject.changes.filter((change) => change.status === 'pending').map((change) => <article className="change-card" key={change.id}><div><span className={`change-kind change-${change.type}`}>{change.type}</span><h4>{analysis.decisions.find((item) => item.key === change.key)?.label}</h4><p>{change.note}</p><div className="change-values"><span>Previous: {change.previous}</span><span>Proposed: {change.value}</span></div><div className="change-evidence">{[...change.previousRefs, ...change.newRefs].map((ref, index) => <Citation key={`${change.id}-${index}`} quote={ref.quote} sourceId={ref.sourceId} onSelect={selectEvidence} active={selectedQuote === ref.quote && selectedSourceId === ref.sourceId} />)}</div></div><div className="change-actions"><button className="primary-button" type="button" onClick={() => decideChange(change.id, 'accept')}>Accept</button><button className="secondary-button" type="button" onClick={() => decideChange(change.id, 'reject')}>Keep previous</button><button className="quiet-button" type="button" onClick={() => decideChange(change.id, 'clarify')}>Ask client</button></div></article>)}</div>}
           {activeProject.changes.filter((change) => change.status !== 'pending').length > 0 && <details className="change-history"><summary>Change history ({activeProject.changes.filter((change) => change.status !== 'pending').length})</summary>{activeProject.changes.filter((change) => change.status !== 'pending').map((change) => <p key={change.id}>{change.type}: {change.note}{change.userDecision ? ` · user chose ${change.userDecision}` : ''}</p>)}</details>}

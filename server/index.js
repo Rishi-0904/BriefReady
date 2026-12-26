@@ -1,7 +1,9 @@
 import 'dotenv/config';
 import { createServer } from 'node:http';
 import { MAX_REQUEST_CHARS } from './analysis.js';
-import { getHealth, runAnalysis } from './guardrails.js';
+import { runAnalysis } from './guardrails.js';
+import { getReviewHealth as getHealth } from './review-health.js';
+import { handleReviewJobs } from './review-jobs-local.js';
 
 const port = Number.parseInt(process.env.BRIEFREADY_PORT || '8787', 10);
 
@@ -37,6 +39,9 @@ async function readJson(request) {
 }
 
 const server = createServer(async (request, response) => {
+  if (request.url?.split('?')[0] === '/api/review-jobs') {
+    try { const body = request.method === 'POST' ? await readJson(request) : null; const result = await handleReviewJobs(request, body); return send(response, result.status, result.body); } catch { return send(response, 503, { error: 'Review storage is temporarily unavailable.' }); }
+  }
   if (request.method === 'GET' && request.url === '/api/health') {
     return send(response, 200, getHealth());
   }
