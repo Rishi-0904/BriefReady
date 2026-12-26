@@ -9,6 +9,7 @@
     "dev:web": "vite --host 127.0.0.1",
     "test": "node --test",
     "build": "vite build",
+    "build:gmail-core": "node scripts/build-gmail-core.js",
     "preview": "vite preview --host 127.0.0.1",
     "evaluate:ai": "node scripts/evaluate-ai.js",
     "evaluate:round3": "node scripts/evaluate-round3.js"
@@ -27,6 +28,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^5.1.1",
     "concurrently": "^9.2.1",
+    "esbuild": "^0.28.2",
     "vite": "^7.2.2"
   }
 }

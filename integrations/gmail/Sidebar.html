@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top"><style>
+body{font:14px Arial,sans-serif;color:#172b42;padding:12px}label{display:block;margin:12px 0 5px;font-weight:bold}
+input,textarea,select,button{box-sizing:border-box;width:100%;font:inherit;padding:8px;margin:3px 0}
+button{background:#087f79;color:white;border:0;border-radius:5px;cursor:pointer}p{line-height:1.4}#status{white-space:pre-wrap}
+</style></head>
+<body>
+<h2>Connected automation</h2>
+<p>Link a BriefReady project and one Gmail conversation once. The scheduled sync runs even when this window is closed.</p>
+<label for="project-handoff">Project handoff from BriefReady</label><textarea id="project-handoff" rows="4"></textarea>
+<label for="initial-recipient">Client email for a new conversation</label><input id="initial-recipient" type="email">
+<button id="initial-draft">Create initial Gmail draft</button>
+<p>For a new conversation, review and send the draft in Gmail first. Then find the sent thread below and link it.</p>
+<label for="api-base">Deployed BriefReady origin</label><input id="api-base" placeholder="https://your-project.vercel.app">
+<label for="query">Find a Gmail thread</label><input id="query" placeholder="Gmail search, e.g. subject:project">
+<button id="search">Find threads</button>
+<label for="messages">Selected message</label><select id="messages"><option value="">New email</option></select>
+<p id="status" role="status"></p>
+<label><input id="auto-draft" type="checkbox" checked style="width:auto"> Create Gmail drafts for open questions</label>
+<button id="link-project">Link selected message and start sync</button>
+<p>Select the last Gmail message already included in the project above. Later client messages will be reviewed automatically.</p>
+<button id="refresh-projects">Refresh connected projects</button>
+<label for="connected-projects">Connected project</label><select id="connected-projects"><option value="">Choose a project</option></select>
+<button id="sync-now">Sync now</button>
+<div id="automation-status" role="status"></div>
+<div id="automation-view"></div>
+<label for="snapshot">Project snapshot for BriefReady web</label><textarea id="snapshot" rows="3" readonly></textarea>
+<button id="copy-snapshot">Copy latest snapshot</button>
+<p><a href="https://mail.google.com/mail/u/0/#drafts" target="_blank" rel="noopener noreferrer">Open Gmail drafts</a></p>
+<hr>
+<details>
+<summary>Manual Gmail pilot tools</summary>
+<label for="handoff">Draft handoff JSON</label><textarea id="handoff" rows="6"></textarea>
+<label for="recipient">Recipient for a new message</label><input id="recipient" type="email">
+<button id="read">Load selected reply</button>
+<button id="watch">Watch selected thread</button>
+<label for="reply">Reply text to copy into BriefReady</label><textarea id="reply" rows="7"></textarea>
+<button id="copy">Copy reply text</button>
+<label><input type="checkbox" id="confirm" style="width:auto"> I reviewed the recipient and draft.</label>
+<button id="draft">Create Gmail draft</button>
+</details>
+<script>
+const el=id=>document.getElementById(id);
+const status=t=>el('status').textContent=t;
+const fail=e=>status(e.message||String(e));
+let watchTimer=null;
+el('search').onclick=()=>{
+  status('Searching…');
+  google.script.run.withFailureHandler(fail).withSuccessHandler(threads=>{
+    const select=el('messages');select.replaceChildren(new Option('New email',''));
+    threads.forEach(thread=>thread.messages.forEach(message=>{
+      const option=new Option(thread.subject+' · '+message.from+' · '+new Date(message.date).toLocaleString(),message.id);
+      option.dataset.thread=thread.id;option.dataset.last=thread.messages[thread.messages.length-1].id;select.add(option);
+    }));
+    status(threads.length+' threads found. Select the message to review or reply to.');
+  }).findBriefReadyThreads(el('query').value);
+};
+el('read').onclick=()=>{
+  if(!el('messages').value){status('Select a message first.');return;}
+  google.script.run.withFailureHandler(fail).withSuccessHandler(message=>{
+    el('reply').value=message.body;status('Reply loaded. Copy it into the client reply field in BriefReady.');
+  }).readBriefReadyMessage(el('messages').value);
+};
+el('watch').onclick=()=>{
+  if(watchTimer){clearInterval(watchTimer);watchTimer=null;el('watch').textContent='Watch selected thread';status('Watching stopped.');return;}
+  const option=el('messages').selectedOptions[0];if(!option?.dataset.thread){status('Select a message first.');return;}
+  const thread=option.dataset.thread;let last=option.dataset.last;let checking=false;
+  watchTimer=setInterval(()=>{if(checking)return;checking=true;
+    google.script.run.withFailureHandler(e=>{checking=false;fail(e);}).withSuccessHandler(message=>{
+      checking=false;if(message){last=message.id;el('reply').value=message.body;status('New message from '+message.from+'. Review it before copying to BriefReady.');}
+    }).checkBriefReadyThread(thread,last);
+  },60000);
+  el('watch').textContent='Stop watching';status('Watching this thread while the sidebar is open.');
+};
+el('copy').onclick=()=>{
+  el('reply').focus();el('reply').select();
+  if(navigator.clipboard)navigator.clipboard.writeText(el('reply').value).then(()=>status('Copied.')).catch(()=>status('Text selected. Copy it manually.'));
+  else status('Text selected. Copy it manually.');
+};
+el('draft').onclick=()=>{
+  if(!el('confirm').checked){status('Review the draft and recipient first.');return;}
+  let handoff;try{handoff=JSON.parse(el('handoff').value);}catch(e){status('Paste valid handoff JSON first.');return;}
+  handoff.recipient=el('recipient').value;handoff.messageId=el('messages').value;
+  el('draft').disabled=true;status('Creating draft…');
+  google.script.run.withFailureHandler(e=>{el('draft').disabled=false;fail(e);})
+    .withSuccessHandler(message=>{el('draft').disabled=false;el('confirm').checked=false;status(message);})
+    .createBriefReadyDraft(handoff);
+};
+</script>
+<script>
+const brCall=(name,...args)=>new Promise((resolve,reject)=>{
+  google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args);
+});
+const brStatus=message=>el('automation-status').textContent=message;
+const brView=el('automation-view');
+function brText(tag,text,parent=brView){const n=document.createElement(tag);n.textContent=text;parent.appendChild(n);return n;}
+function brAction(label,action,parent=brView){const b=brText('button',label,parent);b.type='button';b.onclick=action;return b;}
+async function brRefresh(){
+  const select=el('connected-projects'),selected=select.value;
+  const projects=await brCall('listAutomationProjects');select.replaceChildren(new Option('Choose a project',''));
+  projects.forEach(p=>select.add(new Option(p.name+' · '+p.status,p.id)));
+  if(projects.some(p=>p.id===selected))select.value=selected;
+  else if(projects.length===1)select.value=projects[0].id;
+  await brRender();
+}
+async function brRender(){
+  const id=el('connected-projects').value;brView.replaceChildren();el('snapshot').value='';if(!id)return;
+  const data=await brCall('getAutomationProject',id);if(el('connected-projects').value!==id)return;
+  const m=data.meta,s=data.summary;brView.replaceChildren();
+  brText('h3',s.name);brText('p',m.status+' · Draft: '+m.draftState+' · '+m.updatedAt);
+  brAction(m.enabled?'Pause sync':'Resume sync',()=>brUpdate(m.enabled?'pause':'resume'));
+  if(m.blocked)brAction('Retry blocked review',()=>brUpdate('retry'));
+  if(s.questions.length)brAction('Create another Gmail draft',()=>{
+    if(confirm('Check Gmail drafts first. Create another draft?'))brUpdate('draft');
+  });
+  brText('h4','Current brief');
+  s.decisions.forEach(d=>{const item=brText('details','');brText('summary',d.label+' · '+d.status,item);
+    brText('p',d.editedValue||d.value||d.note||'',item);
+    (d.evidenceRefs||[]).forEach(ref=>brText('p','Source '+ref.sourceId+': “'+ref.quote+'”',item));});
+  brText('h4','Pending changes');
+  const pending=s.changes.filter(c=>c.status==='pending');
+  if(!pending.length)brText('p','No pending changes.');
+  pending.forEach(c=>{const item=brText('section','');brText('p',c.key+': '+c.previous+' → '+c.value,item);
+    [['Accept','accept'],['Keep previous','reject'],['Ask client','clarify']].forEach(([label,choice])=>brAction(label,()=>brUpdate('resolve',c.id,choice),item));});
+  brText('h4','Clarification questions');s.questions.forEach(q=>brText('p',q.text));
+  if(s.emailDraft){brText('h4','Next email draft');brText('p',s.emailDraft.subject);const body=brText('pre',s.emailDraft.body);body.style.whiteSpace='pre-wrap';}
+  brText('h4','Source messages');s.messages.forEach(msg=>{const d=document.createElement('details');brView.appendChild(d);brText('summary',msg.kind+' · '+msg.createdAt,d);brText('p',msg.text,d);});
+  brText('h4','Revision history');s.revisions.forEach(r=>{const item=brText('details','');
+    brText('summary',r.kind+' · '+r.createdAt,item);r.changes.forEach(c=>brText('p',c.label+': '+c.before+' → '+c.after,item));});
+  if(s.approvalRequests.length){brText('h4','Client decisions');s.approvalRequests.forEach(a=>{
+    const item=brText('section','');brText('p',a.revisionId+' · '+a.status,item);
+    if(a.clientDecision)brText('p',a.clientDecision.name+' · '+(a.clientDecision.comments||''),item);
+    if(a.status==='prepared'){
+      const name=document.createElement('input');name.placeholder='Client name';item.appendChild(name);
+      const choice=document.createElement('select');choice.add(new Option('Approved','approved'));choice.add(new Option('Changes requested','changes-requested'));item.appendChild(choice);
+      const comments=document.createElement('textarea');comments.placeholder='Client comments';item.appendChild(comments);
+      brAction('Record received decision',async()=>{try{if(!name.value.trim())throw new Error('Enter the client name.');
+        if(!confirm('Record this client decision for the selected revision?'))return;
+        await brCall('recordAutomationDecision',id,a.id,choice.value,name.value,comments.value);await brRefresh();brStatus('Decision recorded.');
+      }catch(e){brStatus(e.message||String(e));}},item);
+    }
+  });}
+}
+async function brUpdate(action,changeId,choice){
+  try{await brCall('updateAutomationProject',el('connected-projects').value,action,changeId||'',choice||'');await brRefresh();brStatus('Updated.');}
+  catch(e){brStatus(e.message||String(e));}
+}
+el('project-handoff').oninput=()=>{try{const h=JSON.parse(el('project-handoff').value);if(h.apiBase)el('api-base').value=h.apiBase;}catch(e){}};
+el('initial-draft').onclick=async()=>{try{
+  const h=JSON.parse(el('project-handoff').value),recipient=el('initial-recipient').value;
+  if(!recipient||!confirm('Create a Gmail draft for '+recipient+'?'))return;
+  el('initial-draft').disabled=true;
+  await brCall('createAutomationInitialDraft',h,recipient);brStatus('Draft created. Review and send it in Gmail, then link the sent thread.');
+}catch(e){brStatus(e.message||String(e));}finally{el('initial-draft').disabled=false;}};
+el('link-project').onclick=async()=>{
+  try{const h=JSON.parse(el('project-handoff').value),o=el('messages').selectedOptions[0];
+    if(!o?.dataset.thread)throw new Error('Find a thread and select the last included message first.');
+    brStatus('Linking project…');
+    const result=await brCall('linkAutomationProject',h,o.dataset.thread,o.value,el('api-base').value,el('auto-draft').checked);
+    el('project-handoff').value='';await brRefresh();el('connected-projects').value=result.id;await brRender();brStatus('Linked. Scheduled sync runs every 5 minutes.');
+  }catch(e){brStatus(e.message||String(e));}
+};
+el('refresh-projects').onclick=()=>brRefresh().catch(e=>brStatus(e.message||String(e)));
+el('connected-projects').onchange=()=>brRender().catch(e=>brStatus(e.message||String(e)));
+el('sync-now').onclick=async()=>{try{brStatus('Syncing…');await brCall('syncBriefReadyProjects');await brRefresh();brStatus('Sync checked. Running reviews may need another cycle.');}catch(e){brStatus(e.message||String(e));}};
+el('copy-snapshot').onclick=async()=>{try{const id=el('connected-projects').value;if(!id)throw new Error('Choose a project first.');
+  const text=await brCall('exportAutomationProject',id);el('snapshot').value=text;el('snapshot').select();
+  try{await navigator.clipboard.writeText(text);brStatus('Snapshot copied.');}catch(e){brStatus('Snapshot selected. Copy it manually.');}
+}catch(e){brStatus(e.message||String(e));}};
+brRefresh().catch(e=>brStatus(e.message||String(e)));
+setInterval(()=>{if(el('connected-projects').value)brRender().catch(()=>{});},60000);
+</script>
+</body></html>

@@ -1,0 +1,170 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import vm from 'node:vm';
+import { analyzeLocally } from '../server/local-analysis.js';
+import { createProject } from '../src/project-state.js';
+import { parseProjectSnapshot } from '../src/project-transfer.js';
+import { applyAutomatedReply, nextClientMessage, validateHandoff, initialEmailDraft } from '../integrations/gmail/automation-core.js';
+import { prepareClientReview } from '../src/client-approval.js';
+
+const original = 'Build a 5-page website.';
+const reply = 'Launch deadline: 30 June 2027.';
+const project = () => createProject('Example', original, analyzeLocally(original));
+
+test('Apps Script and dashboard JavaScript compile', () => {
+  for (const path of ['integrations/gmail/Code.gs', 'integrations/gmail/Automation.gs', 'integrations/gmail/ProjectCore.gs']) {
+    assert.doesNotThrow(() => new vm.Script(readFileSync(path, 'utf8'), { filename: path }));
+  }
+  const html = readFileSync('integrations/gmail/Sidebar.html', 'utf8');
+  for (const [, script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+    assert.doesNotThrow(() => new vm.Script(script));
+  }
+});
+
+test('handoff and snapshot validation reject incomplete projects', () => {
+  const p = project();
+  assert.equal(validateHandoff({ version: 1, project: p }).id, p.id);
+  assert.equal(parseProjectSnapshot(JSON.stringify(p)).id, p.id);
+  assert.throws(() => validateHandoff({ version: 1, project: { ...p, messages: [] } }));
+  assert.throws(() => parseProjectSnapshot('{'));
+  assert.throws(() => parseProjectSnapshot(JSON.stringify({ ...p, analysis: { ...p.analysis, decisions: [] } })));
+});
+
+test('thread selection skips the account and previously processed messages', () => {
+  const messages = [{ id: '1', from: 'Client <client@example.com>' }, { id: '2', from: 'Me <me@example.com>' },
+    { id: '3', from: 'other@example.com', isDraft: true }, { id: '4', from: 'other@example.com' }];
+  assert.equal(nextClientMessage(messages, ['1'], ['me@example.com']).id, '4');
+});
+
+test('initial draft uses the reviewed email or the project questions', () => {
+  const p = project();
+  assert.ok(initialEmailDraft(p).body.includes(p.questions[0].text));
+  p.emailDraft = { subject: 'Reviewed subject', body: 'Reviewed message' };
+  assert.equal(initialEmailDraft(p).body, 'Reviewed message');
+});
+
+test('automated replies preserve evidence, update generated edits and are idempotent', () => {
+  const p = project();
+  p.userEdits = { deadline: 'To be confirmed.', deliverables: 'My custom scope' };
+  const updated = applyAutomatedReply(p, { body: reply }, analyzeLocally(reply), 'job-1');
+  assert.equal(updated.messages[0].text, original);
+  assert.equal(updated.messages[1].text, reply);
+  assert.equal(updated.userEdits.deliverables, 'My custom scope');
+  assert.notEqual(updated.userEdits.deadline, 'To be confirmed.');
+  assert.ok(updated.emailDraft.body);
+  assert.equal(applyAutomatedReply(updated, { body: reply }, analyzeLocally(reply), 'job-1'), updated);
+});
+
+function createHarness() {
+  const props = {}, files = new Map(), jobs = new Map(), drafts = [];
+  let triggers = 0, expired = false;
+  const messages = [
+    { id: 'baseline', from: 'me@example.com', body: original },
+    { id: 'reply-1', from: 'Client <client@example.com>', body: reply },
+  ].map((m) => ({
+    getId: () => m.id, getFrom: () => m.from, getPlainBody: () => m.body, isDraft: () => false,
+    createDraftReply: (body) => { drafts.push({ id: m.id, body }); return { getId: () => 'draft-' + drafts.length }; },
+  }));
+  const file = (id) => ({
+    getId: () => id, getBlob: () => ({ getDataAsString: () => files.get(id) }),
+    setContent: (text) => files.set(id, text),
+  });
+  const lock = { waitLock() {}, tryLock: () => true, releaseLock() {} };
+  const context = vm.createContext({
+    PropertiesService: { getScriptProperties: () => ({
+      getProperty: (k) => props[k] || null, setProperty: (k, v) => { props[k] = v; },
+      getProperties: () => ({ ...props }),
+    }) },
+    DriveApp: {
+      createFile: (_, text) => { const id = randomUUID(); files.set(id, text); return file(id); },
+      getFileById: file,
+    },
+    MimeType: { PLAIN_TEXT: 'text/plain' },
+    GmailApp: {
+      getThreadById: (id) => id === 'thread' ? { getMessages: () => messages } : null,
+      getMessageById: (id) => messages.find((m) => m.getId() === id), getAliases: () => [],
+      createDraft: (recipient, subject, body) => { drafts.push({ recipient, subject, body }); return { getId: () => 'new-draft' }; },
+    },
+    Session: { getEffectiveUser: () => ({ getEmail: () => 'me@example.com' }) },
+    LockService: { getScriptLock: () => lock },
+    Utilities: { getUuid: randomUUID },
+    ScriptApp: {
+      getProjectTriggers: () => triggers ? [{ getHandlerFunction: () => 'syncBriefReadyProjects' }] : [],
+      newTrigger: () => ({ timeBased() { return this; }, everyMinutes() { return this; }, create() { triggers++; } }),
+    },
+    UrlFetchApp: { fetch: (url, options) => {
+      let code = 200, data;
+      if (url.endsWith('/api/health')) data = { mode: 'ai', analysisEnabled: true, reviewJobs: true };
+      else if (options.method === 'post') {
+        const input = JSON.parse(options.payload);
+        if (!jobs.has(input.id)) jobs.set(input.id, { status: 'running', result: { ...analyzeLocally(input.request), mode: 'ai' } });
+        data = { status: 'running' };
+      } else {
+        const id = new URL(url).searchParams.get('id');
+        if (expired || !jobs.has(id)) { code = 404; data = {}; }
+        else data = { ...jobs.get(id), status: 'completed' };
+      }
+      return { getResponseCode: () => code, getContentText: () => JSON.stringify(data) };
+    } },
+  });
+  for (const path of ['integrations/gmail/ProjectCore.gs', 'integrations/gmail/Automation.gs']) {
+    vm.runInContext(readFileSync(path, 'utf8'), context, { filename: path });
+  }
+  return { api: context, drafts, jobs, messages, getTriggers: () => triggers, expire: () => { expired = true; } };
+}
+
+test('scheduled Apps Script links, resumes and drafts once without sending', () => {
+  const h = createHarness(), p = project();
+  h.api.linkAutomationProject({ version: 1, project: p }, 'thread', 'baseline', 'https://example.com', true);
+  assert.equal(h.getTriggers(), 1);
+  h.api.syncBriefReadyProjects();
+  assert.equal(h.api.getAutomationProject(p.id).meta.status, 'AI review running');
+  h.api.syncBriefReadyProjects();
+  const saved = JSON.parse(h.api.exportAutomationProject(p.id));
+  assert.equal(saved.messages.length, 2);
+  assert.equal(saved.messages[1].text, reply);
+  assert.equal(h.drafts.length, 1);
+  h.api.syncBriefReadyProjects();
+  assert.equal(h.drafts.length, 1);
+  assert.equal(h.jobs.size, 1);
+  h.api.updateAutomationProject(p.id, 'pause');
+  assert.equal(h.api.getAutomationProject(p.id).meta.enabled, false);
+  h.api.updateAutomationProject(p.id, 'resume');
+  assert.equal(h.api.getAutomationProject(p.id).meta.enabled, true);
+});
+
+test('expired jobs pause until the owner explicitly retries', () => {
+  const h = createHarness(), p = project();
+  h.api.linkAutomationProject({ version: 1, project: p }, 'thread', 'baseline', 'https://example.com', false);
+  h.api.syncBriefReadyProjects();
+  h.expire();
+  h.api.syncBriefReadyProjects();
+  assert.equal(h.api.getAutomationProject(p.id).meta.blocked, true);
+  h.api.updateAutomationProject(p.id, 'retry');
+  assert.equal(h.api.getAutomationProject(p.id).meta.blocked, false);
+  h.api.syncBriefReadyProjects();
+  assert.equal(h.jobs.size, 2);
+  assert.equal(h.drafts.length, 0);
+});
+
+test('later replies are processed in order and client decisions stay tied to a revision', () => {
+  const h = createHarness(), p = project();
+  const prepared = prepareClientReview(p, { deliverables: 'A website' });
+  h.api.createAutomationInitialDraft({ version: 1, project: p }, 'client@example.com');
+  assert.equal(h.drafts[0].recipient, 'client@example.com');
+  h.api.linkAutomationProject({ version: 1, project: prepared.project }, 'thread', 'baseline', 'https://example.com', false);
+  h.messages.push({ getId: () => 'reply-2', getFrom: () => 'client@example.com',
+    getPlainBody: () => 'The client will supply the copy.', isDraft: () => false });
+  for (let i = 0; i < 4; i++) h.api.syncBriefReadyProjects();
+  const saved = JSON.parse(h.api.exportAutomationProject(p.id));
+  assert.equal(saved.messages.length, 3);
+  assert.equal(saved.messages[2].text, 'The client will supply the copy.');
+  assert.equal(h.jobs.size, 2);
+  h.api.recordAutomationDecision(p.id, prepared.request.id, 'approved', 'Client', 'Looks good');
+  const recorded = JSON.parse(h.api.exportAutomationProject(p.id)).approvalRequests[0];
+  assert.equal(recorded.status, 'approved');
+  assert.equal(recorded.revisionId, prepared.request.revisionId);
+  assert.throws(() => h.api.recordAutomationDecision(p.id, prepared.request.id, 'approved', 'Client', ''));
+});

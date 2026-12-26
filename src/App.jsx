@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadPendingReview, savePendingReview, clearPendingReview, resumeReviewJob } from './review-client.js';
 import ClientApprovalPanel from './ClientApprovalPanel.jsx';
-import { compareRevisions, assessReadiness, createProject, getQuestions, loadProjects, makeEmailDraft, reconcileReply, resolveChange, restoreRevision, saveDraftRevision, saveProjects } from './project-state.js';
+import AutomationHandoff from './AutomationHandoff.jsx';
+import AutomationSnapshotImport from './AutomationSnapshotImport.jsx';
+import { gmailComposeUrl, compareRevisions, assessReadiness, createProject, getQuestions, loadProjects, makeEmailDraft, reconcileReply, resolveChange, restoreRevision, saveDraftRevision, saveProjects } from './project-state.js';
 
 const SAMPLE_REQUEST = 'Build a 5-page website with a contact form. We can provide the copy. Launch deadline: 30 June 2027. Tracker launch deadline: 15 July 2027.';
 function Icon({ name, size = 18 }) {
@@ -103,6 +105,24 @@ export default function App() {
   const resumed = useRef(false);
 
   const activeProject = projects.find((item) => item.id === activeProjectId) || null;
+
+  function importAutomationSnapshot(project) {
+    if (projects.some((item) => item.id === project.id) && !window.confirm('Replace the local copy of this project with the imported snapshot?')) return false;
+    setProjects((current) => [project, ...current.filter((item) => item.id !== project.id)]);
+    setActiveProjectId(project.id);
+    setAnalysis(project.analysis);
+    setQuestions(project.questions);
+    setRequest(project.messages[0].text);
+    setProjectName(project.name);
+    setDraft({ ...buildDraft(project.analysis.decisions), ...(project.userEdits || {}) });
+    setSelectedSourceId(project.messages[0].id);
+    setSelectedQuote('');
+    setCheckedItems(project.checkedItems || {});
+    setEmailSubject(project.emailDraft?.subject || '');
+    setEmailBody(project.emailDraft?.body || '');
+    setError('');
+    return true;
+  }
 
   useEffect(() => {
     if (projects.length && !saveProjects(projects)) setStorageWarning('Browser storage is unavailable or full. Export or copy this project before leaving.');
@@ -403,6 +423,7 @@ export default function App() {
       </section>
 
       <section id="workspace" className="intake-card" aria-labelledby="request-heading">
+        <AutomationSnapshotImport onImport={importAutomationSnapshot} />
         {projects.length > 0 && <div className="project-selector card-surface">
           <label htmlFor="project-picker"><span className="tiny-label">SAVED PROJECTS · THIS BROWSER ONLY</span><select id="project-picker" value={activeProjectId || ''} onChange={(event) => selectProject(event.target.value)}>{projects.map((project) => <option value={project.id} key={project.id}>{project.name} · {project.messages.length} message{project.messages.length === 1 ? '' : 's'}</option>)}</select></label>
           <button className="secondary-button" type="button" onClick={() => { setActiveProjectId(null); setAnalysis(null); setRequest(''); setProjectName('Client project'); setDraft({}); setQuestions([]); setError(''); }}>New project</button>
@@ -536,8 +557,9 @@ export default function App() {
                 <div className="subcard-heading"><div><span className="tiny-label">CLIENT COMMUNICATION</span><h3>Clarification email</h3></div></div>
                 <label className="draft-style">Draft style<select value={emailDetail} onChange={(event) => setEmailDetail(event.target.value)}><option value="concise">Concise</option><option value="detailed">Detailed</option></select></label>
                 <div className="communication-actions"><button className="secondary-button" type="button" onClick={saveEmailDraft}>{emailBody ? 'Regenerate draft' : 'Draft email'}</button>{emailBody && <button className="text-copy-button" type="button" onClick={copyEmail}><Icon name="copy" size={15} />{copied === 'email' ? 'Copied email' : 'Copy email'}</button>}</div>
-                {emailBody && <><label className="email-field">Subject<input value={emailSubject} onChange={(event) => { setEmailSubject(event.target.value); updateActiveProject((project) => ({ ...project, emailDraft: { ...(project.emailDraft || {}), subject: event.target.value } })); }} /></label><label className="email-field">Message<textarea value={emailBody} onChange={(event) => { setEmailBody(event.target.value); updateActiveProject((project) => ({ ...project, emailDraft: { ...(project.emailDraft || {}), body: event.target.value } })); }} rows={8} /></label><a className="secondary-button email-open" href={`mailto:?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`}>Open in email app</a></>}
+                {emailBody && <><label className="email-field">Subject<input value={emailSubject} onChange={(event) => { setEmailSubject(event.target.value); updateActiveProject((project) => ({ ...project, emailDraft: { ...(project.emailDraft || {}), subject: event.target.value } })); }} /></label><label className="email-field">Message<textarea value={emailBody} onChange={(event) => { setEmailBody(event.target.value); updateActiveProject((project) => ({ ...project, emailDraft: { ...(project.emailDraft || {}), body: event.target.value } })); }} rows={8} /></label><button className="text-copy-button" type="button" onClick={() => copyText(JSON.stringify({ version: 1, subject: emailSubject, body: emailBody }), (success = true) => setCopied(success ? "gmail-handoff" : "failed"))}>{copied === "gmail-handoff" ? "Copied Gmail handoff" : "Copy Gmail pilot handoff"}</button><a className="secondary-button email-open" href={gmailComposeUrl(emailSubject, emailBody)} target="_blank" rel="noopener noreferrer">Open in Gmail</a><a className="secondary-button email-open" href={`mailto:?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`}>Open in email app</a></>}
               </section>
+              {activeProject && <AutomationHandoff key={'automation-' + activeProject.id} project={activeProject} draft={draft} />}
               {activeProject && <ClientApprovalPanel key={activeProject.id} project={activeProject} draft={draft} onUpdate={updateActiveProject} />}
             </div>
           </div>
