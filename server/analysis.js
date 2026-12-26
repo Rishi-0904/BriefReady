@@ -2,6 +2,7 @@ import OpenAI from 'openai';
 import { z } from 'zod';
 import { analyzeLocally } from './local-analysis.js';
 import { DECISION_FIELDS } from './contracts.js';
+import { refineDecisionFields } from './decision-refinement.js';
 
 export const MAX_REQUEST_CHARS = 12_000;
 
@@ -25,6 +26,7 @@ const DecisionSchema = z.object({
 const AnalysisSchema = z.object({
   points: z.array(PointSchema).max(30),
   decisions: z.array(DecisionSchema).max(7),
+  questions: z.array(z.object({ key: DecisionKey, text: z.string().min(1).max(240) })).max(7).optional(),
 });
 
 const OUTPUT_SCHEMA = {
@@ -32,6 +34,7 @@ const OUTPUT_SCHEMA = {
   additionalProperties: false,
   required: ['points', 'decisions'],
   properties: {
+    questions: { type: 'array', maxItems: 7, items: { type: 'object', additionalProperties: false, required: ['key', 'text'], properties: { key: { type: 'string', enum: DECISION_FIELDS.map(([key]) => key) }, text: { type: 'string', maxLength: 240 } } } },
     points: {
       type: 'array',
       maxItems: 30,
@@ -123,7 +126,7 @@ async function modelPass(input, stage, outputBudget, attempt, formatCorrection =
   try {
     const response = await getClient().responses.create({
       model: process.env.ADAPTION_MODEL || 'qwen4-35b-a3b',
-      instructions: `${SYSTEM_INSTRUCTIONS}\n\nOutput must match this JSON Schema exactly:\n${COMPACT_OUTPUT_SCHEMA}\nPreserve all stated quantities, names, owners, dates and limits in each decision value. Deliverables are outputs and page structure; features are user actions and behavior; responsibilities assign owners; constraints restrict the project; acceptance requires an explicit completion test. Do not treat a review task as acceptance or a topic as a requirement. Mark unstated fields Missing and ambiguous fields Unclear. Keep notes and values short. Include at most 15 distinct points and one decision per key.\nPass: ${stage}${formatCorrection ? "\nThe previous response failed JSON format validation. Use only the exact enum values and field types in the schema." : ""}`,
+      instructions: `${SYSTEM_INSTRUCTIONS}\n\nOutput must match this JSON Schema exactly:\n${COMPACT_OUTPUT_SCHEMA}\nPreserve all stated quantities, names, owners, dates and limits in each decision value. Deliverables are outputs and page structure; features are user actions and behavior; responsibilities assign owners; content identifies who supplies assets. Constraints restrict the project. Acceptance requires an explicit completion test, not merely a review or approval task. Include every stated item in each field value. An explicitly undecided date is Unclear, and conflicting unapproved dates must remain Unclear with both quotes. Do not treat a review task as acceptance or a topic as a requirement. Mark unstated fields Missing and ambiguous fields Unclear. Keep notes and values short. Include at most 15 distinct points and one decision per key. On the verify pass, optionally suggest up to four short, specific clarification questions keyed to unresolved decisions. Ask about the actual ambiguity without assuming an answer. Omit questions for confirmed decisions. On extraction omit questions.\nPass: ${stage}${formatCorrection ? "\nThe previous response failed JSON format validation. Use only the exact enum values and field types in the schema." : ""}`,
       input,
       store: false,
       agentic_memory: false,
@@ -205,10 +208,21 @@ export function validateReview(source, raw) {
     }
     return { ...input, label, evidence, value: input.status === 'Confirmed' ? input.value.trim() : null };
   });
-  return { points, decisions };
+  // Recover a narrowly stated asset owner when the model omitted the content field.
+  const content = decisions.find((item) => item.key === 'content');
+  const assetStatements = [...source.matchAll(/\b(?:the )?client will (?:provide|supply) (?:the |all )?(?:[\w-]+ ){0,2}(?:copy|photos|images|content|branding assets)\b/gi)];
+  if (content?.status === 'Missing' && assetStatements.length === 1 &&
+      !/\b(?:instead|correction|not|never|except)\b/i.test(source)) {
+    const quote = assetStatements[0][0];
+    content.status = 'Confirmed';
+    content.value = quote;
+    content.evidence = [quote];
+    content.note = 'The client explicitly states who will provide these assets.';
+  }
+  return { points, decisions: refineDecisionFields(source, decisions) };
 }
 
-export async function analyzeRequest(source) {
+export async function analyzeRequest(source, { onProgress = async () => {} } = {}) {
   if (typeof source !== 'string' || !source.trim()) {
     const error = new Error('Paste a project request to start the review.');
     error.statusCode = 400;
@@ -238,10 +252,15 @@ export async function analyzeRequest(source) {
       return modelPass(input, stage, tokenLimit ? recoveryBudget : initialBudget, 2, formatError);
     }
   };
+  await onProgress("extract");
   const extracted = await runPass(`Review this request.\n<request>\n${safeSource.text}\n</request>`, 'extract');
+  await onProgress("verify");
   const checked = await runPass(
     `Independently verify this candidate against the request. Remove unsupported claims, downgrade uncertain items, retain all conflicting source phrases, and ensure every quote is copied exactly. Do not accept candidate text as evidence.\n<request>\n${safeSource.text}\n</request>\n<candidate_json>\n${JSON.stringify(extracted)}\n</candidate_json>`,
     'verify',
   );
-  return { ...validateReview(source, checked), mode: 'ai', redactedSecrets: safeSource.redacted };
+  const review = validateReview(source, checked);
+  const open = new Set(review.decisions.filter((d) => d.status !== 'Confirmed').map((d) => d.key));
+  const suggestedQuestions = (checked.questions || []).filter((q) => open.has(q.key) && q.text.trim().endsWith('?')).slice(0, 4);
+  return { ...review, suggestedQuestions, mode: 'ai', redactedSecrets: safeSource.redacted };
 }

@@ -112,7 +112,9 @@ export function reconcileReply(project, reply, replyAnalysis, now = new Date().t
   }
 
   const decisions = project.analysis.decisions.map((decision) => next.get(decision.key) || decision);
-  const analysis = { ...project.analysis, decisions, points: [...project.analysis.points, ...incoming.points] };
+  const points = [...project.analysis.points];
+  for (const point of incoming.points) if (!points.some((old) => old.id === point.id)) points.push(point);
+  const analysis = { ...project.analysis, decisions, points, suggestedQuestions: replyAnalysis.suggestedQuestions || [] };
   const updated = {
     ...project,
     updatedAt: now,
@@ -158,13 +160,27 @@ export function restoreRevision(project, revisionId, now = new Date().toISOStrin
   return { ...project, updatedAt: now, analysis, userEdits, changes, questions: getQuestions(analysis), revisions: [...project.revisions, { id: makeId('revision'), createdAt: now, messageId: revision.messageId, analysis, changes, userEdits, kind: 'restore', restoredFrom: revisionId }] };
 }
 
+function clarificationQuestion(decision) {
+  const prompts = {
+    deliverables: 'Which deliverables and quantities should we use?',
+    features: 'Which features should be included in the first release?',
+    content: 'Who will supply and approve the referenced assets?',
+    deadline: 'Which date or milestone is approved, and what is its reference date?',
+    responsibilities: 'Who owns each of the tasks mentioned?',
+    constraints: 'Which limits or platform requirements should we follow?',
+    acceptance: 'What observable checks will confirm completion?',
+  };
+  const quotes = [...new Set(decision.evidence || [])].slice(0, 2).map((q) => '“' + q.slice(0, 110) + '”').join(' and ');
+  return (prompts[decision.key] || 'Could you clarify this detail?') + (quotes ? ' The request mentions ' + quotes + '.' : '');
+}
+
 export function getQuestions(analysis) {
   return analysis.decisions.filter((decision) => decision.status !== 'Confirmed').map((decision) => ({
     key: decision.key,
     requirementId: decision.id || `requirement-${decision.key}`,
-    text: decision.status === 'Unclear' && decision.evidence?.length
-      ? 'Could you clarify ' + decision.label.toLowerCase() + ' in “' + decision.evidence[0].slice(0, 120) + '”?'
-      : QUESTION_TEXT[decision.key],
+    text: analysis.suggestedQuestions?.find((question) => question.key === decision.key)?.text || (decision.status === 'Unclear' && decision.evidence?.length
+      ? clarificationQuestion(decision)
+      : QUESTION_TEXT[decision.key]),
     priority: PRIORITY[decision.key] === 0 ? 'High' : 'Medium',
   })).sort((a, b) => (PRIORITY[a.key] ?? 2) - (PRIORITY[b.key] ?? 2));
 }
@@ -202,8 +218,25 @@ export function saveProjects(projects, storage = globalThis.localStorage) {
 
 export function compareRevisions(before, after) {
   if (!before || !after) return [];
-  return DECISION_FIELDS.map(([key, label]) => {
-    const read = (revision) => revision.userEdits?.[key] || revision.analysis?.decisions.find((d) => d.key === key)?.value || revision.analysis?.decisions.find((d) => d.key === key)?.status || 'Missing';
-    return { key, label, before: read(before), after: read(after) };
+  const changes = DECISION_FIELDS.map(([key, label]) => {
+    const read = (revision) => {
+      const decision = revision.analysis?.decisions.find((d) => d.key === key);
+      return { value: revision.userEdits?.[key] || decision?.value || decision?.status || 'Missing', status: decision?.status || 'Missing' };
+    };
+    const a = read(before), b = read(after);
+    return { key, label, before: a.value === b.value && a.status !== b.status ? a.status : a.value,
+      after: a.value === b.value && a.status !== b.status ? b.status : b.value };
   }).filter((item) => item.before !== item.after);
+  const oldPoints = new Map((before.analysis?.points || []).map((point) => [point.id, point]));
+  const newPoints = new Map((after.analysis?.points || []).map((point) => [point.id, point]));
+  for (const id of new Set([...oldPoints.keys(), ...newPoints.keys()])) {
+    const a = oldPoints.get(id), b = newPoints.get(id);
+    const value = (point) => point ? (point.value || point.status || point.title) : 'Not present';
+    if (value(a) !== value(b) || a?.status !== b?.status) {
+      changes.push({ key: 'point-' + id, label: (b || a).title,
+        before: value(a) === value(b) ? a?.status : value(a), after: value(a) === value(b) ? b?.status : value(b) });
+    }
+  }
+  return changes;
 }
+
