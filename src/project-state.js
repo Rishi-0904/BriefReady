@@ -240,3 +240,7 @@ export function compareRevisions(before, after) {
   return changes;
 }
 
+export function gmailComposeUrl(subject, body) {
+  const params = new URLSearchParams({ view: 'cm', fs: '1', su: subject || '', body: body || '' });
+  return 'https://mail.google.com/mail/?' + params.toString();
+}

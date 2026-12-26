@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadPendingReview, savePendingReview, clearPendingReview, resumeReviewJob } from './review-client.js';
+import ClientApprovalPanel from './ClientApprovalPanel.jsx';
 import { compareRevisions, assessReadiness, createProject, getQuestions, loadProjects, makeEmailDraft, reconcileReply, resolveChange, restoreRevision, saveDraftRevision, saveProjects } from './project-state.js';
 
 const SAMPLE_REQUEST = 'Build a 5-page website with a contact form. We can provide the copy. Launch deadline: 30 June 2027. Tracker launch deadline: 15 July 2027.';
@@ -537,6 +538,7 @@ export default function App() {
                 <div className="communication-actions"><button className="secondary-button" type="button" onClick={saveEmailDraft}>{emailBody ? 'Regenerate draft' : 'Draft email'}</button>{emailBody && <button className="text-copy-button" type="button" onClick={copyEmail}><Icon name="copy" size={15} />{copied === 'email' ? 'Copied email' : 'Copy email'}</button>}</div>
                 {emailBody && <><label className="email-field">Subject<input value={emailSubject} onChange={(event) => { setEmailSubject(event.target.value); updateActiveProject((project) => ({ ...project, emailDraft: { ...(project.emailDraft || {}), subject: event.target.value } })); }} /></label><label className="email-field">Message<textarea value={emailBody} onChange={(event) => { setEmailBody(event.target.value); updateActiveProject((project) => ({ ...project, emailDraft: { ...(project.emailDraft || {}), body: event.target.value } })); }} rows={8} /></label><a className="secondary-button email-open" href={`mailto:?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`}>Open in email app</a></>}
               </section>
+              {activeProject && <ClientApprovalPanel key={activeProject.id} project={activeProject} draft={draft} onUpdate={updateActiveProject} />}
             </div>
           </div>
           {copied === 'failed' && <div className="copy-error" role="status">Clipboard access is unavailable. Select and copy the text from the editable fields.</div>}

@@ -554,3 +554,10 @@ h1, h2, h3, p { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.approval-card { padding: 24px; }
+.approval-card > p, .approval-history p, .approval-preview p { color: var(--muted, #536779); line-height: 1.55; }
+.approval-history { display: grid; gap: 12px; margin: 18px 0; }
+.approval-history article, .approval-preview { padding: 12px; border: 1px solid #d3dcd9; border-radius: 10px; }
+.approval-card details { margin-top: 16px; }
+.approval-card summary { cursor: pointer; font-weight: 600; }
