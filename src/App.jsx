@@ -5,6 +5,7 @@ import AutomationHandoff from './AutomationHandoff.jsx';
 import AutomationSnapshotImport from './AutomationSnapshotImport.jsx';
 import ProjectFileSync from './ProjectFileSync.jsx';
 import InteractiveGuide from './InteractiveGuide.jsx';
+import BriefMotionHero from './BriefMotionHero.jsx';
 import { gmailComposeUrl, compareRevisions, assessReadiness, createProject, getQuestions, loadProjects, makeEmailDraft, reconcileReply, resolveChange, restoreRevision, saveDraftRevision, saveProjects } from './project-state.js';
 
 const SAMPLE_REQUEST = 'Build a 5-page website with a contact form. We can provide the copy. Launch deadline: 30 June 2027. Tracker launch deadline: 15 July 2027.';
@@ -422,25 +423,7 @@ export default function App() {
     </header>
 
     <main id="top" className="page-wrap">
-      <section className="hero-section">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-line" />CLARITY BEFORE COMMITMENT</div>
-          <h1>Turn a loose request into a <em>clear brief.</em></h1>
-          <p>See what the client actually asked for, what still needs a decision, and what to ask next — before anyone starts guessing.</p>
-          <div className="hero-actions"><a className="primary-button hero-primary" href="#workspace">Review a request <Icon name="arrow" size={17} /></a><a className="secondary-button" href="#guide">Interactive guide</a></div>
-          <div className="hero-metrics"><div><b>01</b><span>client thread per review</span></div><i /><div><b>07</b><span>scope areas checked</span></div><i /><div><b>00</b><span>auto-sent messages</span></div></div>
-          <div className="hero-trust"><Icon name="shield" size={16} /><span>Human reviewed by design. Projects are stored in this browser by default.</span></div>
-        </div>
-        <div className="hero-product" aria-label="Illustrative BriefReady review preview">
-          <div className="browser-bar"><div className="window-dots"><i /><i /><i /></div><span>briefready / review</span><span className="browser-lock"><Icon name="shield" size={13} /></span></div>
-          <div className="preview-head"><div><span className="preview-overline">EXAMPLE REQUEST</span><strong>Website project</strong></div><span className="preview-state"><i />First pass</span></div>
-          <div className="preview-columns">
-            <div className="preview-source"><span className="preview-column-label">ORIGINAL MESSAGE</span><p>“Build a <mark>modern</mark> website <mark>quickly</mark>.”</p><span className="preview-source-caption">The original wording stays in view.</span></div>
-            <div className="preview-review"><span className="preview-column-label">BRIEFREADY REVIEW</span><div className="preview-line"><span className="preview-status confirmed-status" /><div><b>Website</b><small>Confirmed · source linked</small></div><Icon name="arrow" size={13} /></div><div className="preview-line"><span className="preview-status unclear-status" /><div><b>“Modern”</b><small>Unclear · define the look</small></div><Icon name="arrow" size={13} /></div><div className="preview-line"><span className="preview-status missing-status" /><div><b>Launch date</b><small>Missing · ask the client</small></div><Icon name="arrow" size={13} /></div></div>
-          </div>
-          <div className="preview-foot"><span><Icon name="check" size={14} />No assumptions added to the draft</span><span className="preview-demo-label">ILLUSTRATIVE</span></div>
-        </div>
-      </section>
+      <BriefMotionHero />
 
       <InteractiveGuide context={{ request, hasReview: Boolean(analysis && activeProject), projectId: activeProjectId,
         questionCount: questions.length, hasEmail: Boolean(emailBody.trim()) }} onLoadSample={loadGuideSample} />

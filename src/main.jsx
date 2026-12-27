@@ -4,6 +4,7 @@ import '@fontsource-variable/host-grotesk';
 import '@fontsource-variable/instrument-sans';
 import App from './App.jsx';
 import './styles.css';
+import './motion-hero.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
