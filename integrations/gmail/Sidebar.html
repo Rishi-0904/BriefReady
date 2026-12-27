@@ -9,6 +9,8 @@ button{background:#087f79;color:white;border:0;border-radius:5px;cursor:pointer}
 <h2>Connected automation</h2>
 <p>Link a BriefReady project and one Gmail conversation once. The scheduled sync runs even when this window is closed.</p>
 <label for="project-handoff">Project handoff from BriefReady</label><textarea id="project-handoff" rows="4"></textarea>
+<button id="review-only">Add project for hosted reviews</button>
+<p>Hosted reviews can be used without linking a Gmail thread.</p>
 <label for="initial-recipient">Client email for a new conversation</label><input id="initial-recipient" type="email">
 <button id="initial-draft">Create initial Gmail draft</button>
 <p>For a new conversation, review and send the draft in Gmail first. Then find the sent thread below and link it.</p>
@@ -111,6 +113,12 @@ async function brRender(){
   brText('h3',s.name);brText('p',m.status+' · Draft: '+m.draftState+' · '+m.updatedAt);
   brAction(m.enabled?'Pause sync':'Resume sync',()=>brUpdate(m.enabled?'pause':'resume'));
   if(m.blocked)brAction('Retry blocked review',()=>brUpdate('retry'));
+  brAction('Prepare hosted client review',async()=>{try{
+    if(!confirm('Create a Google Form containing this brief revision?'))return;
+    brStatus('Creating review form…');
+    await brCall('createHostedClientReview',id);await brRefresh();
+    brStatus('Review prepared. Open the form editor to review and publish it before sharing.');
+  }catch(e){brStatus(e.message||String(e));}});
   if(s.questions.length)brAction('Create another Gmail draft',()=>{
     if(confirm('Check Gmail drafts first. Create another draft?'))brUpdate('draft');
   });
@@ -130,6 +138,14 @@ async function brRender(){
     brText('summary',r.kind+' · '+r.createdAt,item);r.changes.forEach(c=>brText('p',c.label+': '+c.before+' → '+c.after,item));});
   if(s.approvalRequests.length){brText('h4','Client decisions');s.approvalRequests.forEach(a=>{
     const item=brText('section','');brText('p',a.revisionId+' · '+a.status,item);
+    if(a.form){
+      brText('p','Google Forms · '+a.form.syncState,item);
+      const edit=brText('a','Open form editor',item);edit.href=a.form.editUrl;edit.target='_blank';edit.rel='noopener noreferrer';
+      brText('p','',item);
+      const link=brText('a','Client review link',item);link.href=a.form.url;link.target='_blank';link.rel='noopener noreferrer';
+      brAction('Copy client review link',async()=>{try{await navigator.clipboard.writeText(a.form.url);brStatus('Link copied. Publish the form before sharing.');}
+        catch(e){brStatus('Open the client review link and copy its address.');}},item);
+    }
     if(a.clientDecision)brText('p',a.clientDecision.name+' · '+(a.clientDecision.comments||''),item);
     if(a.status==='prepared'){
       const name=document.createElement('input');name.placeholder='Client name';item.appendChild(name);
@@ -147,6 +163,12 @@ async function brUpdate(action,changeId,choice){
   catch(e){brStatus(e.message||String(e));}
 }
 el('project-handoff').oninput=()=>{try{const h=JSON.parse(el('project-handoff').value);if(h.apiBase)el('api-base').value=h.apiBase;}catch(e){}};
+el('review-only').onclick=async()=>{try{
+  const h=JSON.parse(el('project-handoff').value);
+  if(!confirm('Add this project to the Google Sheets review dashboard?'))return;
+  const result=await brCall('linkReviewProject',h);el('project-handoff').value='';
+  await brRefresh();el('connected-projects').value=result.id;await brRender();brStatus('Project added. Prepare a hosted client review below.');
+}catch(e){brStatus(e.message||String(e));}};
 el('initial-draft').onclick=async()=>{try{
   const h=JSON.parse(el('project-handoff').value),recipient=el('initial-recipient').value;
   if(!recipient||!confirm('Create a Gmail draft for '+recipient+'?'))return;

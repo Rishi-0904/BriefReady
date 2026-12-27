@@ -148,7 +148,7 @@ export function resolveChange(project, changeId, action, now = new Date().toISOS
 }
 
 export function saveDraftRevision(project, userEdits, now = new Date().toISOString()) {
-  return { ...project, updatedAt: now, userEdits, revisions: [...project.revisions, { id: makeId('revision'), createdAt: now, messageId: project.messages.at(-1)?.id, analysis: project.analysis, changes: project.changes, userEdits, kind: 'brief-edited' }] };
+  return { ...project, updatedAt: now, userEdits, revisions: [...project.revisions, { id: makeId('revision'), createdAt: now, messageId: project.messages[project.messages.length - 1]?.id, analysis: project.analysis, changes: project.changes, userEdits, kind: 'brief-edited' }] };
 }
 
 export function restoreRevision(project, revisionId, now = new Date().toISOString()) {

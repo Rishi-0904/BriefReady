@@ -1,6 +1,6 @@
 import { reconcileReply, makeEmailDraft, getQuestions, resolveChange, assessReadiness, compareRevisions } from '../../src/project-state.js';
 import { validateProjectSnapshot } from '../../src/project-transfer.js';
-import { recordClientDecision } from '../../src/client-approval.js';
+import { recordClientDecision, prepareReviewRevision } from '../../src/client-approval.js';
 
 const address = (value) => (String(value || '').match(/<([^>]+)>/)?.[1] || String(value || '')).trim().toLowerCase();
 
@@ -60,6 +60,13 @@ export function recordAutomatedDecision(project, requestId, decision, name, comm
   const request = (project.approvalRequests || []).find((item) => item.id === requestId);
   if (!request) throw new Error('Prepared review not found.');
   return recordClientDecision(project, { requestId, revisionId: request.revisionId, decision, name, comments, decidedAt: now }, now);
+}
+
+export function prepareHostedReview(project, requestId, now) {
+  const draft = Object.fromEntries(project.analysis.decisions.map((d) => [
+    d.key, project.userEdits?.[d.key] || (d.status === 'Confirmed' ? d.value : '') || 'To be confirmed.',
+  ]));
+  return prepareReviewRevision(project, draft, requestId, now);
 }
 
 function refreshGeneratedEdits(previous, next) {

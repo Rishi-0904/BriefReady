@@ -6,12 +6,16 @@ const safeJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c').repla
 const id = () => globalThis.crypto.randomUUID();
 
 export function prepareClientReview(project, draft, now = new Date().toISOString()) {
+  const prepared = prepareReviewRevision(project, draft, id(), now);
+  return { ...prepared, html: renderClientReview(project, prepared.request) };
+}
+export function prepareReviewRevision(project, draft, requestId, now = new Date().toISOString()) {
   const revised = saveDraftRevision(project, { ...draft }, now);
-  const revision = revised.revisions.at(-1);
+  const revision = revised.revisions[revised.revisions.length - 1];
   const fields = DECISION_FIELDS.map(([key, label]) => ({ key, label, value: String(draft[key] || 'To be confirmed.') }));
-  const request = { id: id(), projectId: project.id, revisionId: revision.id, createdAt: now, status: 'prepared', fields };
+  const request = { id: requestId, projectId: project.id, revisionId: revision.id, createdAt: now, status: 'prepared', fields };
   const updated = { ...revised, approvalRequests: [...(project.approvalRequests || []), request] };
-  return { project: updated, request, html: renderClientReview(project, request) };
+  return { project: updated, request };
 }
 export function renderClientReview(project, request) {
   const fields = request.fields;

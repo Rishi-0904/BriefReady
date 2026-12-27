@@ -60,6 +60,19 @@ function createAutomationInitialDraft(handoff, recipient) {
   var draft = GmailApp.createDraft(recipient, email.subject, email.body);
   return { id: draft.getId(), subject: email.subject };
 }
+function linkReviewProject(handoff) {
+  var project = BriefReadyCore.validateHandoff(handoff);
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    if (brAll_().some(function(meta) { return meta.id === project.id; })) throw new Error('This project is already connected.');
+    brTrigger_();
+    var file = DriveApp.createFile('BriefReady - ' + project.name + '.json', JSON.stringify(project), MimeType.PLAIN_TEXT);
+    var meta = { id: project.id, name: project.name, fileId: file.getId(), enabled: true,
+      status: 'review project linked', draftState: 'none', createdAt: new Date().toISOString() };
+    brSaveMeta_(meta);
+    return { id: meta.id, status: meta.status };
+  } finally { lock.releaseLock(); }
+}
 function linkAutomationProject(handoff, threadId, baselineMessageId, apiBase, autoDraft) {
   var project = BriefReadyCore.validateHandoff(handoff);
   var base = brBase_(apiBase || handoff.apiBase);
@@ -74,11 +87,18 @@ function linkAutomationProject(handoff, threadId, baselineMessageId, apiBase, au
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    if (brAll_().some(function(meta) { return meta.id === project.id || meta.threadId === String(threadId); })) {
+    var all = brAll_(), existing = all.find(function(meta) { return meta.id === project.id; });
+    if (all.some(function(meta) { return meta.threadId === String(threadId); }) || (existing && existing.threadId)) {
       throw new Error('This project or Gmail thread is already linked.');
     }
     brTrigger_();
-    var file = DriveApp.createFile('BriefReady - ' + project.name, JSON.stringify(project), MimeType.PLAIN_TEXT);
+    if (existing) {
+      existing.threadId = String(threadId); existing.cursor = String(baselineMessageId);
+      existing.apiBase = base; existing.autoDraft = Boolean(autoDraft); existing.enabled = true;
+      existing.status = 'linked'; brSaveMeta_(existing);
+      return { id: existing.id, status: existing.status };
+    }
+    var file = DriveApp.createFile('BriefReady - ' + project.name + '.json', JSON.stringify(project), MimeType.PLAIN_TEXT);
     var meta = { id: project.id, name: project.name, fileId: file.getId(), threadId: String(threadId),
       cursor: String(baselineMessageId), apiBase: base, autoDraft: Boolean(autoDraft), enabled: true,
       status: 'linked', draftState: 'none', createdAt: new Date().toISOString() };
@@ -105,8 +125,71 @@ function brMakeDraft_(meta, project) {
   }
   brSaveMeta_(meta);
 }
+function createHostedClientReview(id) {
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var meta = brMeta_(id);
+    var prepared = BriefReadyCore.prepareHostedReview(brProject_(meta), Utilities.getUuid(), new Date().toISOString());
+    var request = prepared.request;
+    // The owner reviews and publishes the form in Google Forms before sharing it.
+    var form = FormApp.create('BriefReady review - ' + meta.name, false);
+    form.setDescription('Please review the scope below. Your decision applies to this revision only. The first valid response is recorded.');
+    request.fields.forEach(function(field) {
+      form.addSectionHeaderItem().setTitle(field.label).setHelpText(field.value);
+    });
+    var name = form.addTextItem().setTitle('Your name').setRequired(true);
+    var decision = form.addMultipleChoiceItem().setTitle('Your decision')
+      .setChoiceValues(['Approve this revision', 'Request changes']).setRequired(true);
+    var comments = form.addParagraphTextItem().setTitle('Comments').setRequired(false);
+    form.setConfirmationMessage('Thank you. Your decision has been submitted to the project owner.');
+    request.form = { id: form.getId(), editUrl: form.getEditUrl(), url: form.getPublishedUrl(),
+      nameItem: name.getId(), decisionItem: decision.getId(), commentsItem: comments.getId(), syncState: 'awaiting-response' };
+    brSaveProject_(meta, prepared.project);
+    meta.hostedReviewPending = true; meta.status = 'hosted review prepared'; brSaveMeta_(meta);
+  } finally { lock.releaseLock(); }
+  return getAutomationProject(id);
+}
+function brSyncApprovals_(meta) {
+  if (!meta.hostedReviewPending) return;
+  var project = brProject_(meta), changed = false;
+  var pending = (project.approvalRequests || []).filter(function(r) { return r.status === 'prepared' && r.form; });
+  pending.forEach(function(request) {
+    try {
+      var form = FormApp.openById(request.form.id);
+      var responses = form.getResponses().sort(function(a, b) { return a.getTimestamp() - b.getTimestamp(); });
+      for (var i = 0; i < responses.length; i++) {
+        var response = responses[i], values = {};
+        response.getItemResponses().forEach(function(item) { values[item.getItem().getId()] = String(item.getResponse() || ''); });
+        var name = (values[request.form.nameItem] || '').trim();
+        var choice = values[request.form.decisionItem];
+        var comments = values[request.form.commentsItem] || '';
+        if (!name || name.length > 120 || comments.length > 2000 ||
+            (choice !== 'Approve this revision' && choice !== 'Request changes')) continue;
+        var decision = choice === 'Approve this revision' ? 'approved' : 'changes-requested';
+        project = BriefReadyCore.recordAutomatedDecision(project, request.id, decision, name, comments, response.getTimestamp().toISOString());
+        var recorded = project.approvalRequests.find(function(r) { return r.id === request.id; });
+        recorded.form.syncState = 'recorded'; recorded.form.responseId = response.getId();
+        changed = true; meta.status = 'client decision recorded';
+        break;
+      }
+      if (responses.length && project.approvalRequests.find(function(r) { return r.id === request.id; }).status === 'prepared' &&
+          request.form.syncState !== 'needs-review') {
+        request.form.syncState = 'needs-review'; changed = true;
+      }
+    } catch (e) {
+      if (request.form.syncState !== 'unavailable') { request.form.syncState = 'unavailable'; changed = true; }
+    }
+  });
+  var remaining = (project.approvalRequests || []).some(function(r) { return r.status === 'prepared' && r.form; });
+  if (changed || remaining !== meta.hostedReviewPending) {
+    meta.hostedReviewPending = remaining;
+    brSaveProject_(meta, project); brSaveMeta_(meta);
+  }
+}
 function brSyncOne_(meta) {
-  if (!meta.enabled || meta.blocked) return;
+  if (!meta.enabled) return;
+  brSyncApprovals_(meta);
+  if (meta.blocked || !meta.threadId) return;
   if (meta.draftState === 'creating') meta.draftState = 'needs-review';
   if (meta.autoDraft && meta.draftState === 'not-created' && meta.lastInboundId) {
     brMakeDraft_(meta, brProject_(meta));

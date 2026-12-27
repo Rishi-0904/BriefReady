@@ -44,15 +44,23 @@ export default function ClientApprovalPanel({ project, draft, onUpdate }) {
       setSelected(''); setName(''); setComments(''); setNotice('Client decision recorded for its original revision.');
     } catch (error) { setNotice(error.message); }
   }
+  async function copyReviewLink(url) {
+    try { await navigator.clipboard.writeText(url); setNotice('Review link copied. Publish the form in Google Forms before sharing.'); }
+    catch { setNotice('Open the client review link to copy its address.'); }
+  }
   return <section className="approval-card card-surface">
     <div className="subcard-heading"><div><span className="tiny-label">CLIENT REVIEW</span><h3>Revision approvals</h3></div></div>
-    <p>Prepare a review of the current brief. Share the downloaded file with your client, then import or record their response.</p>
-    <button className="secondary-button" type="button" onClick={prepare}>Prepare client review</button>
+    <p>Prepare a downloadable review here, or create a hosted Google Form from the linked Sheets automation dashboard. Hosted responses are recorded when the dashboard syncs.</p>
+    <button className="secondary-button" type="button" onClick={prepare}>Prepare downloadable review</button>
     {requests.length > 0 && <div className="approval-history">{requests.map((item) => {
       const revisionNumber = project.revisions.findIndex((revision) => revision.id === item.revisionId) + 1;
       const mail = 'Hi,\n\nPlease review revision ' + revisionNumber + ' of ' + project.name +
         '. I will attach the review file. Please return the decision file or reply with your approval or requested changes.\n\nThanks,';
       return <article key={item.id}><strong>Revision {revisionNumber} · {item.status.replace('-', ' ')}</strong>
+        {item.form && <><p>Google Forms · {item.form.syncState}</p>
+          <a className="text-copy-button" href={item.form.editUrl} target="_blank" rel="noopener noreferrer">Open form editor</a>
+          <a className="text-copy-button" href={item.form.url} target="_blank" rel="noopener noreferrer">Open client review</a>
+          <button className="text-copy-button" type="button" onClick={() => copyReviewLink(item.form.url)}>Copy client link</button></>}
         {item.clientDecision && <p>{item.clientDecision.name}: {item.clientDecision.comments || 'No comments'}</p>}
         {item.status === 'prepared' && <><button className="text-copy-button" type="button" onClick={() => downloadText('briefready-client-review.html', renderClientReview(project, item), 'text/html')}>Download review again</button><a className="text-copy-button" href={gmailComposeUrl('Review requested — ' + project.name, mail)} target="_blank" rel="noopener noreferrer">Draft Gmail message</a></>}
       </article>;

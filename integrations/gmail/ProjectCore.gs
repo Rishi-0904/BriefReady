@@ -25,6 +25,7 @@ var BriefReadyCore = (() => {
     automationSummary: () => automationSummary,
     initialEmailDraft: () => initialEmailDraft,
     nextClientMessage: () => nextClientMessage,
+    prepareHostedReview: () => prepareHostedReview,
     recordAutomatedDecision: () => recordAutomatedDecision,
     resolveAutomatedChange: () => resolveAutomatedChange,
     validateHandoff: () => validateHandoff
@@ -160,6 +161,9 @@ var BriefReadyCore = (() => {
     const changes = project.changes.map((item) => item.id === changeId ? resolved : item);
     return { ...project, updatedAt: now, changes, analysis, questions: getQuestions(analysis), revisions: [...project.revisions, { id: makeId("revision"), createdAt: now, messageId: change.messageId, analysis, changes, userEdits: project.userEdits || {}, userDecision: action, kind: `change-${action}` }] };
   }
+  function saveDraftRevision(project, userEdits, now = (/* @__PURE__ */ new Date()).toISOString()) {
+    return { ...project, updatedAt: now, userEdits, revisions: [...project.revisions, { id: makeId("revision"), createdAt: now, messageId: project.messages[project.messages.length - 1]?.id, analysis: project.analysis, changes: project.changes, userEdits, kind: "brief-edited" }] };
+  }
   function clarificationQuestion(decision) {
     const prompts = {
       deliverables: "Which deliverables and quantities should we use?",
@@ -254,6 +258,14 @@ Thanks,` };
   }
 
   // src/client-approval.js
+  function prepareReviewRevision(project, draft, requestId, now = (/* @__PURE__ */ new Date()).toISOString()) {
+    const revised = saveDraftRevision(project, { ...draft }, now);
+    const revision = revised.revisions[revised.revisions.length - 1];
+    const fields = DECISION_FIELDS.map(([key, label]) => ({ key, label, value: String(draft[key] || "To be confirmed.") }));
+    const request = { id: requestId, projectId: project.id, revisionId: revision.id, createdAt: now, status: "prepared", fields };
+    const updated = { ...revised, approvalRequests: [...project.approvalRequests || [], request] };
+    return { project: updated, request };
+  }
   function inspectClientDecision(project, input) {
     if (!input || input.version !== 1 || input.projectId !== project.id || !["approved", "changes-requested"].includes(input.decision) || typeof input.name !== "string" || !input.name.trim() || input.name.length > 120 || typeof input.comments !== "string" || input.comments.length > 2e3 || typeof input.decidedAt !== "string" || !Number.isFinite(Date.parse(input.decidedAt))) {
       throw new Error("This decision file does not match this project or has invalid details.");
@@ -331,6 +343,13 @@ Thanks,` };
     const request = (project.approvalRequests || []).find((item) => item.id === requestId);
     if (!request) throw new Error("Prepared review not found.");
     return recordClientDecision(project, { requestId, revisionId: request.revisionId, decision, name, comments, decidedAt: now }, now);
+  }
+  function prepareHostedReview(project, requestId, now) {
+    const draft = Object.fromEntries(project.analysis.decisions.map((d) => [
+      d.key,
+      project.userEdits?.[d.key] || (d.status === "Confirmed" ? d.value : "") || "To be confirmed."
+    ]));
+    return prepareReviewRevision(project, draft, requestId, now);
   }
   function refreshGeneratedEdits(previous, next) {
     const edits = { ...previous.userEdits || {} };

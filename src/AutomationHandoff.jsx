@@ -11,7 +11,7 @@ export default function AutomationHandoff({ project, draft }) {
   }
   return <section className="communication-card card-surface">
     <div className="subcard-heading"><div><span className="tiny-label">GMAIL AUTOMATION</span><h3>Link this project</h3></div></div>
-    <p>Copy this project once into the Google Sheets automation dashboard and select its Gmail thread. Future replies appear in that dashboard.</p>
+    <p>Copy this project into the Google Sheets dashboard to prepare hosted client reviews. You can also link a Gmail thread for automatic reply processing.</p>
     <button className="secondary-button" type="button" onClick={prepare}>Prepare automation handoff</button>
     {handoff && <label className="email-field">{copied ? 'Copied. Paste into the automation dashboard.' : 'Copy this handoff into the automation dashboard.'}
       <textarea readOnly value={handoff} rows={3} onFocus={(event) => event.target.select()} />

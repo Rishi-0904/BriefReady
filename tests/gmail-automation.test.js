@@ -58,7 +58,7 @@ test('automated replies preserve evidence, update generated edits and are idempo
 });
 
 function createHarness() {
-  const props = {}, files = new Map(), jobs = new Map(), drafts = [];
+  const props = {}, files = new Map(), jobs = new Map(), drafts = [], forms = new Map();
   let triggers = 0, expired = false;
   const messages = [
     { id: 'baseline', from: 'me@example.com', body: original },
@@ -72,6 +72,28 @@ function createHarness() {
     setContent: (text) => files.set(id, text),
   });
   const lock = { waitLock() {}, tryLock: () => true, releaseLock() {} };
+  function createForm(title, published) {
+    assert.equal(published, false);
+    const id = 'form-' + forms.size, responses = [], items = [];
+    function addItem() {
+      const itemId = items.length + 1;
+      const item = { getId: () => itemId, setTitle() { return this; }, setHelpText() { return this; },
+        setRequired() { return this; }, setChoiceValues() { return this; } };
+      items.push(item); return item;
+    }
+    const form = { getId: () => id, getEditUrl: () => 'https://example.com/edit/' + id,
+      getPublishedUrl: () => 'https://example.com/view/' + id, getResponses: () => responses,
+      setDescription() {}, setConfirmationMessage() {}, addSectionHeaderItem: addItem, addTextItem: addItem,
+      addMultipleChoiceItem: addItem, addParagraphTextItem: addItem,
+      submit(values) {
+        responses.push({ getId: () => 'response-' + responses.length, getTimestamp: () => new Date('2027-01-01T00:00:00Z'),
+          getItemResponses: () => Object.entries(values).map(([key, value]) => ({
+            getItem: () => items[Number(key) - 1], getResponse: () => value,
+          })) });
+      },
+    };
+    forms.set(id, form); return form;
+  }
   const context = vm.createContext({
     PropertiesService: { getScriptProperties: () => ({
       getProperty: (k) => props[k] || null, setProperty: (k, v) => { props[k] = v; },
@@ -82,6 +104,7 @@ function createHarness() {
       getFileById: file,
     },
     MimeType: { PLAIN_TEXT: 'text/plain' },
+    FormApp: { create: createForm, openById: (id) => forms.get(id) },
     GmailApp: {
       getThreadById: (id) => id === 'thread' ? { getMessages: () => messages } : null,
       getMessageById: (id) => messages.find((m) => m.getId() === id), getAliases: () => [],
@@ -112,7 +135,7 @@ function createHarness() {
   for (const path of ['integrations/gmail/ProjectCore.gs', 'integrations/gmail/Automation.gs']) {
     vm.runInContext(readFileSync(path, 'utf8'), context, { filename: path });
   }
-  return { api: context, drafts, jobs, messages, getTriggers: () => triggers, expire: () => { expired = true; } };
+  return { api: context, drafts, jobs, messages, forms, getTriggers: () => triggers, expire: () => { expired = true; } };
 }
 
 test('scheduled Apps Script links, resumes and drafts once without sending', () => {
@@ -167,4 +190,34 @@ test('later replies are processed in order and client decisions stay tied to a r
   assert.equal(recorded.status, 'approved');
   assert.equal(recorded.revisionId, prepared.request.revisionId);
   assert.throws(() => h.api.recordAutomationDecision(p.id, prepared.request.id, 'approved', 'Client', ''));
+});
+
+test('hosted form responses are recorded once against the prepared revision', () => {
+  const h = createHarness(), p = project();
+  h.api.linkAutomationProject({ version: 1, project: p }, 'thread', 'baseline', 'https://example.com', false);
+  h.api.createHostedClientReview(p.id);
+  let saved = JSON.parse(h.api.exportAutomationProject(p.id));
+  const request = saved.approvalRequests[0], form = h.forms.get(request.form.id);
+  assert.equal(request.status, 'prepared');
+  form.submit({ [request.form.nameItem]: 'Client', [request.form.decisionItem]: 'Approve this revision',
+    [request.form.commentsItem]: 'Looks good' });
+  h.api.syncBriefReadyProjects();
+  saved = JSON.parse(h.api.exportAutomationProject(p.id));
+  assert.equal(saved.approvalRequests[0].status, 'approved');
+  assert.equal(saved.approvalRequests[0].revisionId, request.revisionId);
+  assert.equal(saved.approvalRequests[0].clientDecision.comments, 'Looks good');
+  h.api.syncBriefReadyProjects();
+  assert.equal(JSON.parse(h.api.exportAutomationProject(p.id)).approvalRequests.length, 1);
+});
+
+test('hosted reviews can be linked without Gmail and later connected to a thread', () => {
+  const h = createHarness(), p = project(), handoff = { version: 1, project: p };
+  h.api.linkReviewProject(handoff);
+  h.api.createHostedClientReview(p.id);
+  h.api.syncBriefReadyProjects();
+  h.api.linkAutomationProject(handoff, 'thread', 'baseline', 'https://example.com', false);
+  const saved = JSON.parse(h.api.exportAutomationProject(p.id));
+  assert.equal(saved.approvalRequests.length, 1);
+  assert.equal(h.getTriggers(), 1);
+  assert.throws(() => h.api.linkReviewProject(handoff));
 });
