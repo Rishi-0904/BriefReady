@@ -48,7 +48,7 @@ export default function ClientApprovalPanel({ project, draft, onUpdate }) {
     try { await navigator.clipboard.writeText(url); setNotice('Review link copied. Publish the form in Google Forms before sharing.'); }
     catch { setNotice('Open the client review link to copy its address.'); }
   }
-  return <section className="approval-card card-surface">
+  return <section id="client-approvals" className="approval-card card-surface">
     <div className="subcard-heading"><div><span className="tiny-label">CLIENT REVIEW</span><h3>Revision approvals</h3></div></div>
     <p>Prepare a downloadable review here, or create a hosted Google Form from the linked Sheets automation dashboard. Hosted responses are recorded when the dashboard syncs.</p>
     <button className="secondary-button" type="button" onClick={prepare}>Prepare downloadable review</button>

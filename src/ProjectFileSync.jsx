@@ -92,7 +92,7 @@ export default function ProjectFileSync({ getLocalProject, applyProject }) {
   function disconnect() {
     remember(null); setState('idle'); setStatus('File disconnected. The browser copy is unchanged.');
   }
-  return <details className="revision-history card-surface">
+  return <details id="project-file-sync" className="revision-history card-surface">
     <summary>Live project file sync</summary>
     <p>Connect a BriefReady project JSON file from your synced Google Drive folder. The web dashboard checks it every 30 seconds while open.</p>
     {!supported && <p>File sync requires a browser with local file picker support, such as desktop Chrome or Edge.</p>}

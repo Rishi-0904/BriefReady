@@ -561,3 +561,37 @@ h1, h2, h3, p { margin-top: 0; }
 .approval-history article, .approval-preview { padding: 12px; border: 1px solid #d3dcd9; border-radius: 10px; }
 .approval-card details { margin-top: 16px; }
 .approval-card summary { cursor: pointer; font-weight: 600; }
+
+.interactive-guide { margin: 0 0 48px; padding: clamp(20px, 4vw, 40px); border: 1px solid #41464d; background: #17191c; }
+.guide-heading { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 18px; }
+.guide-heading h2 { margin: 14px 0 6px; font: 500 clamp(28px, 3.2vw, 42px)/1.1 'Host Grotesk Variable', Arial, sans-serif; letter-spacing: -.05em; }
+.guide-heading p, .guide-current p { color: #c0c5cc; line-height: 1.6; margin-bottom: 0; }
+.guide-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: #101214; border: 1px solid #383c42; border-radius: 8px; }
+.guide-tabs button, .guide-steps button { color: var(--text); background: transparent; border: 0; cursor: pointer; font: inherit; }
+.guide-tabs button { padding: 9px 13px; border-radius: 5px; font-size: 13px; }
+.guide-tabs button[aria-pressed="true"] { color: var(--accent-dark); background: var(--accent); font-weight: 650; }
+.guide-progress { display: grid; gap: 8px; margin: 24px 0; color: #bbc1ca; font-size: 12px; }
+.guide-progress progress { width: 100%; height: 7px; accent-color: var(--accent); }
+.guide-layout { display: grid; grid-template-columns: minmax(180px, .8fr) minmax(0, 1.6fr); gap: 22px; }
+.guide-steps { list-style: none; display: grid; align-content: start; gap: 5px; padding: 0; margin: 0; }
+.guide-steps button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px; border: 1px solid transparent; border-radius: 6px; font-size: 13px; }
+.guide-steps button:hover, .guide-steps button[aria-current="step"] { background: #22262b; border-color: #48515d; }
+.guide-number { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border: 1px solid #515861; border-radius: 50%; color: var(--accent); font-size: 11px; }
+.guide-steps small { display: block; color: #aeb5bf; margin-top: 2px; }
+.guide-current { min-width: 0; border: 1px solid #363b42; border-radius: 8px; background: #121416; padding: clamp(16px, 3vw, 28px); }
+.guide-current h3 { margin: 10px 0 8px; font: 500 24px/1.2 'Host Grotesk Variable', Arial, sans-serif; letter-spacing: -.035em; }
+.guide-actions, .guide-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+.guide-controls { justify-content: flex-end; padding-top: 16px; border-top: 1px solid #353a40; }
+.guide-controls .primary-button:disabled { cursor: not-allowed; }
+.guide-check { display: flex; gap: 9px; align-items: center; margin-top: 20px; color: #d9dde2; font-size: 13px; }
+.guide-check input { accent-color: var(--accent); width: 17px; height: 17px; }
+.guide-file-list { color: #c0c5cc; line-height: 1.7; padding-left: 20px; font-size: 13px; }
+.guide-current .guide-hint { margin-top: 9px; font-size: 12px; }
+.guide-return { display: inline-block; margin-bottom: 12px; color: var(--accent); font-size: 12px; }
+.guide-return:hover { text-decoration: underline; }
+@media (max-width: 700px) {
+  .guide-layout { grid-template-columns: 1fr; gap: 12px; }
+  .guide-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide-steps button { height: 100%; padding: 7px; font-size: 11px; }
+  .guide-number { flex-basis: 23px; height: 23px; }
+}

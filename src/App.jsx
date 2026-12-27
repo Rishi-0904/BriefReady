@@ -4,6 +4,7 @@ import ClientApprovalPanel from './ClientApprovalPanel.jsx';
 import AutomationHandoff from './AutomationHandoff.jsx';
 import AutomationSnapshotImport from './AutomationSnapshotImport.jsx';
 import ProjectFileSync from './ProjectFileSync.jsx';
+import InteractiveGuide from './InteractiveGuide.jsx';
 import { gmailComposeUrl, compareRevisions, assessReadiness, createProject, getQuestions, loadProjects, makeEmailDraft, reconcileReply, resolveChange, restoreRevision, saveDraftRevision, saveProjects } from './project-state.js';
 
 const SAMPLE_REQUEST = 'Build a 5-page website with a contact form. We can provide the copy. Launch deadline: 30 June 2027. Tracker launch deadline: 15 July 2027.';
@@ -282,6 +283,13 @@ export default function App() {
     }
   }
 
+  function loadGuideSample() {
+    if ((request.trim() || analysis) && !window.confirm('Replace the current request field with the sample? Your saved projects will remain.')) return false;
+    setActiveProjectId(null); setProjectName('Sample project'); setRequest(SAMPLE_REQUEST);
+    setAnalysis(null); setDraft({}); setQuestions([]); setError('');
+    return true;
+  }
+
   function selectProject(id) {
     setActiveProjectId(id);
     setError('');
@@ -408,7 +416,7 @@ export default function App() {
       </a>
       <button className={`menu-button ${navOpen ? 'menu-open' : ''}`} type="button" aria-expanded={navOpen} aria-controls="site-navigation" aria-label={navOpen ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setNavOpen((open) => !open)}><span /><span /></button>
       <nav id="site-navigation" className={`site-nav ${navOpen ? 'nav-open' : ''}`} aria-label="Main navigation">
-        <a href="#features" onClick={() => setNavOpen(false)}>Features</a><a href="#process" onClick={() => setNavOpen(false)}>How it works</a><a href="#principles" onClick={() => setNavOpen(false)}>Principles</a><a href="#faq" onClick={() => setNavOpen(false)}>FAQ</a>
+        <a href="#features" onClick={() => setNavOpen(false)}>Features</a><a href="#process" onClick={() => setNavOpen(false)}>How it works</a><a href="#guide" onClick={() => setNavOpen(false)}>Guide</a><a href="#faq" onClick={() => setNavOpen(false)}>FAQ</a>
         <a className="nav-cta" href="#workspace" onClick={() => setNavOpen(false)}>Try BriefReady <Icon name="arrow" size={14} /></a>
       </nav>
     </header>
@@ -419,9 +427,9 @@ export default function App() {
           <div className="eyebrow"><span className="eyebrow-line" />CLARITY BEFORE COMMITMENT</div>
           <h1>Turn a loose request into a <em>clear brief.</em></h1>
           <p>See what the client actually asked for, what still needs a decision, and what to ask next — before anyone starts guessing.</p>
-          <div className="hero-actions"><a className="primary-button hero-primary" href="#workspace">Review a request <Icon name="arrow" size={17} /></a><a className="secondary-button" href="#process">See how it works</a></div>
+          <div className="hero-actions"><a className="primary-button hero-primary" href="#workspace">Review a request <Icon name="arrow" size={17} /></a><a className="secondary-button" href="#guide">Interactive guide</a></div>
           <div className="hero-metrics"><div><b>01</b><span>client thread per review</span></div><i /><div><b>07</b><span>scope areas checked</span></div><i /><div><b>00</b><span>auto-sent messages</span></div></div>
-          <div className="hero-trust"><Icon name="shield" size={16} /><span>Human reviewed by design. Project history stays in this browser.</span></div>
+          <div className="hero-trust"><Icon name="shield" size={16} /><span>Human reviewed by design. Projects are stored in this browser by default.</span></div>
         </div>
         <div className="hero-product" aria-label="Illustrative BriefReady review preview">
           <div className="browser-bar"><div className="window-dots"><i /><i /><i /></div><span>briefready / review</span><span className="browser-lock"><Icon name="shield" size={13} /></span></div>
@@ -434,7 +442,10 @@ export default function App() {
         </div>
       </section>
 
+      <InteractiveGuide context={{ request, hasReview: Boolean(analysis && activeProject), projectId: activeProjectId,
+        questionCount: questions.length, hasEmail: Boolean(emailBody.trim()) }} onLoadSample={loadGuideSample} />
       <section id="workspace" className="intake-card" aria-labelledby="request-heading">
+        <a className="guide-return" href="#guide">Back to interactive guide ↑</a>
         <AutomationSnapshotImport onImport={importAutomationSnapshot} />
         <ProjectFileSync getLocalProject={(id) => projectsRef.current.find((item) => item.id === id)}
           applyProject={applySyncedProject} />
@@ -456,7 +467,7 @@ export default function App() {
             <div className="privacy-hint"><Icon name="shield" size={16} /><span>{mode === 'ai' ? 'Reviews go to the configured AI provider when submitted. Project history is stored in this browser; obvious key-like credentials are masked first.' : 'Local review is active. Project history is stored in this browser only.'}</span></div>
             <div className="action-area">
               <span className="character-count">{request.length.toLocaleString()} / 12,000</span>
-              <button className="primary-button" type="submit" disabled={loading || disabled}>
+              <button id="review-submit" className="primary-button" type="submit" disabled={loading || disabled}>
                 {loading ? <><span className="spinner" />Reviewing request</> : <>Review this request <Icon name="arrow" size={17} /></>}
               </button>
             </div>
@@ -474,6 +485,7 @@ export default function App() {
       </section>
 
       {analysis && <section id="review-results" className="results-section">
+        <a className="guide-return" href="#guide">Back to interactive guide ↑</a>
         <div className="results-heading">
           <div><div className="eyebrow"><span className="eyebrow-line" />02 · REVIEW THE REQUEST</div><h2>Your first-pass review</h2><p>Check each interpretation against its source phrase before sharing the draft.</p></div>
           <button className="quiet-button" type="button" onClick={() => { setAnalysis(null); setDraft({}); setQuestions([]); setCheckedItems({}); }}><Icon name="refresh" size={16} />Start over</button>
@@ -558,7 +570,7 @@ export default function App() {
                 {checklist.length ? <ul className="checklist">{checklist.map((item) => <li key={item.id}><label><input type="checkbox" checked={Boolean(checkedItems[item.id] || activeProject?.checkedItems?.[item.id])} onChange={(event) => { const value = event.target.checked; setCheckedItems((current) => ({ ...current, [item.id]: value })); updateActiveProject((project) => ({ ...project, checkedItems: { ...(project.checkedItems || {}), [item.id]: value } })); }} /><span className="custom-check"><Icon name="check" size={13} /></span><span>{item.label}</span></label><div className="check-citations">{item.evidence?.map((quote, index) => { const sourceId = item.sourceId || item.evidenceRefs?.find((ref) => ref.quote === quote)?.sourceId; return <Citation key={index} quote={quote} sourceId={sourceId} onSelect={selectEvidence} active={selectedQuote === quote && selectedSourceId === sourceId} />; })}</div></li>)}</ul> : <div className="empty-checklist"><span className="empty-icon"><Icon name="plus" size={18} /></span><div><strong>No confirmed deliverables yet</strong><p>Ask the client to settle the scope before adding checklist items.</p></div></div>}
               </section>
 
-              <section className="questions-card card-surface">
+              <section id="client-questions" className="questions-card card-surface">
                 <div className="subcard-heading"><div><span className="tiny-label">NEXT CONVERSATION</span><h3>Questions for the client</h3></div><button className="icon-copy" type="button" onClick={copyQuestions} aria-label="Copy client questions" title="Copy questions"><Icon name="copy" size={16} /></button></div>
                 {questions.length ? <ol className="question-list">{questions.map((question, index) => <li key={question.key}>
                   <span className="question-index">{String(index + 1).padStart(2, '0')}</span>
@@ -567,7 +579,7 @@ export default function App() {
                 <button className="text-copy-button" type="button" onClick={copyQuestions}><Icon name="copy" size={15} />{copied === 'questions' ? 'Copied questions' : 'Copy questions'}</button>
               </section>
 
-              <section className="communication-card card-surface">
+              <section id="client-communication" className="communication-card card-surface">
                 <div className="subcard-heading"><div><span className="tiny-label">CLIENT COMMUNICATION</span><h3>Clarification email</h3></div></div>
                 <label className="draft-style">Draft style<select value={emailDetail} onChange={(event) => setEmailDetail(event.target.value)}><option value="concise">Concise</option><option value="detailed">Detailed</option></select></label>
                 <div className="communication-actions"><button className="secondary-button" type="button" onClick={saveEmailDraft}>{emailBody ? 'Regenerate draft' : 'Draft email'}</button>{emailBody && <button className="text-copy-button" type="button" onClick={copyEmail}><Icon name="copy" size={15} />{copied === 'email' ? 'Copied email' : 'Copy email'}</button>}</div>
@@ -625,7 +637,7 @@ export default function App() {
           <article><span className="scope-symbol">02</span><h3>One evolving brief</h3><p>Reconcile answers and review proposed scope changes before updating the editable brief.</p></article>
           <article><span className="scope-symbol">03</span><h3>One human decision</h3><p>You stay in control of interpretation, approval and the next message.</p></article>
         </div>
-        <div className="scope-note"><Icon name="shield" size={16} /><span>Projects stay in browser storage. Email drafts are copied or opened for your review; there are no accounts, cloud sync or automatic sending.</span></div>
+        <div className="scope-note"><Icon name="shield" size={16} /><span>Projects are stored in the browser by default. Optional Google integration supports linked threads and one-way file sync. You review and send email yourself.</span></div>
       </section>
 
       <section id="faq" className="landing-section faq-section">
@@ -634,9 +646,9 @@ export default function App() {
           <details><summary>What counts as a confirmed requirement?<span className="faq-plus" /></summary><p>A requirement the request states directly. Each confirmed point includes a quote from the original text so you can check the interpretation in context.</p></details>
           <details><summary>What happens to unclear wording?<span className="faq-plus" /></summary><p>It stays marked Unclear and is paired with the phrase that needs clarification. The generated brief does not turn it into an agreed detail.</p></details>
           <details><summary>Does BriefReady decide the scope for me?<span className="faq-plus" /></summary><p>No. It drafts from confirmed details, leaves unresolved fields as “To be confirmed,” and suggests questions for you to edit.</p></details>
-          <details><summary>Where is project history stored?<span className="faq-plus" /></summary><p>Project messages and revisions are saved in this browser’s local storage. They are not synced or backed up by BriefReady. In AI mode, each submitted message is sent to the configured model provider for analysis. Review that provider’s data settings before pasting sensitive information. Email drafts are never auto-sent.</p></details>
+          <details><summary>Where is project history stored?<span className="faq-plus" /></summary><p>Project messages and revisions are saved in this browser’s local storage by default. Optional file sync reads a linked Google Drive file into the browser. In AI mode, submitted messages go to the configured model provider. Email drafts are never auto-sent.</p></details>
           <details><summary>Can I use it without an AI key?<span className="faq-plus" /></summary><p>Yes. Local mode uses conservative text rules and is intentionally narrower. It may miss paraphrases, so check the source and ask follow-up questions.</p></details>
-          <details><summary>Does it connect to email or project tools?<span className="faq-plus" /></summary><p>No account connection is needed. You can edit a clarification email, copy it or open it in your email app; you review and send it yourself.</p></details>
+          <details><summary>Does it connect to email or project tools?<span className="faq-plus" /></summary><p>The optional Google Sheets dashboard can monitor linked Gmail threads and prepare hosted Google Forms reviews. Use the Owner setup guide to connect it. You can also copy a draft into your email app.</p></details>
         </div>
       </section>
 
