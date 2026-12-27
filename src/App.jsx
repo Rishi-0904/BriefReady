@@ -3,6 +3,7 @@ import { loadPendingReview, savePendingReview, clearPendingReview, resumeReviewJ
 import ClientApprovalPanel from './ClientApprovalPanel.jsx';
 import AutomationHandoff from './AutomationHandoff.jsx';
 import AutomationSnapshotImport from './AutomationSnapshotImport.jsx';
+import ProjectFileSync from './ProjectFileSync.jsx';
 import { gmailComposeUrl, compareRevisions, assessReadiness, createProject, getQuestions, loadProjects, makeEmailDraft, reconcileReply, resolveChange, restoreRevision, saveDraftRevision, saveProjects } from './project-state.js';
 
 const SAMPLE_REQUEST = 'Build a 5-page website with a contact form. We can provide the copy. Launch deadline: 30 June 2027. Tracker launch deadline: 15 July 2027.';
@@ -103,13 +104,25 @@ export default function App() {
   const [pendingReview, setPendingReview] = useState(() => loadPendingReview());
   const [reviewStage, setReviewStage] = useState('');
   const resumed = useRef(false);
+  const projectsRef = useRef(projects);
+  const activeIdRef = useRef(activeProjectId);
+  projectsRef.current = projects;
+  activeIdRef.current = activeProjectId;
 
   const activeProject = projects.find((item) => item.id === activeProjectId) || null;
 
   function importAutomationSnapshot(project) {
     if (projects.some((item) => item.id === project.id) && !window.confirm('Replace the local copy of this project with the imported snapshot?')) return false;
-    setProjects((current) => [project, ...current.filter((item) => item.id !== project.id)]);
-    setActiveProjectId(project.id);
+    applySyncedProject(project, true);
+    return true;
+  }
+
+  function applySyncedProject(project, select) {
+    const next = [project, ...projectsRef.current.filter((item) => item.id !== project.id)];
+    projectsRef.current = next;
+    setProjects(next);
+    if (!select && activeIdRef.current !== project.id) return;
+    if (select) setActiveProjectId(project.id);
     setAnalysis(project.analysis);
     setQuestions(project.questions);
     setRequest(project.messages[0].text);
@@ -121,7 +134,6 @@ export default function App() {
     setEmailSubject(project.emailDraft?.subject || '');
     setEmailBody(project.emailDraft?.body || '');
     setError('');
-    return true;
   }
 
   useEffect(() => {
@@ -424,6 +436,8 @@ export default function App() {
 
       <section id="workspace" className="intake-card" aria-labelledby="request-heading">
         <AutomationSnapshotImport onImport={importAutomationSnapshot} />
+        <ProjectFileSync getLocalProject={(id) => projectsRef.current.find((item) => item.id === id)}
+          applyProject={applySyncedProject} />
         {projects.length > 0 && <div className="project-selector card-surface">
           <label htmlFor="project-picker"><span className="tiny-label">SAVED PROJECTS · THIS BROWSER ONLY</span><select id="project-picker" value={activeProjectId || ''} onChange={(event) => selectProject(event.target.value)}>{projects.map((project) => <option value={project.id} key={project.id}>{project.name} · {project.messages.length} message{project.messages.length === 1 ? '' : 's'}</option>)}</select></label>
           <button className="secondary-button" type="button" onClick={() => { setActiveProjectId(null); setAnalysis(null); setRequest(''); setProjectName('Client project'); setDraft({}); setQuestions([]); setError(''); }}>New project</button>
