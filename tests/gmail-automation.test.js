@@ -18,9 +18,12 @@ test('Apps Script and dashboard JavaScript compile', () => {
     assert.doesNotThrow(() => new vm.Script(readFileSync(path, 'utf8'), { filename: path }));
   }
   const html = readFileSync('integrations/gmail/Sidebar.html', 'utf8');
-  for (const [, script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
-    assert.doesNotThrow(() => new vm.Script(script));
-  }
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, script]) => script);
+  assert.ok(scripts.length, 'Sidebar.html should contain its client-side handlers');
+  assert.equal(scripts.length, 2, 'the manual pilot and automation dashboard use separate scoped scripts');
+  for (const script of scripts) assert.match(script, /const el=id=>document\.getElementById\(id\)/);
+  assert.doesNotThrow(() => new vm.Script(scripts.join('\n'), { filename: 'Sidebar.html' }),
+    'all sidebar script blocks must parse together in the shared Apps Script page');
 });
 
 test('handoff and snapshot validation reject incomplete projects', () => {

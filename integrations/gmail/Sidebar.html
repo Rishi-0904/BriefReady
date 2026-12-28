@@ -43,6 +43,7 @@ button{background:#087f79;color:white;border:0;border-radius:5px;cursor:pointer}
 <button id="draft">Create Gmail draft</button>
 </details>
 <script>
+(() => {
 const el=id=>document.getElementById(id);
 const status=t=>el('status').textContent=t;
 const fail=e=>status(e.message||String(e));
@@ -89,8 +90,11 @@ el('draft').onclick=()=>{
     .withSuccessHandler(message=>{el('draft').disabled=false;el('confirm').checked=false;status(message);})
     .createBriefReadyDraft(handoff);
 };
+})();
 </script>
 <script>
+(() => {
+const el=id=>document.getElementById(id);
 const brCall=(name,...args)=>new Promise((resolve,reject)=>{
   google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args);
 });
@@ -192,5 +196,6 @@ el('copy-snapshot').onclick=async()=>{try{const id=el('connected-projects').valu
 }catch(e){brStatus(e.message||String(e));}};
 brRefresh().catch(e=>brStatus(e.message||String(e)));
 setInterval(()=>{if(el('connected-projects').value)brRender().catch(()=>{});},60000);
+})();
 </script>
 </body></html>
