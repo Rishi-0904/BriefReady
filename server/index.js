@@ -4,6 +4,7 @@ import { MAX_REQUEST_CHARS } from './analysis.js';
 import { runAnalysis } from './guardrails.js';
 import { getReviewHealth as getHealth } from './review-health.js';
 import { handleReviewJobs } from './review-jobs-local.js';
+import { runEmailAssistant } from './email-assistant.js';
 
 const port = Number.parseInt(process.env.BRIEFREADY_PORT || '8787', 10);
 
@@ -39,6 +40,16 @@ async function readJson(request) {
 }
 
 const server = createServer(async (request, response) => {
+  if (request.url?.split('?')[0] === '/api/email-assistant') {
+    if (request.method !== 'POST') return send(response, 405, { error: 'Use POST for email assistance.' });
+    try {
+      const body = await readJson(request);
+      const result = await runEmailAssistant(body, request);
+      return send(response, result.status, result.body);
+    } catch (error) {
+      return send(response, error.statusCode || 400, { error: error.message || 'Could not read the request.' });
+    }
+  }
   if (request.url?.split('?')[0] === '/api/review-jobs') {
     try { const body = request.method === 'POST' ? await readJson(request) : null; const result = await handleReviewJobs(request, body); return send(response, result.status, result.body); } catch { return send(response, 503, { error: 'Review storage is temporarily unavailable.' }); }
   }
