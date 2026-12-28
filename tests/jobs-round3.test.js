@@ -12,6 +12,20 @@ test('a completed job can be retrieved after reopening the browser', async () =>
   assert.equal(result.mode, 'ai');
 });
 
+test('a dropped poll connection resumes the same review job', async () => {
+  const job = { id: randomUUID(), text: 'Build a 5-page website.' };
+  let polls = 0;
+  const fetcher = async (path, options = {}) => {
+    if (options.method === 'POST') return { ok: true, json: async () => ({ status: 'running', stage: 'extract' }) };
+    polls += 1;
+    if (polls === 1) throw new TypeError('connection closed');
+    return { ok: true, json: async () => ({ status: 'completed', stage: 'complete', result: { mode: 'ai' } }) };
+  };
+  const result = await resumeReviewJob(job, () => {}, fetcher);
+  assert.equal(result.mode, 'ai');
+  assert.equal(polls, 2);
+});
+
 test('background jobs persist results and duplicate starts reuse the job', async () => {
   delete process.env.ADAPTION_API_KEY;
   delete process.env.VERCEL;
