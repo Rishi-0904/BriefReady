@@ -1,0 +1,23 @@
+{
+  "origin": "https://brief-ready-rose-nine.vercel.app",
+  "checkedAt": "2026-12-28T14:52:46.412Z",
+  "health": {
+    "mode": "ai",
+    "analysisEnabled": true,
+    "maxRequestChars": 12000,
+    "reviewJobs": true
+  },
+  "checks": {
+    "reviewJobsEnabled": true,
+    "recoveredAfterDisconnect": true,
+    "initialExactEvidence": true,
+    "replyExactEvidence": true,
+    "originalRetained": true,
+    "replyRetained": true,
+    "deadlineConflictFlagged": true
+  },
+  "initialMs": 29957,
+  "replyMs": 9621,
+  "totalMs": 41705,
+  "passed": true
+}
