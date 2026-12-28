@@ -519,6 +519,20 @@ export default function GmailAssistant({ project, onImportReply }) {
     }
   }
 
+  const nextStep = !emails.length
+    ? token
+      ? { number: '1', title: 'Search Gmail', text: 'Enter a Gmail search query below, then choose Search Gmail.' }
+      : { number: '1', title: 'Start with an inbox', text: CLIENT_ID
+        ? 'Connect Gmail to search your messages, or choose the sample inbox to try the flow.'
+        : 'Choose the sample inbox to try the flow. Live Gmail needs its Google sign-in setup first.' }
+    : !selected
+      ? { number: '2', title: 'Open a conversation', text: 'Choose Open conversation on an email below. Its full conversation opens with the AI analysis action.' }
+      : !thread.length
+        ? { number: '2', title: 'Opening conversation', text: 'The selected email is loading.' }
+        : !result
+          ? { number: '3', title: 'Analyze this email', text: 'Choose Analyze with AI beside the conversation title to compare it with your brief.' }
+          : { number: '4', title: 'Review before replying', text: 'Check the findings and edit the suggested reply. Sending stays a separate action.' };
+
   async function copyDemoReply() {
     try {
       await navigator.clipboard.writeText(`Subject: ${replySubject}\n\n${replyBody}`);
@@ -534,11 +548,15 @@ export default function GmailAssistant({ project, onImportReply }) {
       <span className={`gmail-connection-state ${demoMode ? 'is-demo' : token ? 'is-connected' : ''}`}><i />{demoMode ? 'Sample inbox' : token ? 'Gmail connected' : 'Not connected'}</span>
     </div>
     <p className="gmail-assistant-intro">Search a Gmail conversation, compare it with the current brief, check deadline risks and contradictions, and get a reply suggestion to review.</p>
+    <div className="gmail-next-step" id="gmail-next-step" aria-live="polite">
+      <span className="gmail-next-step-number">{nextStep.number}</span>
+      <div><span className="tiny-label">YOUR NEXT STEP</span><strong>{nextStep.title}</strong><p>{nextStep.text}</p></div>
+    </div>
     <div className="gmail-connect-row">
-      <button className="secondary-button" type="button" disabled={busy === 'thread' || busy === 'assistant' || busy === 'send'} onClick={() => { void requestAccess().catch((error) => setStatus(error.message)); }}>
+      <button className={!demoMode && !token && CLIENT_ID ? 'primary-button gmail-step-button' : 'secondary-button'} type="button" disabled={busy === 'thread' || busy === 'assistant' || busy === 'send' || !CLIENT_ID} onClick={() => { void requestAccess().catch((error) => setStatus(error.message)); }}>
         {token ? 'Reconnect Gmail' : 'Connect Gmail (read access)'}
       </button>
-      <button className="secondary-button" type="button" disabled={busy !== ''} onClick={loadDemoInbox}>{demoMode ? 'Reload sample inbox' : 'Try sample inbox'}</button>
+      <button className={!demoMode && !CLIENT_ID ? 'primary-button gmail-step-button' : 'secondary-button'} type="button" disabled={busy !== ''} onClick={loadDemoInbox}>{demoMode ? 'Reload sample inbox' : 'Try sample inbox'}</button>
       {demoMode && <button className="text-copy-button" type="button" disabled={busy !== ''} onClick={exitDemoInbox}>Exit demo</button>}
       {account && <span className="gmail-account">{account}</span>}
     </div>
@@ -552,19 +570,19 @@ export default function GmailAssistant({ project, onImportReply }) {
     </div>}
     {!demoMode && <div className="gmail-search-row">
       <label className="email-field">Gmail search query<input value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void searchEmails(); }} placeholder="from:client@example.com newer_than:30d" /></label>
-      <button className="secondary-button" type="button" disabled={checking || !CLIENT_ID} onClick={() => void searchEmails()}>{checking ? 'Searching…' : 'Search Gmail'}</button>
+      <button className={token ? 'primary-button gmail-step-button' : 'secondary-button'} type="button" disabled={checking || !CLIENT_ID} onClick={() => void searchEmails()}>{checking ? 'Searching…' : 'Search Gmail →'}</button>
     </div>}
-    {emails.length > 0 && <button className="gmail-triage-button" type="button" disabled={busy !== ''} onClick={() => void findRelevantEmails()}>{busy === 'triage' ? 'Finding project emails…' : `Find emails relevant to ${demoMode ? 'the sample project' : 'this project'}`}</button>}
+    {emails.length > 0 && <button className="primary-button gmail-step-button gmail-triage-button" type="button" disabled={busy !== ''} onClick={() => void findRelevantEmails()}>{busy === 'triage' ? 'Finding project emails…' : `Find emails relevant to ${demoMode ? 'the sample project' : 'this project'} →`}</button>}
     {!demoMode && <label className="gmail-auto-check"><input type="checkbox" checked={autoCheck} onChange={(event) => setAutoCheck(event.target.checked)} disabled={!token} />Check this search every 5 minutes while BriefReady is open</label>}
     {emails.length > 0 && <div className="gmail-results" aria-label="Gmail search results">
       {emails.map((email) => <button key={email.id} className="gmail-result" type="button" disabled={busy !== ''} aria-pressed={selected?.id === email.id} onClick={() => void openThread(email)}>
         <span className="gmail-result-main"><b>{email.subject}</b><small>{email.from} · {email.date}</small><span>{email.snippet}</span>{email.triage && <span className={`gmail-triage-result relevance-${email.triage.relevance}`}><b>{email.triage.relevance.replaceAll('_', ' ')}</b>{email.triage.reason}<small>Next: {email.triage.nextStep}</small></span>}</span>
-        <span className="gmail-result-action">{selected?.id === email.id ? 'Selected' : 'Review'} →</span>
+        <span className="gmail-result-action">{selected?.id === email.id ? 'Selected' : 'Open conversation →'}</span>
       </button>)}
     </div>}
     {busy === 'thread' && <div className="gmail-assistant-status" role="status">Opening the Gmail conversation…</div>}
     {selected && thread.length > 0 && <div className="gmail-selected-thread">
-      <div className="gmail-thread-title"><div><span className="tiny-label">SELECTED CONVERSATION</span><strong>{selected.subject}</strong></div><button type="button" className="text-copy-button" onClick={() => void askAssistant() } disabled={busy !== ''}>Analyze with AI</button></div>
+      <div className="gmail-thread-title"><div><span className="tiny-label">SELECTED CONVERSATION</span><strong>{selected.subject}</strong></div><button type="button" className="primary-button gmail-step-button" aria-describedby="gmail-next-step" onClick={() => void askAssistant()} disabled={busy !== ''}>{result ? 'Analyze again' : 'Analyze with AI →'}</button></div>
       <div className="gmail-thread-messages">{thread.map((message) => <article key={message.id}><div><b>{message.from}</b><time>{message.date}</time></div><p>{message.body || '(No readable message text)'}</p></article>)}</div>
       {result && <div className="gmail-insights">
         <div className={`gmail-relevance relevance-${result.relevance}`}><b>{result.relevance.replaceAll('_', ' ')}</b><span>{result.relevanceReason}</span></div>

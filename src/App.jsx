@@ -524,9 +524,9 @@ export default function App() {
   const activeSource = activeProject?.messages.find((message) => message.id === selectedSourceId) || activeProject?.messages[0] || { id: '', kind: 'original', text: request };
   const readiness = activeProject ? assessReadiness(activeProject) : null;
   const projectPageHeading = { review: 'Brief review', conversation: 'Client conversation', email: 'Email assistant', approvals: 'Client approvals' }[projectView] || 'Project review';
-  const projectPageDescription = { review: 'Review the evidence and editable brief.', conversation: 'Reconcile client replies and prepare clarification questions.', email: 'Find project emails and prepare a human-reviewed reply.', approvals: 'Collect decisions against a specific brief revision.' }[projectView] || 'Open a project area.';
+  const projectPageDescription = { review: 'Review the evidence and editable brief.', conversation: 'Reconcile client replies and prepare clarification questions.', email: 'Open a project email, then choose Analyze with AI to check it against the brief.', approvals: 'Collect decisions against a specific brief revision.' }[projectView] || 'Open a project area.';
   const contentHeading = { review: 'Working brief', conversation: 'Questions and draft', email: 'Project email tools', approvals: 'Review decision' }[projectView] || projectPageHeading;
-  const contentDescription = { review: 'Edit confirmed details and copy the delivery checklist.', conversation: 'Review the conversation, edit questions, and prepare a clarification message.', email: 'Search the sample inbox or connect Gmail for a selected project thread.', approvals: 'Share a revision-specific review and record the client decision.' }[projectView] || projectPageDescription;
+  const contentDescription = { review: 'Edit confirmed details and copy the delivery checklist.', conversation: 'Review the conversation, edit questions, and prepare a clarification message.', email: 'Start with the sample inbox or Gmail search. Open an email, then choose Analyze with AI.', approvals: 'Share a revision-specific review and record the client decision.' }[projectView] || projectPageDescription;
 
   return <div className="app-shell" onClick={handleAppNavigation}>
     <header className="topbar">
@@ -600,7 +600,7 @@ export default function App() {
           <nav aria-label="Project pages">
             <a href="/project/review" aria-current={projectView === 'review' ? 'page' : undefined}>Brief review</a>
             <a href="/project/conversation" aria-current={projectView === 'conversation' ? 'page' : undefined}>Client conversation</a>
-            <a href="/project/email" aria-current={projectView === 'email' ? 'page' : undefined}>Email assistant</a>
+            <a className="project-email-link" href="/project/email" aria-current={projectView === 'email' ? 'page' : undefined}>✦ Email assistant</a>
             <a href="/project/approvals" aria-current={projectView === 'approvals' ? 'page' : undefined}>Approvals</a>
           </nav>
         </div>

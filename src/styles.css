@@ -559,6 +559,8 @@ h1, h2, h3, p { margin-top: 0; }
 .project-page-nav nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
 .project-page-nav nav a { flex: none; padding: 8px 10px; border: 1px solid #35313d; border-radius: 4px; color: #bcb6c8; font-size: 10px; }
 .project-page-nav nav a[aria-current="page"] { border-color: #8671b4; background: #292337; color: #eee7ff; }
+.project-page-nav nav a.project-email-link:not([aria-current="page"]) { border-color: #6c5b88; background: #211c2a; color: #ded0fa; font-weight: 650; }
+.project-page-nav nav a.project-email-link:hover { border-color: #bca5f1; background: #2b2436; }
 .project-empty-state { display: grid; gap: 9px; max-width: 620px; margin: 40px auto; padding: 24px; }
 .project-empty-state h2, .project-empty-state p { margin: 0; }
 .project-empty-state p { color: #b8b3c0; font-size: 12px; }
@@ -570,8 +572,16 @@ h1, h2, h3, p { margin-top: 0; }
 .gmail-connection-state.is-demo { color: #e6d2a7; }
 .gmail-connection-state.is-demo i { background: #e4bf73; box-shadow: 0 0 9px #e4bf7388; }
 .gmail-assistant-intro { margin: 12px 0 0; color: #c6c1cf; font-size: 12px; line-height: 1.55; }
+.gmail-next-step { display: flex; align-items: flex-start; gap: 11px; margin-top: 14px; padding: 12px; border: 1px solid #5b4b76; border-radius: 6px; background: linear-gradient(110deg, #282137, #1c1a22); }
+.gmail-next-step-number { display: grid; width: 26px; height: 26px; flex: none; place-items: center; border-radius: 50%; background: #bca5f1; color: #18131f; font-size: 12px; font-weight: 750; }
+.gmail-next-step > div { display: grid; gap: 3px; min-width: 0; }
+.gmail-next-step .tiny-label { color: #c4b1f2; font-size: 8px; }
+.gmail-next-step strong { color: #f2eef9; font-size: 12px; }
+.gmail-next-step p { margin: 0; color: #c6c1cf; font-size: 10px; line-height: 1.45; }
 .gmail-connect-row, .gmail-search-row, .gmail-send-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
 .gmail-connect-row { margin-top: 13px; }
+.gmail-step-button { border-color: #d1c1f4; box-shadow: 0 0 0 2px #ad91ec36, 0 5px 18px #0004; }
+.gmail-step-button:hover:not(:disabled) { box-shadow: 0 0 0 3px #ad91ec66, 0 7px 22px #0006; }
 .gmail-account { color: #ccc5db; font-size: 11px; overflow-wrap: anywhere; }
 .gmail-setup-note { margin-top: 12px; padding: 10px; border: 1px solid #68563c; border-radius: 5px; background: #292217; color: #f0d59d; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
 .gmail-setup-note code { color: #fff1cd; }
@@ -584,7 +594,7 @@ h1, h2, h3, p { margin-top: 0; }
 .gmail-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin-top: 8px; }
 .gmail-search-row .email-field { min-width: 0; }
 .gmail-search-row > button { min-height: 37px; margin-top: 12px; }
-.gmail-triage-button { margin-top: 10px; min-height: 34px; padding: 0 11px; border: 1px solid #776394; border-radius: 4px; background: #282131; color: #e5d9fb; font: inherit; font-size: 10px; cursor: pointer; }
+.gmail-triage-button { margin-top: 12px; min-height: 40px; padding-inline: 13px; font-size: 11px; }
 .gmail-triage-button:disabled { opacity: .58; cursor: wait; }
 .gmail-auto-check { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; color: #bdb9c6; font-size: 10px; cursor: pointer; }
 .gmail-auto-check input { flex: none; margin: 1px 0 0; accent-color: #c7b6ff; }
@@ -605,6 +615,7 @@ h1, h2, h3, p { margin-top: 0; }
 .gmail-thread-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .gmail-thread-title > div { display: grid; gap: 4px; min-width: 0; }
 .gmail-thread-title strong { font-size: 12px; overflow-wrap: anywhere; }
+.gmail-thread-title .gmail-step-button { flex: none; }
 .gmail-thread-messages { display: grid; gap: 6px; max-height: 280px; overflow: auto; }
 .gmail-thread-messages article { padding: 10px; border: 1px solid #35313c; border-radius: 5px; background: #111115; }
 .gmail-thread-messages article > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px; color: #d6c9f2; font-size: 10px; }
