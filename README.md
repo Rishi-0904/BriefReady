@@ -20,7 +20,12 @@ Most project briefs start with incomplete information. BriefReady helps you iden
 - 🔄 **Conversation Reconciliation** — Add new client replies without losing previous messages or decisions.
 - ⚖️ **Conflict Detection** — Identify contradictory requirements and review proposed changes before accepting them.
 - ✉️ **Intelligent Follow-ups** — Generate prioritized clarification questions and editable client emails.
+- 📬 **Gmail Project Assistant** — Search selected Gmail conversations, check relevance, review deadline risks and contradictions, ask follow-up questions, and edit a reply suggestion before confirming a send.
 - 📝 **Editable Project Briefs** — Build, refine and copy your final brief and checklist.
+
+## App pages
+
+BriefReady has Home, a combined **Workspace and interactive guide**, and About pages. The guide lives above the request workspace, and its actions take users to the relevant project area. Once a project is reviewed, its **Brief review**, **Client conversation**, **Email assistant** and **Approvals** areas open as separate project pages. Browser-local project data and edits stay available as you move between those pages. Old `/guide` links redirect into the guide section in Workspace. Vercel's SPA rewrite in `vercel.json` keeps direct links and browser refreshes working on project URLs.
 
 ## 🚀 How it works
 
@@ -123,7 +128,7 @@ For AI-powered analysis, copy `.env.example` to `.env` and configure:
 
 ```env
 ADAPTION_API_KEY=your_server_side_key
-ADAPTION_MODEL=qwen3.5-397b
+ADAPTION_MODEL=qwen4-35b-a3b
 ADAPTION_BASE_URL=https://api.prod.adaptionlabs.ai/api/v1
 
 ADAPTION_TIMEOUT_MS=90000
@@ -132,9 +137,16 @@ ADAPTION_RECOVERY_MAX_OUTPUT_TOKENS=12288
 
 BRIEFREADY_DISABLED=false
 BRIEFREADY_MAX_REQUESTS_PER_DAY=250
+VITE_GOOGLE_CLIENT_ID=your_google_oauth_web_client_id
+EMAIL_ASSISTANT_MAX_OUTPUT_TOKENS=4096
+EMAIL_ASSISTANT_RECOVERY_TOKENS=6144
+EMAIL_TRIAGE_MAX_OUTPUT_TOKENS=2048
+EMAIL_TRIAGE_RECOVERY_TOKENS=3072
 ```
 
-Keep your API key on the server. Never expose it through a `VITE_` environment variable.
+Enable the Gmail API in Google Cloud. Create a web OAuth client, add the local and deployed site origins, and add the account you will test with to the consent screen's test users. The assistant requests `gmail.readonly` when you connect. It asks for `gmail.send` only after you choose to send a reply. Set `VITE_GOOGLE_CLIENT_ID` locally and in Vercel. This client ID is public. Keep `ADAPTION_API_KEY` server-side and never expose it through a `VITE_` environment variable.
+
+The Gmail assistant appears with a reviewed project. It searches Gmail using your query, then can sort up to 10 results against the active brief using their metadata and snippets. Open a conversation to load its full thread and ask for deadline checks, contradiction analysis, recommended actions, follow-up answers and an editable reply. Choose **Review and send with Gmail** to inspect the recipient and reply preview before confirming. The Gmail access token stays in page memory. If you enable five-minute checks, the search refreshes while this page remains open. Closing the page stops checks.
 
 **4. Start the application**
 
@@ -231,16 +243,44 @@ For detailed results, see:
 - `evaluation/results/latest.md`
 - `evaluation/README.md`
 
+### Round 3 held-out evaluation
+
+The frozen Round 3 check is separate from the 17-message refinement set. It covers 40 synthetic scenarios and all seven decision fields per case (280 scored fields), with contradictions, vague timing, multiple messages, ownership, acceptance tests, constraints and prompt-injection text. The runner evaluates the configured production model, persists progress, and retries a failed case at most once. Qwen4 completed all 40 reviews and agreed with 232/280 labels (82.86%); the case-cluster 95% interval is 77.86%–87.50%. It made 12 false confirmations among 131 confirmed predictions (9.16%), and all 505 retained evidence quotes matched their source. Responsibilities were the weakest field at 67.50% agreement. The labels are author-written synthetic labels, not independently adjudicated.
+
+```bash
+npm run evaluate:round3:independent
+```
+
+This uses billable Adaption calls. The case set, SHA-256-identified run and field-level report are saved under `evaluation/round3-independent/verified/`. The scenarios and labels were authored for this held-out run and were not used for prompt refinement, but they are not blinded or independently adjudicated human labels. Read `evaluation/round3-independent/methodology.md` before interpreting the agreement or false-confirmation proxy.
+
+## In-app Gmail assistant
+
+With a reviewed project open, use **Project Email Assistant** to connect a Google account and search Gmail with a query such as `from:client@example.com newer_than:30d`. Choose **Find emails relevant to this project** to sort up to 10 results using Gmail metadata and snippets. Open a conversation and choose **Analyze with AI** for a full-thread summary, recommended actions, deadline risks, contradiction checks and an editable reply. Ask follow-up questions in the assistant panel. **Add latest email to project** uses BriefReady's existing reply reconciliation and records the Gmail message ID to prevent duplicate imports.
+
+Judges and reviewers can choose **Try sample inbox** to exercise relevance sorting, email analysis, follow-up chat and reply suggestions without a Google account or OAuth setup. Demo Mode uses a fictional Northstar Studio project and sample emails, calls the same Adaption assistant endpoint, and lets users copy the suggested reply. It never sends or imports demo messages.
+
+The assistant uses result snippets for project relevance sorting. It retrieves full message content only after you open a selected thread, then sends that thread and project context to the configured Adaption model only when you ask for analysis. Gmail access tokens stay in page memory and are not saved in LocalStorage. The optional five-minute search refresh reads message metadata while the BriefReady page is open. Sending is a separate user action with a recipient and reply preview confirmation.
+
+Google OAuth setup:
+
+1. Enable the Gmail API in the Google Cloud project.
+2. Create or configure a web OAuth client. Add `http://localhost:5173` and the deployed BriefReady origin to authorized JavaScript origins.
+3. Set the OAuth consent screen to Testing and add your Gmail account as a test user while evaluating.
+4. The app requests `https://www.googleapis.com/auth/gmail.readonly` on connection. It requests `https://www.googleapis.com/auth/gmail.send` only after you choose to send a reply.
+5. Set `VITE_GOOGLE_CLIENT_ID` in local `.env` and the Vercel project environment, then redeploy.
+
+Google classifies Gmail read access as restricted and Gmail send access as sensitive. Public availability may require OAuth verification, and server-side processing of restricted Gmail data may require a security assessment. See [Gmail scope requirements](https://developers.google.com/workspace/gmail/api/auth/scopes) and [Google restricted-scope verification](https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification).
+
 ## 🔐 Privacy & Limitations
 
 BriefReady is designed to keep users in control of their project information.
 
 A few things worth knowing:
 
-- Projects and conversation history are stored in browser LocalStorage.
-- There are currently no user accounts, cloud synchronization or automatic email sending.
+- Projects and conversation history are stored in browser LocalStorage. There are no BriefReady user accounts.
 - LocalStorage is not encrypted by the application.
-- AI analysis sends request content to Adaption when AI mode is enabled.
+- AI analysis sends request content to Adaption when AI mode is enabled. Gmail result snippets go to Adaption when you request relevance sorting; full thread text goes only for a conversation you choose to analyze.
+- The Gmail connection requests read-only message access and permission to send. Production use with public Google accounts may require Google OAuth verification. Google classifies `gmail.readonly` as restricted, which can require a security assessment for server-side processing.
 - Exact quote validation does not guarantee that an AI interpretation is correct.
 - Local heuristic analysis is intentionally conservative and may miss paraphrased requirements.
 - Users should avoid submitting passwords, API keys or sensitive personal information.
