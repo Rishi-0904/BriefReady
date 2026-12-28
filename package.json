@@ -12,7 +12,8 @@
     "build:gmail-core": "node scripts/build-gmail-core.js",
     "preview": "vite preview --host 127.0.0.1",
     "evaluate:ai": "node scripts/evaluate-ai.js",
-    "evaluate:round3": "node scripts/evaluate-round3.js"
+    "evaluate:round3": "node scripts/evaluate-round3.js",
+    "evaluate:round3:independent": "node scripts/evaluate-round3-independent.js"
   },
   "dependencies": {
     "@fontsource-variable/host-grotesk": "^5.2.6",
