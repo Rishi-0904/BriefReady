@@ -6,7 +6,28 @@ const targets = {
   email: 'client-communication', questions: 'client-questions', approval: 'client-approvals', handoff: 'automation-handoff', sync: 'project-file-sync',
 };
 
-function goToTarget(action) {
+const targetRoutes = {
+  request: '/workspace#project-request',
+  review: '/workspace#review-submit',
+  results: '/project/review#review-results',
+  email: '/project/conversation#client-communication',
+  questions: '/project/conversation#client-questions',
+  approval: '/project/approvals#client-approvals',
+  handoff: '/project/email#automation-handoff',
+  sync: '/workspace#project-file-sync',
+};
+
+function goToTarget(action, onNavigate) {
+  if (onNavigate && targetRoutes[action]) {
+    onNavigate(targetRoutes[action]);
+    window.setTimeout(() => {
+      const target = document.getElementById(targets[action]);
+      if (!target) return;
+      if (!target.matches('input,textarea,button,select,a,summary')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    }, 100);
+    return;
+  }
   const target = document.getElementById(targets[action]) || document.getElementById('workspace');
   if (!target) return;
   if (target instanceof HTMLDetailsElement) target.open = true;
@@ -15,7 +36,7 @@ function goToTarget(action) {
   target.focus({ preventScroll: true });
 }
 
-export default function InteractiveGuide({ context, onLoadSample }) {
+export default function InteractiveGuide({ context, onLoadSample, onNavigate }) {
   const [progress, setProgress] = useState(loadGuideProgress);
   const [showFiles, setShowFiles] = useState(false);
   const [notice, setNotice] = useState('');
@@ -63,9 +84,9 @@ export default function InteractiveGuide({ context, onLoadSample }) {
   function act() {
     if (step.action === 'guideDocs') { setShowFiles((value) => !value); return; }
     if (['results', 'email', 'questions', 'approval', 'handoff'].includes(step.action) && !context.hasReview) {
-      setNotice('Review a request first to open this section.'); goToTarget('request'); return;
+      setNotice('Review a request first to open this section.'); goToTarget('request', onNavigate); return;
     }
-    goToTarget(step.action);
+    goToTarget(step.action, onNavigate);
   }
   return <section id="guide" className="interactive-guide card-surface" aria-labelledby="guide-heading">
     <div className="guide-heading">
@@ -102,8 +123,8 @@ export default function InteractiveGuide({ context, onLoadSample }) {
             {step.action === 'health'
               ? <a className="secondary-button" href="/api/health" target="_blank" rel="noopener noreferrer">{step.actionLabel}</a>
               : <button className="secondary-button" type="button" onClick={act}>{step.actionLabel}</button>}
-            {step.sample && <button className="quiet-button" type="button" onClick={() => { if (onLoadSample()) goToTarget('request'); }}>Load sample request</button>}
-            {step.id === 'email' && context.hasReview && <button className="quiet-button" type="button" onClick={() => goToTarget('questions')}>Review questions</button>}
+            {step.sample && <button className="quiet-button" type="button" onClick={() => { if (onLoadSample()) goToTarget('request', onNavigate); }}>Load sample request</button>}
+            {step.id === 'email' && context.hasReview && <button className="quiet-button" type="button" onClick={() => goToTarget('questions', onNavigate)}>Review questions</button>}
           </div>
           {showFiles && step.action === 'guideDocs' && <ul className="guide-file-list">
             <li>Code.gs → script named Code</li><li>Automation.gs → script named Automation</li>

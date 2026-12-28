@@ -234,7 +234,15 @@ export default function ParticleScene({ stage, paused }) {
   return <>
     <canvas className="particle-canvas" ref={canvasRef} aria-hidden="true" />
     {!available && <div className={`particle-fallback ${paused ? 'is-paused' : ''}`} aria-hidden="true">
-      <svg viewBox="0 0 500 500">{fallbackLines.map((d, index) => <path key={index} d={d} />)}</svg>
+      <svg viewBox="0 0 500 500">
+        {fallbackLines.map((d, index) => <path key={index} d={d} />)}
+        {Array.from({ length: 48 }, (_, index) => {
+          const x = 22 + ((index * 149) % 456);
+          const y = 18 + ((index * 293 + index * index * 7) % 464);
+          return [x, y, index];
+        }).map(([cx, cy, index]) =>
+          <circle key={`sparkle-${index}`} className="fallback-glitter" cx={cx} cy={cy} r={index % 3 === 0 ? 2.1 : 1.4} style={{ animationDelay: `${index * -0.43}s` }} />)}
+      </svg>
     </div>}
   </>;
 }

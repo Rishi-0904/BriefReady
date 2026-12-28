@@ -65,6 +65,17 @@
   animation: particle-fallback-drift 12s ease-in-out infinite alternate;
 }
 .particle-fallback.is-paused svg { animation-play-state: paused; }
+.fallback-glitter {
+  fill: #d8c6ff;
+  stroke: none;
+  filter: drop-shadow(0 0 4px #bf9dff);
+  animation: fallback-glitter-twinkle 2.2s ease-in-out infinite alternate;
+}
+.particle-fallback.is-paused .fallback-glitter { animation-play-state: paused; }
+@keyframes fallback-glitter-twinkle {
+  from { opacity: .22; }
+  to { opacity: 1; }
+}
 @keyframes particle-fallback-drift {
   from { transform: rotate(-3deg) scale(.98); }
   to { transform: rotate(3deg) scale(1.02); }
