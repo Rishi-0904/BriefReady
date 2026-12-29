@@ -62,7 +62,10 @@ export default function ClientApprovalPanel({ project, draft, onUpdate }) {
           <a className="text-copy-button" href={item.form.url} target="_blank" rel="noopener noreferrer">Open client review</a>
           <button className="text-copy-button" type="button" onClick={() => copyReviewLink(item.form.url)}>Copy client link</button></>}
         {item.clientDecision && <p>{item.clientDecision.name}: {item.clientDecision.comments || 'No comments'}</p>}
-        {item.status === 'prepared' && <><button className="text-copy-button" type="button" onClick={() => downloadText('briefready-client-review.html', renderClientReview(project, item), 'text/html')}>Download review again</button><a className="text-copy-button" href={gmailComposeUrl('Review requested — ' + project.name, mail)} target="_blank" rel="noopener noreferrer">Draft Gmail message</a></>}
+        {item.status === 'prepared' && <div className="approval-actions">
+          <button className="secondary-button" type="button" onClick={() => downloadText('briefready-client-review.html', renderClientReview(project, item), 'text/html')}>Download review again</button>
+          <a className="secondary-button" href={gmailComposeUrl('Review requested — ' + project.name, mail)} target="_blank" rel="noopener noreferrer">Draft Gmail message</a>
+        </div>}
       </article>;
     })}</div>}
     {requests.some((item) => item.status === 'prepared') && <>
