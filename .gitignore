@@ -1,5 +1,8 @@
 node_modules/
 dist/
+.ppt-build/
+outputs/
+~$*
 .env.*
 .env
 !.env.example
