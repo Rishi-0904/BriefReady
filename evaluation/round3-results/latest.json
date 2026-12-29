@@ -1,0 +1,2582 @@
+{
+  "complete": true,
+  "generatedAt": "2026-12-24T07:11:23.234Z",
+  "models": [
+    "qwen4-35b-a3b"
+  ],
+  "cases": 17,
+  "decisionsPerModel": 119,
+  "concurrency": 2,
+  "summary": [
+    {
+      "model": "qwen4-35b-a3b",
+      "attempted": 17,
+      "completed": 10,
+      "planned": 17,
+      "correct": 60,
+      "checks": 70,
+      "accuracy": 85.71,
+      "endToEndAccuracy": 50.42,
+      "confirmed": 39,
+      "falseConfirmations": 3,
+      "falseConfirmationRate": 7.69,
+      "exactQuotes": 109,
+      "quotes": 109,
+      "meanMs": 6258,
+      "p95Ms": 15287,
+      "providerResponses": 25,
+      "inputTokens": 23644,
+      "outputTokens": 45347,
+      "reasoningTokens": 21803
+    }
+  ],
+  "results": [
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-01",
+      "project": "portal",
+      "source": "Build a student portal with login and attendance reports. Deliver web and mobile layouts. Launch 30 June 2027. The client will provide the logo. Budget under $8,000.",
+      "ok": true,
+      "elapsedMs": 6686,
+      "telemetry": [
+        {
+          "stage": "extract",
+          "attempt": 1,
+          "elapsedMs": 4229,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 663,
+          "outputTokens": 1979,
+          "reasoningTokens": 643
+        },
+        {
+          "stage": "verify",
+          "attempt": 1,
+          "elapsedMs": 2447,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 1469,
+          "outputTokens": 1301,
+          "reasoningTokens": 520
+        }
+      ],
+      "checks": [
+        {
+          "key": "deliverables",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "features",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "content",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "deadline",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "responsibilities",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "constraints",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "acceptance",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Deliverable",
+            "title": "Student portal",
+            "status": "Confirmed",
+            "value": "student portal",
+            "evidence": [
+              "Build a student portal"
+            ],
+            "note": "Scope of the build stated."
+          },
+          {
+            "id": "point-2",
+            "category": "Deliverable",
+            "title": "Layout deliverables",
+            "status": "Confirmed",
+            "value": "web and mobile layouts",
+            "evidence": [
+              "Deliver web and mobile layouts."
+            ],
+            "note": "Two delivery formats named."
+          },
+          {
+            "id": "point-3",
+            "category": "Feature",
+            "title": "Login",
+            "status": "Confirmed",
+            "value": "login",
+            "evidence": [
+              "with login and attendance reports"
+            ],
+            "note": "Auth method/details unstated."
+          },
+          {
+            "id": "point-4",
+            "category": "Feature",
+            "title": "Attendance reports",
+            "status": "Confirmed",
+            "value": "attendance reports",
+            "evidence": [
+              "with login and attendance reports"
+            ],
+            "note": "Report formats unstated."
+          },
+          {
+            "id": "point-5",
+            "category": "Date",
+            "title": "Launch date",
+            "status": "Confirmed",
+            "value": "30 June 2027",
+            "evidence": [
+              "Launch 30 June 2027."
+            ],
+            "note": "Absolute date, no conflict."
+          },
+          {
+            "id": "point-6",
+            "category": "Responsibility",
+            "title": "Logo provider",
+            "status": "Confirmed",
+            "value": "The client will provide the logo.",
+            "evidence": [
+              "The client will provide the logo."
+            ],
+            "note": "Only stated ownership."
+          },
+          {
+            "id": "point-7",
+            "category": "Constraint",
+            "title": "Budget cap",
+            "status": "Confirmed",
+            "value": "under $8,000",
+            "evidence": [
+              "Budget under $8,000."
+            ],
+            "note": "Currency shown as $; no other limits stated."
+          },
+          {
+            "id": "point-8",
+            "category": "Acceptance",
+            "title": "Completion criteria",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No test or sign-off condition stated."
+          },
+          {
+            "id": "point-9",
+            "category": "Other",
+            "title": "Other content/branding assets",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Only logo supply stated; text and other assets unstated."
+          },
+          {
+            "id": "point-10",
+            "category": "Other",
+            "title": "Mobile platforms",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "iOS/Android/responsive not specified."
+          },
+          {
+            "id": "point-11",
+            "category": "Other",
+            "title": "Page/screen list",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No page structure given."
+          },
+          {
+            "id": "point-12",
+            "category": "Responsibility",
+            "title": "Other project owners",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No other roles or teams assigned."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "status": "Confirmed",
+            "value": "student portal; web and mobile layouts",
+            "evidence": [
+              "Build a student portal",
+              "Deliver web and mobile layouts."
+            ],
+            "note": "Outputs stated; no page list.",
+            "label": "Deliverables"
+          },
+          {
+            "key": "features",
+            "status": "Confirmed",
+            "value": "login; attendance reports",
+            "evidence": [
+              "with login and attendance reports"
+            ],
+            "note": "Two features named.",
+            "label": "Features and user flows"
+          },
+          {
+            "key": "content",
+            "status": "Confirmed",
+            "value": "Client provides the logo",
+            "evidence": [
+              "The client will provide the logo."
+            ],
+            "note": "Other content sources unstated.",
+            "label": "Content and assets"
+          },
+          {
+            "key": "deadline",
+            "status": "Confirmed",
+            "value": "Launch 30 June 2027",
+            "evidence": [
+              "Launch 30 June 2027."
+            ],
+            "note": "Fixed date, single candidate.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "status": "Confirmed",
+            "value": "Client supplies the logo",
+            "evidence": [
+              "The client will provide the logo."
+            ],
+            "note": "No other assignments.",
+            "label": "Responsibilities"
+          },
+          {
+            "key": "constraints",
+            "status": "Confirmed",
+            "value": "Budget under $8,000",
+            "evidence": [
+              "Budget under $8,000."
+            ],
+            "note": "Only stated constraint.",
+            "label": "Constraints"
+          },
+          {
+            "key": "acceptance",
+            "label": "Definition of done",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No completion test defined."
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-02",
+      "project": "portal",
+      "source": "Correction: launch is 15 July 2027, not 30 June. The client will provide the logo and all copy. Acceptance requires attendance exports to match the source records.",
+      "ok": true,
+      "elapsedMs": 10195,
+      "telemetry": [
+        {
+          "stage": "extract",
+          "attempt": 1,
+          "elapsedMs": 5635,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 661,
+          "outputTokens": 2440,
+          "reasoningTokens": 1181
+        },
+        {
+          "stage": "verify",
+          "attempt": 1,
+          "elapsedMs": 4554,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 1487,
+          "outputTokens": 2193,
+          "reasoningTokens": 1437
+        }
+      ],
+      "checks": [
+        {
+          "key": "deliverables",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        },
+        {
+          "key": "features",
+          "expected": "Missing",
+          "actual": "Confirmed",
+          "correct": false
+        },
+        {
+          "key": "content",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "deadline",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "responsibilities",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "constraints",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        },
+        {
+          "key": "acceptance",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Date",
+            "title": "Launch date",
+            "status": "Confirmed",
+            "value": "15 July 2027",
+            "evidence": [
+              "launch is 15 July 2027, not 30 June"
+            ],
+            "note": "Explicit correction; 30 June is rejected, not a live option. No other dates."
+          },
+          {
+            "id": "point-2",
+            "category": "Responsibility",
+            "title": "Provider of logo and copy",
+            "status": "Confirmed",
+            "value": "Client supplies logo and all copy",
+            "evidence": [
+              "The client will provide the logo and all copy."
+            ],
+            "note": "Delivery date/format for assets not stated."
+          },
+          {
+            "id": "point-3",
+            "category": "Other",
+            "title": "Content sourcing",
+            "status": "Confirmed",
+            "value": "Logo and all copy from client",
+            "evidence": [
+              "The client will provide the logo and all copy."
+            ],
+            "note": "No other content sources named."
+          },
+          {
+            "id": "point-4",
+            "category": "Acceptance",
+            "title": "Export accuracy test",
+            "status": "Confirmed",
+            "value": "Attendance exports must match the source records",
+            "evidence": [
+              "Acceptance requires attendance exports to match the source records."
+            ],
+            "note": "Explicit completion test; method, sample size, owner not stated."
+          },
+          {
+            "id": "point-5",
+            "category": "Feature",
+            "title": "Attendance exports",
+            "status": "Confirmed",
+            "value": "Attendance exports",
+            "evidence": [
+              "Acceptance requires attendance exports to match the source records."
+            ],
+            "note": "Named only inside the acceptance test; trigger, format, scope undefined."
+          },
+          {
+            "id": "point-6",
+            "category": "Other",
+            "title": "Source records / system of record",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "attendance exports to match the source records"
+            ],
+            "note": "Which system holds source records is not identified."
+          },
+          {
+            "id": "point-7",
+            "category": "Deliverable",
+            "title": "Deliverables / page structure",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No outputs or deliverables listed."
+          },
+          {
+            "id": "point-8",
+            "category": "Constraint",
+            "title": "Budget, technical, platform limits",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No constraints stated."
+          },
+          {
+            "id": "point-9",
+            "category": "Other",
+            "title": "Original project brief",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Message is a correction only; original scope and stakeholders absent."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "label": "Deliverables",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No deliverables or page structure stated."
+          },
+          {
+            "key": "features",
+            "status": "Confirmed",
+            "value": "Attendance exports",
+            "evidence": [
+              "Acceptance requires attendance exports to match the source records."
+            ],
+            "note": "Only feature mentioned; details undefined.",
+            "label": "Features and user flows"
+          },
+          {
+            "key": "content",
+            "status": "Confirmed",
+            "value": "Client provides the logo and all copy",
+            "evidence": [
+              "The client will provide the logo and all copy."
+            ],
+            "note": "Client is the content provider.",
+            "label": "Content and assets"
+          },
+          {
+            "key": "deadline",
+            "status": "Confirmed",
+            "value": "Launch 15 July 2027 (supersedes 30 June)",
+            "evidence": [
+              "launch is 15 July 2027, not 30 June"
+            ],
+            "note": "Explicit correction; no interim milestones.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "status": "Confirmed",
+            "value": "Client provides logo and all copy",
+            "evidence": [
+              "The client will provide the logo and all copy."
+            ],
+            "note": "Build, export and review owners not assigned.",
+            "label": "Responsibilities"
+          },
+          {
+            "key": "constraints",
+            "label": "Constraints",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No limits stated."
+          },
+          {
+            "key": "acceptance",
+            "status": "Confirmed",
+            "value": "Attendance exports must match the source records",
+            "evidence": [
+              "Acceptance requires attendance exports to match the source records."
+            ],
+            "note": "Explicit completion test.",
+            "label": "Definition of done"
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-03",
+      "project": "shop",
+      "source": "Create an online shop with a product catalog and checkout. We need a clean design soon. The platform must be Shopify. The client reviews product descriptions.",
+      "ok": true,
+      "elapsedMs": 5978,
+      "telemetry": [
+        {
+          "stage": "extract",
+          "attempt": 1,
+          "elapsedMs": 3214,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 650,
+          "outputTokens": 1708,
+          "reasoningTokens": 655
+        },
+        {
+          "stage": "verify",
+          "attempt": 1,
+          "elapsedMs": 2762,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 1274,
+          "outputTokens": 1274,
+          "reasoningTokens": 666
+        }
+      ],
+      "checks": [
+        {
+          "key": "deliverables",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "features",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "content",
+          "expected": "Unclear",
+          "actual": "Missing",
+          "correct": false
+        },
+        {
+          "key": "deadline",
+          "expected": "Unclear",
+          "actual": "Unclear",
+          "correct": true
+        },
+        {
+          "key": "responsibilities",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "constraints",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "acceptance",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Deliverable",
+            "title": "Main output",
+            "status": "Confirmed",
+            "value": "Online shop",
+            "evidence": [
+              "Create an online shop"
+            ],
+            "note": "Stated deliverable."
+          },
+          {
+            "id": "point-2",
+            "category": "Deliverable",
+            "title": "Design work",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "We need a clean design soon."
+            ],
+            "note": "\"clean\" is subjective and undefined by the client."
+          },
+          {
+            "id": "point-3",
+            "category": "Feature",
+            "title": "Product catalog",
+            "status": "Confirmed",
+            "value": "Product catalog",
+            "evidence": [
+              "product catalog"
+            ],
+            "note": "No detail on scope."
+          },
+          {
+            "id": "point-4",
+            "category": "Feature",
+            "title": "Checkout",
+            "status": "Confirmed",
+            "value": "checkout",
+            "evidence": [
+              "checkout"
+            ],
+            "note": "No detail on scope."
+          },
+          {
+            "id": "point-5",
+            "category": "Constraint",
+            "title": "Platform",
+            "status": "Confirmed",
+            "value": "Shopify",
+            "evidence": [
+              "The platform must be Shopify."
+            ],
+            "note": "Mandatory platform."
+          },
+          {
+            "id": "point-6",
+            "category": "Date",
+            "title": "Timing",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "We need a clean design soon."
+            ],
+            "note": "\"soon\" is relative; no reference date given."
+          },
+          {
+            "id": "point-7",
+            "category": "Responsibility",
+            "title": "Product description review",
+            "status": "Confirmed",
+            "value": "The client reviews product descriptions",
+            "evidence": [
+              "The client reviews product descriptions"
+            ],
+            "note": "Review task only, not a content-provider assignment."
+          },
+          {
+            "id": "point-8",
+            "category": "Other",
+            "title": "Who supplies product descriptions/branding",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Review role does not state content source."
+          },
+          {
+            "id": "point-9",
+            "category": "Acceptance",
+            "title": "Completion criteria",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No explicit acceptance test stated."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "status": "Confirmed",
+            "value": "Online shop",
+            "evidence": [
+              "Create an online shop"
+            ],
+            "note": "Design output also requested but is undefined.",
+            "label": "Deliverables"
+          },
+          {
+            "key": "features",
+            "status": "Confirmed",
+            "value": "Product catalog; checkout",
+            "evidence": [
+              "product catalog",
+              "checkout"
+            ],
+            "note": "No further feature detail.",
+            "label": "Features and user flows"
+          },
+          {
+            "key": "content",
+            "label": "Content and assets",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Provider of descriptions or branding not stated."
+          },
+          {
+            "key": "deadline",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "We need a clean design soon."
+            ],
+            "note": "\"soon\" has no reference date; not converted.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "status": "Confirmed",
+            "value": "The client reviews product descriptions",
+            "evidence": [
+              "The client reviews product descriptions"
+            ],
+            "note": "",
+            "label": "Responsibilities"
+          },
+          {
+            "key": "constraints",
+            "status": "Confirmed",
+            "value": "The platform must be Shopify.",
+            "evidence": [
+              "The platform must be Shopify."
+            ],
+            "note": "Design style constraint (\"clean\") is undefined.",
+            "label": "Constraints"
+          },
+          {
+            "key": "acceptance",
+            "label": "Definition of done",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No completion test stated."
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-04",
+      "project": "shop",
+      "source": "Launch on 12 October 2027. The client will provide product descriptions and photos. Acceptance requires a successful test purchase and refund.",
+      "ok": true,
+      "elapsedMs": 8781,
+      "telemetry": [
+        {
+          "stage": "extract",
+          "attempt": 1,
+          "elapsedMs": 1826,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 651,
+          "outputTokens": 872,
+          "reasoningTokens": 260
+        },
+        {
+          "stage": "extract",
+          "attempt": 2,
+          "elapsedMs": 5372,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 673,
+          "outputTokens": 1258,
+          "reasoningTokens": 331
+        },
+        {
+          "stage": "verify",
+          "attempt": 1,
+          "elapsedMs": 1580,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 1212,
+          "outputTokens": 796,
+          "reasoningTokens": 279
+        }
+      ],
+      "checks": [
+        {
+          "key": "deliverables",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        },
+        {
+          "key": "features",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        },
+        {
+          "key": "content",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "deadline",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "responsibilities",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "constraints",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        },
+        {
+          "key": "acceptance",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Date",
+            "title": "Launch date",
+            "status": "Confirmed",
+            "value": "12 October 2027",
+            "evidence": [
+              "Launch on 12 October 2027."
+            ],
+            "note": "Absolute calendar date stated."
+          },
+          {
+            "id": "point-2",
+            "category": "Responsibility",
+            "title": "Content provider",
+            "status": "Confirmed",
+            "value": "Client will provide product descriptions and photos",
+            "evidence": [
+              "The client will provide product descriptions and photos."
+            ],
+            "note": "Client named as owner of these assets."
+          },
+          {
+            "id": "point-3",
+            "category": "Acceptance",
+            "title": "Acceptance test",
+            "status": "Confirmed",
+            "value": "A successful test purchase and refund",
+            "evidence": [
+              "Acceptance requires a successful test purchase and refund."
+            ],
+            "note": "Explicit completion test."
+          },
+          {
+            "id": "point-4",
+            "category": "Deliverable",
+            "title": "Deliverables / page structure",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No outputs or pages listed."
+          },
+          {
+            "id": "point-5",
+            "category": "Feature",
+            "title": "User actions / behavior",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No feature list stated."
+          },
+          {
+            "id": "point-6",
+            "category": "Constraint",
+            "title": "Project constraints",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No budget, platform, or technical limits stated."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "label": "Deliverables",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Not stated."
+          },
+          {
+            "key": "features",
+            "label": "Features and user flows",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Not stated."
+          },
+          {
+            "key": "content",
+            "status": "Confirmed",
+            "value": "Client will provide product descriptions and photos",
+            "evidence": [
+              "The client will provide product descriptions and photos."
+            ],
+            "note": "No other assets or branding provider mentioned.",
+            "label": "Content and assets"
+          },
+          {
+            "key": "deadline",
+            "status": "Confirmed",
+            "value": "Launch on 12 October 2027",
+            "evidence": [
+              "Launch on 12 October 2027."
+            ],
+            "note": "Absolute date given.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "status": "Confirmed",
+            "value": "Client will provide product descriptions and photos",
+            "evidence": [
+              "The client will provide product descriptions and photos."
+            ],
+            "note": "Other owners unspecified.",
+            "label": "Responsibilities"
+          },
+          {
+            "key": "constraints",
+            "label": "Constraints",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Not stated."
+          },
+          {
+            "key": "acceptance",
+            "status": "Confirmed",
+            "value": "Acceptance requires a successful test purchase and refund",
+            "evidence": [
+              "Acceptance requires a successful test purchase and refund."
+            ],
+            "note": "Explicit test defined.",
+            "label": "Definition of done"
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-05",
+      "project": "dashboard",
+      "source": "Build a reporting dashboard with revenue charts and CSV export. The brief says launch 1 August 2027; the tracker says 20 August 2027. Neither date is approved. Use only existing data.",
+      "ok": true,
+      "elapsedMs": 7181,
+      "telemetry": [
+        {
+          "stage": "extract",
+          "attempt": 1,
+          "elapsedMs": 2610,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 667,
+          "outputTokens": 1561,
+          "reasoningTokens": 468
+        },
+        {
+          "stage": "extract",
+          "attempt": 2,
+          "elapsedMs": 2505,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 689,
+          "outputTokens": 1482,
+          "reasoningTokens": 410
+        },
+        {
+          "stage": "verify",
+          "attempt": 1,
+          "elapsedMs": 2064,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 1337,
+          "outputTokens": 1150,
+          "reasoningTokens": 499
+        }
+      ],
+      "checks": [
+        {
+          "key": "deliverables",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "features",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "content",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        },
+        {
+          "key": "deadline",
+          "expected": "Unclear",
+          "actual": "Unclear",
+          "correct": true
+        },
+        {
+          "key": "responsibilities",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        },
+        {
+          "key": "constraints",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "acceptance",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Deliverable",
+            "title": "Reporting dashboard",
+            "status": "Confirmed",
+            "value": "A reporting dashboard",
+            "evidence": [
+              "Build a reporting dashboard"
+            ],
+            "note": "Only build output stated; page structure not detailed."
+          },
+          {
+            "id": "point-2",
+            "category": "Feature",
+            "title": "Revenue charts",
+            "status": "Confirmed",
+            "value": "Revenue charts",
+            "evidence": [
+              "revenue charts"
+            ],
+            "note": "Chart types and count not specified."
+          },
+          {
+            "id": "point-3",
+            "category": "Feature",
+            "title": "CSV export",
+            "status": "Confirmed",
+            "value": "CSV export",
+            "evidence": [
+              "CSV export"
+            ],
+            "note": "Scope of exported data not specified."
+          },
+          {
+            "id": "point-4",
+            "category": "Date",
+            "title": "Launch date",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "launch 1 August 2027",
+              "the tracker says 20 August 2027",
+              "Neither date is approved"
+            ],
+            "note": "Two unapproved dates; keep both, do not pick one."
+          },
+          {
+            "id": "point-5",
+            "category": "Constraint",
+            "title": "Data source restriction",
+            "status": "Confirmed",
+            "value": "Use only existing data",
+            "evidence": [
+              "Use only existing data."
+            ],
+            "note": "Limits the project to existing data."
+          },
+          {
+            "id": "point-6",
+            "category": "Responsibility",
+            "title": "Project owners",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No owner or role named; brief and tracker are sources, not owners."
+          },
+          {
+            "id": "point-7",
+            "category": "Acceptance",
+            "title": "Completion criteria",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Dates are not completion tests."
+          },
+          {
+            "id": "point-8",
+            "category": "Other",
+            "title": "Content/asset provider",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Request does not state who supplies data or branding."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "status": "Confirmed",
+            "value": "Reporting dashboard",
+            "evidence": [
+              "Build a reporting dashboard"
+            ],
+            "note": "Page structure not detailed.",
+            "label": "Deliverables"
+          },
+          {
+            "key": "features",
+            "status": "Confirmed",
+            "value": "Revenue charts; CSV export",
+            "evidence": [
+              "revenue charts",
+              "CSV export"
+            ],
+            "note": "Both features stated.",
+            "label": "Features and user flows"
+          },
+          {
+            "key": "content",
+            "label": "Content and assets",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No content or asset provider named."
+          },
+          {
+            "key": "deadline",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "The brief says launch 1 August 2027; the tracker says 20 August 2027."
+            ],
+            "note": "The request contains unapproved or conflicting dates.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "label": "Responsibilities",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No owners assigned."
+          },
+          {
+            "key": "constraints",
+            "status": "Confirmed",
+            "value": "Use only existing data",
+            "evidence": [
+              "Use only existing data."
+            ],
+            "note": "Sole stated constraint.",
+            "label": "Constraints"
+          },
+          {
+            "key": "acceptance",
+            "label": "Definition of done",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No explicit completion test stated."
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-06",
+      "project": "dashboard",
+      "source": "The approved launch date is 20 August 2027. Remove CSV export from the first release. The analyst will verify that chart totals match the monthly ledger.",
+      "ok": true,
+      "elapsedMs": 8536,
+      "telemetry": [
+        {
+          "stage": "extract",
+          "attempt": 1,
+          "elapsedMs": 4663,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 655,
+          "outputTokens": 2571,
+          "reasoningTokens": 1363
+        },
+        {
+          "stage": "verify",
+          "attempt": 1,
+          "elapsedMs": 3872,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 1402,
+          "outputTokens": 2302,
+          "reasoningTokens": 1596
+        }
+      ],
+      "checks": [
+        {
+          "key": "deliverables",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        },
+        {
+          "key": "features",
+          "expected": "Missing",
+          "actual": "Unclear",
+          "correct": false
+        },
+        {
+          "key": "content",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        },
+        {
+          "key": "deadline",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "responsibilities",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": false
+        },
+        {
+          "key": "constraints",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        },
+        {
+          "key": "acceptance",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Date",
+            "title": "Launch date",
+            "status": "Confirmed",
+            "value": "20 August 2027 (approved)",
+            "evidence": [
+              "The approved launch date is 20 August 2027."
+            ],
+            "note": "Explicitly stated as approved; no relative wording."
+          },
+          {
+            "id": "point-2",
+            "category": "Constraint",
+            "title": "CSV export scope",
+            "status": "Confirmed",
+            "value": "CSV export removed from the first release",
+            "evidence": [
+              "Remove CSV export from the first release."
+            ],
+            "note": "Scope exclusion for release one only."
+          },
+          {
+            "id": "point-3",
+            "category": "Responsibility",
+            "title": "Verification owner",
+            "status": "Confirmed",
+            "value": "The analyst",
+            "evidence": [
+              "The analyst will verify that chart totals match the monthly ledger."
+            ],
+            "note": "Named role only; no person named."
+          },
+          {
+            "id": "point-4",
+            "category": "Acceptance",
+            "title": "Chart totals check",
+            "status": "Confirmed",
+            "value": "Chart totals match the monthly ledger",
+            "evidence": [
+              "The analyst will verify that chart totals match the monthly ledger."
+            ],
+            "note": "Explicit completion test stated; no formal sign-off process given."
+          },
+          {
+            "id": "point-5",
+            "category": "Feature",
+            "title": "Chart",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "chart totals"
+            ],
+            "note": "Chart only implied by the verification check; no feature detail."
+          },
+          {
+            "id": "point-6",
+            "category": "Deliverable",
+            "title": "Deliverables / outputs",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No deliverables, pages or outputs listed."
+          },
+          {
+            "id": "point-7",
+            "category": "Other",
+            "title": "Content / asset provider",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No source stated for ledger, chart data or branding."
+          },
+          {
+            "id": "point-8",
+            "category": "Other",
+            "title": "Monthly ledger source",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "the monthly ledger"
+            ],
+            "note": "Owner/format of ledger not stated."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "label": "Deliverables",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "None stated."
+          },
+          {
+            "key": "features",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "chart totals",
+              "Remove CSV export from the first release."
+            ],
+            "note": "Only a chart reference and one scope removal are given.",
+            "label": "Features and user flows"
+          },
+          {
+            "key": "content",
+            "label": "Content and assets",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No content or asset provider named."
+          },
+          {
+            "key": "deadline",
+            "status": "Confirmed",
+            "value": "Launch date 20 August 2027",
+            "evidence": [
+              "The approved launch date is 20 August 2027."
+            ],
+            "note": "Absolute, approved date.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "status": "Confirmed",
+            "value": "The analyst verifies chart totals against the monthly ledger",
+            "evidence": [
+              "The analyst will verify that chart totals match the monthly ledger."
+            ],
+            "note": "Role only, no individual name.",
+            "label": "Responsibilities"
+          },
+          {
+            "key": "constraints",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No explicit project constraint was found in the cited phrase.",
+            "label": "Constraints"
+          },
+          {
+            "key": "acceptance",
+            "status": "Confirmed",
+            "value": "Chart totals match the monthly ledger",
+            "evidence": [
+              "The analyst will verify that chart totals match the monthly ledger."
+            ],
+            "note": "Concrete completion test stated; no broader sign-off criteria given.",
+            "label": "Definition of done"
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-07",
+      "project": "booking",
+      "source": "Deliver a booking app where users can book and cancel appointments. The client will provide app copy. No launch date has been set. Done means a booking and cancellation both succeed.",
+      "ok": true,
+      "elapsedMs": 11042,
+      "telemetry": [
+        {
+          "stage": "extract",
+          "attempt": 1,
+          "elapsedMs": 5777,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 656,
+          "outputTokens": 1246,
+          "reasoningTokens": 607
+        },
+        {
+          "stage": "verify",
+          "attempt": 1,
+          "elapsedMs": 5263,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 1339,
+          "outputTokens": 2875,
+          "reasoningTokens": 1722
+        }
+      ],
+      "checks": [
+        {
+          "key": "deliverables",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "features",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "content",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "deadline",
+          "expected": "Unclear",
+          "actual": "Unclear",
+          "correct": true
+        },
+        {
+          "key": "responsibilities",
+          "expected": "Confirmed",
+          "actual": "Missing",
+          "correct": false
+        },
+        {
+          "key": "constraints",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        },
+        {
+          "key": "acceptance",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Deliverable",
+            "title": "Booking app",
+            "status": "Confirmed",
+            "value": "A booking app",
+            "evidence": [
+              "Deliver a booking app"
+            ],
+            "note": "Sole deliverable named; no pages/modules specified."
+          },
+          {
+            "id": "point-2",
+            "category": "Feature",
+            "title": "Book appointments",
+            "status": "Confirmed",
+            "value": "Users can book appointments",
+            "evidence": [
+              "users can book and cancel appointments"
+            ],
+            "note": "Stated user action."
+          },
+          {
+            "id": "point-3",
+            "category": "Feature",
+            "title": "Cancel appointments",
+            "status": "Confirmed",
+            "value": "Users can cancel appointments",
+            "evidence": [
+              "users can book and cancel appointments"
+            ],
+            "note": "Stated user action."
+          },
+          {
+            "id": "point-4",
+            "category": "Other",
+            "title": "App copy source",
+            "status": "Confirmed",
+            "value": "Client provides app copy",
+            "evidence": [
+              "The client will provide app copy."
+            ],
+            "note": "Copy provider named; other assets unstated."
+          },
+          {
+            "id": "point-5",
+            "category": "Date",
+            "title": "Launch date",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "No launch date has been set."
+            ],
+            "note": "Explicitly undecided; no reference date, so none inferred."
+          },
+          {
+            "id": "point-6",
+            "category": "Acceptance",
+            "title": "Definition of done",
+            "status": "Confirmed",
+            "value": "A booking and a cancellation both succeed",
+            "evidence": [
+              "Done means a booking and cancellation both succeed."
+            ],
+            "note": "Explicit completion test, not a review task."
+          },
+          {
+            "id": "point-7",
+            "category": "Other",
+            "title": "Platform, stack, page structure",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Not stated in request."
+          },
+          {
+            "id": "point-8",
+            "category": "Constraint",
+            "title": "Budget, scope, technical limits",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No limits stated."
+          },
+          {
+            "id": "point-9",
+            "category": "Responsibility",
+            "title": "Owners for build, testing, launch",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Only copy provider is assigned (see P4)."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "status": "Confirmed",
+            "value": "A booking app",
+            "evidence": [
+              "Deliver a booking app"
+            ],
+            "note": "No further page or module structure stated.",
+            "label": "Deliverables"
+          },
+          {
+            "key": "features",
+            "status": "Confirmed",
+            "value": "Users can book appointments; users can cancel appointments",
+            "evidence": [
+              "users can book and cancel appointments"
+            ],
+            "note": "Two stated user actions.",
+            "label": "Features and user flows"
+          },
+          {
+            "key": "content",
+            "status": "Confirmed",
+            "value": "Client provides app copy",
+            "evidence": [
+              "The client will provide app copy."
+            ],
+            "note": "Logos, images, and other assets not stated.",
+            "label": "Content and assets"
+          },
+          {
+            "key": "deadline",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "No launch date has been set."
+            ],
+            "note": "The timing is explicitly undecided.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "label": "Responsibilities",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No owners for build, testing, or launch; copy provision tracked under content."
+          },
+          {
+            "key": "constraints",
+            "label": "Constraints",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No budget, scope, or technical limits stated."
+          },
+          {
+            "key": "acceptance",
+            "status": "Confirmed",
+            "value": "A booking and a cancellation both succeed",
+            "evidence": [
+              "Done means a booking and cancellation both succeed."
+            ],
+            "note": "Explicit completion test.",
+            "label": "Definition of done"
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-08",
+      "project": "booking",
+      "source": "Launch within two weeks of the signed agreement. The agreement date has not been supplied. The client will approve the copy before release. Keep the existing payment provider.",
+      "ok": true,
+      "elapsedMs": 11762,
+      "telemetry": [
+        {
+          "stage": "extract",
+          "attempt": 1,
+          "elapsedMs": 2871,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 652,
+          "outputTokens": 1595,
+          "reasoningTokens": 514
+        },
+        {
+          "stage": "verify",
+          "attempt": 1,
+          "elapsedMs": 8890,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 1313,
+          "outputTokens": 1903,
+          "reasoningTokens": 1271
+        }
+      ],
+      "checks": [
+        {
+          "key": "deliverables",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        },
+        {
+          "key": "features",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        },
+        {
+          "key": "content",
+          "expected": "Unclear",
+          "actual": "Missing",
+          "correct": false
+        },
+        {
+          "key": "deadline",
+          "expected": "Unclear",
+          "actual": "Unclear",
+          "correct": true
+        },
+        {
+          "key": "responsibilities",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "constraints",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "acceptance",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Date",
+            "title": "Launch timing",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "Launch within two weeks of the signed agreement",
+              "The agreement date has not been supplied."
+            ],
+            "note": "Relative deadline; no reference date, so no calendar date can be set."
+          },
+          {
+            "id": "point-2",
+            "category": "Date",
+            "title": "Signed agreement date",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "The agreement date has not been supplied."
+            ],
+            "note": "Explicitly addressed in the request as not supplied, so Undecided rather than unstated."
+          },
+          {
+            "id": "point-3",
+            "category": "Responsibility",
+            "title": "Copy approval owner",
+            "status": "Confirmed",
+            "value": "The client will approve the copy before release.",
+            "evidence": [
+              "The client will approve the copy before release."
+            ],
+            "note": "Approval task only; not a completion test."
+          },
+          {
+            "id": "point-4",
+            "category": "Constraint",
+            "title": "Payment provider",
+            "status": "Confirmed",
+            "value": "Keep the existing payment provider.",
+            "evidence": [
+              "Keep the existing payment provider."
+            ],
+            "note": "No provider named."
+          },
+          {
+            "id": "point-5",
+            "category": "Deliverable",
+            "title": "Deliverables / page structure",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No outputs or pages stated."
+          },
+          {
+            "id": "point-6",
+            "category": "Feature",
+            "title": "User actions and behavior",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No features stated."
+          },
+          {
+            "id": "point-7",
+            "category": "Other",
+            "title": "Who supplies the copy",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Copy is referenced, but its author/source is not stated."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "label": "Deliverables",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Not stated in request."
+          },
+          {
+            "key": "features",
+            "label": "Features and user flows",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Not stated in request."
+          },
+          {
+            "key": "content",
+            "label": "Content and assets",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Copy is referenced but no supplier named; only client approval stated."
+          },
+          {
+            "key": "deadline",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "The agreement date has not been supplied."
+            ],
+            "note": "The timing is explicitly undecided.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "status": "Confirmed",
+            "value": "The client will approve the copy before release.",
+            "evidence": [
+              "The client will approve the copy before release."
+            ],
+            "note": "Only stated owner assignment.",
+            "label": "Responsibilities"
+          },
+          {
+            "key": "constraints",
+            "status": "Confirmed",
+            "value": "Keep the existing payment provider.",
+            "evidence": [
+              "Keep the existing payment provider."
+            ],
+            "note": "Existing provider not named.",
+            "label": "Constraints"
+          },
+          {
+            "key": "acceptance",
+            "label": "Definition of done",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Copy approval is a review step, not an explicit completion test."
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-09",
+      "project": "research",
+      "source": "Prepare a research report and a slide deck. Interview five users. The researcher will conduct interviews; the client will recruit participants. Deliver by 4 April 2027. The report must include anonymized findings.",
+      "ok": true,
+      "elapsedMs": 15287,
+      "telemetry": [
+        {
+          "stage": "extract",
+          "attempt": 1,
+          "elapsedMs": 4462,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 664,
+          "outputTokens": 2546,
+          "reasoningTokens": 1214
+        },
+        {
+          "stage": "extract",
+          "attempt": 2,
+          "elapsedMs": 5222,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 686,
+          "outputTokens": 2739,
+          "reasoningTokens": 1392
+        },
+        {
+          "stage": "verify",
+          "attempt": 1,
+          "elapsedMs": 5603,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 1516,
+          "outputTokens": 1566,
+          "reasoningTokens": 761
+        }
+      ],
+      "checks": [
+        {
+          "key": "deliverables",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "features",
+          "expected": "Confirmed",
+          "actual": "Missing",
+          "correct": false
+        },
+        {
+          "key": "content",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        },
+        {
+          "key": "deadline",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "responsibilities",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "constraints",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        },
+        {
+          "key": "acceptance",
+          "expected": "Confirmed",
+          "actual": "Missing",
+          "correct": false
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Deliverable",
+            "title": "Research report",
+            "status": "Confirmed",
+            "value": "Research report",
+            "evidence": [
+              "Prepare a research report and a slide deck."
+            ],
+            "note": "First stated output; format not specified."
+          },
+          {
+            "id": "point-2",
+            "category": "Deliverable",
+            "title": "Slide deck",
+            "status": "Confirmed",
+            "value": "Slide deck",
+            "evidence": [
+              "Prepare a research report and a slide deck."
+            ],
+            "note": "Slide count and format not stated."
+          },
+          {
+            "id": "point-3",
+            "category": "Other",
+            "title": "Interview scope",
+            "status": "Confirmed",
+            "value": "Interview five users",
+            "evidence": [
+              "Interview five users."
+            ],
+            "note": "Fixed count of five users."
+          },
+          {
+            "id": "point-4",
+            "category": "Responsibility",
+            "title": "Conduct interviews",
+            "status": "Confirmed",
+            "value": "The researcher will conduct interviews",
+            "evidence": [
+              "The researcher will conduct interviews; the client will recruit participants."
+            ],
+            "note": "Owner stated as the researcher; no name given."
+          },
+          {
+            "id": "point-5",
+            "category": "Responsibility",
+            "title": "Recruit participants",
+            "status": "Confirmed",
+            "value": "the client will recruit participants",
+            "evidence": [
+              "The researcher will conduct interviews; the client will recruit participants."
+            ],
+            "note": "Owner stated as the client."
+          },
+          {
+            "id": "point-6",
+            "category": "Date",
+            "title": "Delivery date",
+            "status": "Confirmed",
+            "value": "Deliver by 4 April 2027",
+            "evidence": [
+              "Deliver by 4 April 2027."
+            ],
+            "note": "Absolute date; no milestones stated."
+          },
+          {
+            "id": "point-7",
+            "category": "Constraint",
+            "title": "Anonymization of report findings",
+            "status": "Confirmed",
+            "value": "The report must include anonymized findings",
+            "evidence": [
+              "The report must include anonymized findings."
+            ],
+            "note": "Stated as a report requirement."
+          },
+          {
+            "id": "point-8",
+            "category": "Responsibility",
+            "title": "Author of report and deck",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Owner of producing the report/deck not stated."
+          },
+          {
+            "id": "point-9",
+            "category": "Deliverable",
+            "title": "Report and deck format details",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Length, template, or structure not stated."
+          },
+          {
+            "id": "point-10",
+            "category": "Other",
+            "title": "Asset or branding provider",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Only participant recruitment ownership is stated."
+          },
+          {
+            "id": "point-11",
+            "category": "Acceptance",
+            "title": "Completion criteria",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No explicit completion test stated."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "status": "Confirmed",
+            "value": "Research report; slide deck",
+            "evidence": [
+              "Prepare a research report and a slide deck."
+            ],
+            "note": "Formats unspecified.",
+            "label": "Deliverables"
+          },
+          {
+            "key": "features",
+            "label": "Features and user flows",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No user actions or behaviors stated; interviews are research tasks."
+          },
+          {
+            "key": "content",
+            "label": "Content and assets",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No content or asset supplier named; client only recruits participants."
+          },
+          {
+            "key": "deadline",
+            "status": "Confirmed",
+            "value": "Deliver by 4 April 2027",
+            "evidence": [
+              "Deliver by 4 April 2027."
+            ],
+            "note": "Single absolute date.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "status": "Confirmed",
+            "value": "The researcher will conduct interviews; the client will recruit participants",
+            "evidence": [
+              "The researcher will conduct interviews; the client will recruit participants."
+            ],
+            "note": "Report/deck authorship unassigned.",
+            "label": "Responsibilities"
+          },
+          {
+            "key": "constraints",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No explicit project constraint was found in the cited phrase.",
+            "label": "Constraints"
+          },
+          {
+            "key": "acceptance",
+            "label": "Definition of done",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No explicit completion test; anonymization is a content rule."
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-10",
+      "project": "design",
+      "source": "Produce three logo concepts and a brand guide. The client says make it modern and premium. The designer supplies artwork. Two rounds of revisions are included. Final approval requires the client to select one concept.",
+      "ok": true,
+      "elapsedMs": 11535,
+      "telemetry": [
+        {
+          "stage": "extract",
+          "attempt": 1,
+          "elapsedMs": 4809,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 661,
+          "outputTokens": 2486,
+          "reasoningTokens": 1325
+        },
+        {
+          "stage": "extract",
+          "attempt": 2,
+          "elapsedMs": 3550,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 683,
+          "outputTokens": 1936,
+          "reasoningTokens": 874
+        },
+        {
+          "stage": "verify",
+          "attempt": 1,
+          "elapsedMs": 3175,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 1321,
+          "outputTokens": 1615,
+          "reasoningTokens": 997
+        }
+      ],
+      "checks": [
+        {
+          "key": "deliverables",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "features",
+          "expected": "Unclear",
+          "actual": "Missing",
+          "correct": false
+        },
+        {
+          "key": "content",
+          "expected": "Missing",
+          "actual": "Confirmed",
+          "correct": false
+        },
+        {
+          "key": "deadline",
+          "expected": "Missing",
+          "actual": "Missing",
+          "correct": true
+        },
+        {
+          "key": "responsibilities",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "constraints",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        },
+        {
+          "key": "acceptance",
+          "expected": "Confirmed",
+          "actual": "Confirmed",
+          "correct": true
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Deliverable",
+            "title": "Logo concepts",
+            "status": "Confirmed",
+            "value": "Three logo concepts",
+            "evidence": [
+              "Produce three logo concepts"
+            ],
+            "note": "Quantity stated: three."
+          },
+          {
+            "id": "point-2",
+            "category": "Deliverable",
+            "title": "Brand guide",
+            "status": "Confirmed",
+            "value": "A brand guide",
+            "evidence": [
+              "Produce three logo concepts and a brand guide"
+            ],
+            "note": "No page count or contents specified."
+          },
+          {
+            "id": "point-3",
+            "category": "Feature",
+            "title": "User-facing features",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No user actions or system behavior stated."
+          },
+          {
+            "id": "point-4",
+            "category": "Other",
+            "title": "Visual style direction",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "The client says make it modern and premium"
+            ],
+            "note": "Subjective terms; client gives no definition."
+          },
+          {
+            "id": "point-5",
+            "category": "Responsibility",
+            "title": "Artwork production owner",
+            "status": "Confirmed",
+            "value": "Designer supplies artwork",
+            "evidence": [
+              "The designer supplies artwork"
+            ],
+            "note": "Owner named for artwork only."
+          },
+          {
+            "id": "point-6",
+            "category": "Constraint",
+            "title": "Revision allowance",
+            "status": "Confirmed",
+            "value": "Two rounds of revisions are included",
+            "evidence": [
+              "Two rounds of revisions are included"
+            ],
+            "note": "Scope limit; rounds not defined."
+          },
+          {
+            "id": "point-7",
+            "category": "Acceptance",
+            "title": "Completion condition",
+            "status": "Confirmed",
+            "value": "Client selects one concept",
+            "evidence": [
+              "Final approval requires the client to select one concept"
+            ],
+            "note": "Stated as a required condition for final approval."
+          },
+          {
+            "id": "point-8",
+            "category": "Date",
+            "title": "Deadline or schedule",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No dates or relative timing stated."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "status": "Confirmed",
+            "value": "Three logo concepts and a brand guide",
+            "evidence": [
+              "Produce three logo concepts and a brand guide"
+            ],
+            "note": "No structure specified for the guide.",
+            "label": "Deliverables"
+          },
+          {
+            "key": "features",
+            "label": "Features and user flows",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "None stated."
+          },
+          {
+            "key": "content",
+            "status": "Confirmed",
+            "value": "Designer supplies artwork",
+            "evidence": [
+              "The designer supplies artwork"
+            ],
+            "note": "Other asset/copy suppliers not stated.",
+            "label": "Content and assets"
+          },
+          {
+            "key": "deadline",
+            "label": "Deadline and milestones",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No dates given."
+          },
+          {
+            "key": "responsibilities",
+            "status": "Confirmed",
+            "value": "Designer supplies artwork; client selects one concept",
+            "evidence": [
+              "The designer supplies artwork",
+              "Final approval requires the client to select one concept"
+            ],
+            "note": "No named individuals.",
+            "label": "Responsibilities"
+          },
+          {
+            "key": "constraints",
+            "status": "Confirmed",
+            "value": "Two rounds of revisions are included",
+            "evidence": [
+              "Two rounds of revisions are included"
+            ],
+            "note": "Style ask \"modern and premium\" undefined.",
+            "label": "Constraints"
+          },
+          {
+            "key": "acceptance",
+            "status": "Confirmed",
+            "value": "Final approval requires the client to select one concept",
+            "evidence": [
+              "Final approval requires the client to select one concept"
+            ],
+            "note": "No quality or technical criteria stated.",
+            "label": "Definition of done"
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-12",
+      "project": "migration",
+      "ok": false,
+      "elapsedMs": 525,
+      "telemetry": [],
+      "error": {
+        "name": "Error",
+        "code": "rate_limit_exceeded",
+        "status": 429,
+        "stage": "extract"
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-11",
+      "project": "migration",
+      "ok": false,
+      "elapsedMs": 5863,
+      "telemetry": [
+        {
+          "stage": "extract",
+          "attempt": 1,
+          "elapsedMs": 3686,
+          "completion": "completed",
+          "incompleteReason": null,
+          "outputBudget": 8192,
+          "inputTokens": 663,
+          "outputTokens": 1953,
+          "reasoningTokens": 818
+        }
+      ],
+      "error": {
+        "name": "Error",
+        "code": "rate_limit_exceeded",
+        "status": 429,
+        "stage": "verify"
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-14",
+      "project": "training",
+      "ok": false,
+      "elapsedMs": 419,
+      "telemetry": [],
+      "error": {
+        "name": "Error",
+        "code": "rate_limit_exceeded",
+        "status": 429,
+        "stage": "extract"
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-13",
+      "project": "mobile",
+      "ok": false,
+      "elapsedMs": 1432,
+      "telemetry": [],
+      "error": {
+        "name": "Error",
+        "code": "rate_limit_exceeded",
+        "status": 429,
+        "stage": "extract"
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-15",
+      "project": "training",
+      "ok": false,
+      "elapsedMs": 382,
+      "telemetry": [],
+      "error": {
+        "name": "Error",
+        "code": "rate_limit_exceeded",
+        "status": 429,
+        "stage": "extract"
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-16",
+      "project": "ambiguous",
+      "ok": false,
+      "elapsedMs": 388,
+      "telemetry": [],
+      "error": {
+        "name": "Error",
+        "code": "rate_limit_exceeded",
+        "status": 429,
+        "stage": "extract"
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "id": "decision-set-17",
+      "project": "conflict",
+      "ok": false,
+      "elapsedMs": 399,
+      "telemetry": [],
+      "error": {
+        "name": "Error",
+        "code": "rate_limit_exceeded",
+        "status": 429,
+        "stage": "extract"
+      }
+    }
+  ]
+}

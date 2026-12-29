@@ -1,0 +1,1670 @@
+{
+  "generatedAt": "2026-12-23T18:19:35.412Z",
+  "summary": [
+    {
+      "model": "qwen4-35b-a3b",
+      "completed": 4,
+      "attempted": 4,
+      "correct": 24,
+      "checks": 28,
+      "meanMs": 7894
+    },
+    {
+      "model": "glm-5.3-flash",
+      "completed": 4,
+      "attempted": 4,
+      "correct": 27,
+      "checks": 28,
+      "meanMs": 45579
+    }
+  ],
+  "results": [
+    {
+      "model": "qwen4-35b-a3b",
+      "case": "bakery",
+      "elapsedMs": 10905,
+      "checks": [
+        {
+          "key": "deliverables",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "features",
+          "correct": false,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "content",
+          "correct": false,
+          "expected": "Confirmed",
+          "actual": "Unclear"
+        },
+        {
+          "key": "deadline",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "responsibilities",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "constraints",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "acceptance",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Deliverable",
+            "title": "Website type and page count",
+            "status": "Confirmed",
+            "value": "Five-page bakery website",
+            "evidence": [
+              "five-page bakery website"
+            ],
+            "note": "Page count and subject stated."
+          },
+          {
+            "id": "point-2",
+            "category": "Deliverable",
+            "title": "List of the five pages",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Only menu and contact form implied; other pages unstated."
+          },
+          {
+            "id": "point-3",
+            "category": "Deliverable",
+            "title": "Menu",
+            "status": "Confirmed",
+            "value": "Menu",
+            "evidence": [
+              "with a menu"
+            ],
+            "note": "Whether page or section is unstated."
+          },
+          {
+            "id": "point-4",
+            "category": "Feature",
+            "title": "Contact form",
+            "status": "Confirmed",
+            "value": "Contact form",
+            "evidence": [
+              "and a contact form"
+            ],
+            "note": "Fields and behavior beyond confirmation email unstated."
+          },
+          {
+            "id": "point-5",
+            "category": "Acceptance",
+            "title": "Contact form confirmation email",
+            "status": "Confirmed",
+            "value": "Contact form must send a confirmation email",
+            "evidence": [
+              "Acceptance requires the contact form to send a confirmation email."
+            ],
+            "note": "Explicit completion test."
+          },
+          {
+            "id": "point-6",
+            "category": "Acceptance",
+            "title": "Other acceptance criteria",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No criteria for pages, quality, or sign-off stated."
+          },
+          {
+            "id": "point-7",
+            "category": "Date",
+            "title": "Launch date",
+            "status": "Confirmed",
+            "value": "15 March 2027",
+            "evidence": [
+              "Launch on 15 March 2027."
+            ],
+            "note": "Absolute date given."
+          },
+          {
+            "id": "point-8",
+            "category": "Constraint",
+            "title": "Budget cap",
+            "status": "Confirmed",
+            "value": "Budget must stay under $4,000",
+            "evidence": [
+              "Budget must stay under $4,000."
+            ],
+            "note": "Amount and currency stated."
+          },
+          {
+            "id": "point-9",
+            "category": "Responsibility",
+            "title": "Photo supply",
+            "status": "Confirmed",
+            "value": "The client will provide photos",
+            "evidence": [
+              "The client will provide photos."
+            ],
+            "note": "Count, format, and delivery date unstated."
+          },
+          {
+            "id": "point-10",
+            "category": "Responsibility",
+            "title": "Build, hosting, and maintenance assignment",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Developer, host, and maintainer not named."
+          },
+          {
+            "id": "point-11",
+            "category": "Other",
+            "title": "Content provider for text and menu items",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Only photos are assigned."
+          },
+          {
+            "id": "point-12",
+            "category": "Other",
+            "title": "Branding and design direction",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No logo, brand, or style guidance given."
+          },
+          {
+            "id": "point-13",
+            "category": "Other",
+            "title": "Platform, hosting, and technical stack",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Not stated."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "status": "Confirmed",
+            "value": "Five-page bakery website with a menu and a contact form",
+            "evidence": [
+              "five-page bakery website",
+              "with a menu and a contact form"
+            ],
+            "note": "Individual page list beyond these not defined.",
+            "label": "Deliverables"
+          },
+          {
+            "key": "features",
+            "status": "Confirmed",
+            "value": "Contact form that sends a confirmation email",
+            "evidence": [
+              "and a contact form",
+              "Acceptance requires the contact form to send a confirmation email."
+            ],
+            "note": "No other user behaviors stated.",
+            "label": "Features and user flows"
+          },
+          {
+            "key": "content",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "The client will provide photos."
+            ],
+            "note": "Only photos assigned to client.",
+            "label": "Content and assets"
+          },
+          {
+            "key": "deadline",
+            "status": "Confirmed",
+            "value": "Launch on 15 March 2027",
+            "evidence": [
+              "Launch on 15 March 2027."
+            ],
+            "note": "Absolute date; no milestones stated.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "status": "Confirmed",
+            "value": "The client will provide photos",
+            "evidence": [
+              "The client will provide photos."
+            ],
+            "note": "Build, hosting, and maintenance owners unstated.",
+            "label": "Responsibilities"
+          },
+          {
+            "key": "constraints",
+            "status": "Confirmed",
+            "value": "Budget must stay under $4,000",
+            "evidence": [
+              "Budget must stay under $4,000."
+            ],
+            "note": "No other limits stated.",
+            "label": "Constraints"
+          },
+          {
+            "key": "acceptance",
+            "status": "Confirmed",
+            "value": "Contact form must send a confirmation email",
+            "evidence": [
+              "Acceptance requires the contact form to send a confirmation email."
+            ],
+            "note": "Only one acceptance test given.",
+            "label": "Definition of done"
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "case": "vague",
+      "elapsedMs": 10962,
+      "checks": [
+        {
+          "key": "deliverables",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "features",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "content",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "deadline",
+          "correct": true,
+          "expected": "Unclear",
+          "actual": "Unclear"
+        },
+        {
+          "key": "responsibilities",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "constraints",
+          "correct": false,
+          "expected": "Missing",
+          "actual": "Unclear"
+        },
+        {
+          "key": "acceptance",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Deliverable",
+            "title": "Primary deliverable",
+            "status": "Confirmed",
+            "value": "website",
+            "evidence": [
+              "Build a modern website"
+            ],
+            "note": "Artifact type stated only."
+          },
+          {
+            "id": "point-2",
+            "category": "Deliverable",
+            "title": "Page structure / sitemap",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No pages or sections listed."
+          },
+          {
+            "id": "point-3",
+            "category": "Feature",
+            "title": "User actions and behavior",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No functionality described."
+          },
+          {
+            "id": "point-4",
+            "category": "Constraint",
+            "title": "Visual style: \"modern\"",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "Build a modern website"
+            ],
+            "note": "Subjective, undefined by client."
+          },
+          {
+            "id": "point-5",
+            "category": "Constraint",
+            "title": "Visual style: \"clean\"",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "It should look clean."
+            ],
+            "note": "Subjective, undefined by client."
+          },
+          {
+            "id": "point-6",
+            "category": "Date",
+            "title": "Deadline",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "We need it within a week.",
+              "Build a modern website quickly"
+            ],
+            "note": "Relative timing, no reference date; \"quickly\" vaguer. Not converted to a calendar date."
+          },
+          {
+            "id": "point-7",
+            "category": "Responsibility",
+            "title": "Content provider",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "A website topic does not establish a content owner."
+          },
+          {
+            "id": "point-8",
+            "category": "Responsibility",
+            "title": "Branding / logo assets owner",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No branding assets or owner stated."
+          },
+          {
+            "id": "point-9",
+            "category": "Acceptance",
+            "title": "Completion test",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No explicit acceptance or sign-off criteria."
+          },
+          {
+            "id": "point-10",
+            "category": "Other",
+            "title": "Technology / platform",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No stack, CMS, or hosting specified."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "status": "Confirmed",
+            "value": "A website; pages/structure not specified",
+            "evidence": [
+              "Build a modern website"
+            ],
+            "note": "Deliverable type stated; page list absent.",
+            "label": "Deliverables"
+          },
+          {
+            "key": "features",
+            "label": "Features and user flows",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No user actions or behavior requested."
+          },
+          {
+            "key": "content",
+            "label": "Content and assets",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No text, images, or provider stated."
+          },
+          {
+            "key": "deadline",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "We need it within a week.",
+              "Build a modern website quickly"
+            ],
+            "note": "Relative deadline, no reference date given.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "label": "Responsibilities",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No owners for content, branding, or approval."
+          },
+          {
+            "key": "constraints",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "Build a modern website",
+              "It should look clean."
+            ],
+            "note": "Style adjectives undefined; timing handled under deadline.",
+            "label": "Constraints"
+          },
+          {
+            "key": "acceptance",
+            "label": "Definition of done",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No completion or review criteria given."
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "case": "finance",
+      "elapsedMs": 6217,
+      "checks": [
+        {
+          "key": "deliverables",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "features",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "content",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "deadline",
+          "correct": true,
+          "expected": "Unclear",
+          "actual": "Unclear"
+        },
+        {
+          "key": "responsibilities",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "constraints",
+          "correct": false,
+          "expected": "Missing",
+          "actual": "Unclear"
+        },
+        {
+          "key": "acceptance",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Deliverable",
+            "title": "Website",
+            "status": "Confirmed",
+            "value": "two-page finance website",
+            "evidence": [
+              "Build a modern two-page finance website."
+            ],
+            "note": "Website type and two-page count stated."
+          },
+          {
+            "id": "point-2",
+            "category": "Deliverable",
+            "title": "Pages",
+            "status": "Confirmed",
+            "value": "Home and Contact",
+            "evidence": [
+              "The pages are Home and Contact."
+            ],
+            "note": "Both page names stated."
+          },
+          {
+            "id": "point-3",
+            "category": "Constraint",
+            "title": "Visual style",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "Build a modern two-page finance website."
+            ],
+            "note": "\"modern\" is subjective and undefined by client."
+          },
+          {
+            "id": "point-4",
+            "category": "Date",
+            "title": "Launch timing",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "Launch within a week."
+            ],
+            "note": "Relative deadline; no reference date given."
+          },
+          {
+            "id": "point-5",
+            "category": "Feature",
+            "title": "User-facing functionality",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No forms, behaviors, or interactions stated."
+          },
+          {
+            "id": "point-6",
+            "category": "Responsibility",
+            "title": "Content and branding provider",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Finance topic alone does not state who supplies content or branding."
+          },
+          {
+            "id": "point-7",
+            "category": "Acceptance",
+            "title": "Completion criteria",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No explicit completion test or sign-off stated."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "status": "Confirmed",
+            "value": "Two-page finance website; pages: Home and Contact",
+            "evidence": [
+              "Build a modern two-page finance website.",
+              "The pages are Home and Contact."
+            ],
+            "note": "Two named pages.",
+            "label": "Deliverables"
+          },
+          {
+            "key": "features",
+            "label": "Features and user flows",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No features described."
+          },
+          {
+            "key": "content",
+            "label": "Content and assets",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No content, assets, or owner specified."
+          },
+          {
+            "key": "deadline",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "Launch within a week."
+            ],
+            "note": "Relative deadline; no reference date.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "label": "Responsibilities",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No owners or assignments stated."
+          },
+          {
+            "key": "constraints",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "Build a modern two-page finance website."
+            ],
+            "note": "Only stated constraint is subjective and undefined.",
+            "label": "Constraints"
+          },
+          {
+            "key": "acceptance",
+            "label": "Definition of done",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No completion test defined."
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "case": "conflicting-dates",
+      "elapsedMs": 3491,
+      "checks": [
+        {
+          "key": "deliverables",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "features",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "content",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "deadline",
+          "correct": true,
+          "expected": "Unclear",
+          "actual": "Unclear"
+        },
+        {
+          "key": "responsibilities",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "constraints",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "acceptance",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Deliverable",
+            "title": "Site scope",
+            "status": "Confirmed",
+            "value": "five-page site",
+            "evidence": [
+              "Build a five-page site."
+            ],
+            "note": "Only page count stated; page names/structure not given."
+          },
+          {
+            "id": "point-2",
+            "category": "Date",
+            "title": "Launch date",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "Launch deadline is 30 June 2027.",
+              "The tracker says launch is 15 July 2027.",
+              "We have not chosen which date is correct."
+            ],
+            "note": "Conflicting candidates; client has not decided."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "status": "Confirmed",
+            "value": "five-page site",
+            "evidence": [
+              "Build a five-page site."
+            ],
+            "note": "Page names/structure not stated.",
+            "label": "Deliverables"
+          },
+          {
+            "key": "features",
+            "label": "Features and user flows",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No user actions or behavior stated."
+          },
+          {
+            "key": "content",
+            "label": "Content and assets",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No content, media, or branding provider stated."
+          },
+          {
+            "key": "deadline",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "Launch deadline is 30 June 2027.",
+              "The tracker says launch is 15 July 2027.",
+              "We have not chosen which date is correct."
+            ],
+            "note": "Two conflicting dates; needs client confirmation.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "label": "Responsibilities",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No owners assigned."
+          },
+          {
+            "key": "constraints",
+            "label": "Constraints",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No budget, tech, or other limits stated."
+          },
+          {
+            "key": "acceptance",
+            "label": "Definition of done",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No explicit completion test stated."
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "glm-5.3-flash",
+      "case": "bakery",
+      "elapsedMs": 50032,
+      "checks": [
+        {
+          "key": "deliverables",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "features",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "content",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "deadline",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "responsibilities",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "constraints",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "acceptance",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Deliverable",
+            "title": "Five-page bakery website",
+            "status": "Confirmed",
+            "value": "Five-page bakery website",
+            "evidence": [
+              "Build a five-page bakery website"
+            ],
+            "note": "Page count confirmed; page names not stated."
+          },
+          {
+            "id": "point-2",
+            "category": "Deliverable",
+            "title": "Specific pages / page structure",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Only the count (five pages) is given; individual pages are not specified."
+          },
+          {
+            "id": "point-3",
+            "category": "Feature",
+            "title": "Menu",
+            "status": "Confirmed",
+            "value": "A menu",
+            "evidence": [
+              "with a menu"
+            ],
+            "note": "Menu items and content are not specified."
+          },
+          {
+            "id": "point-4",
+            "category": "Feature",
+            "title": "Contact form",
+            "status": "Confirmed",
+            "value": "A contact form",
+            "evidence": [
+              "and a contact form"
+            ],
+            "note": "Form fields and behavior beyond the acceptance criterion are not specified."
+          },
+          {
+            "id": "point-5",
+            "category": "Responsibility",
+            "title": "Photos provided by client",
+            "status": "Confirmed",
+            "value": "Client provides photos",
+            "evidence": [
+              "The client will provide photos."
+            ],
+            "note": "Covers photos only; other content sources are not stated."
+          },
+          {
+            "id": "point-6",
+            "category": "Responsibility",
+            "title": "Menu items and site text provider",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Request does not state who supplies menu items or other site content."
+          },
+          {
+            "id": "point-7",
+            "category": "Date",
+            "title": "Launch date",
+            "status": "Confirmed",
+            "value": "15 March 2027",
+            "evidence": [
+              "Launch on 15 March 2027."
+            ],
+            "note": "Absolute calendar date given."
+          },
+          {
+            "id": "point-8",
+            "category": "Constraint",
+            "title": "Budget limit",
+            "status": "Confirmed",
+            "value": "Under $4,000",
+            "evidence": [
+              "Budget must stay under $4,000."
+            ],
+            "note": "No further detail on what the budget covers."
+          },
+          {
+            "id": "point-9",
+            "category": "Acceptance",
+            "title": "Confirmation email test",
+            "status": "Confirmed",
+            "value": "Contact form sends a confirmation email",
+            "evidence": [
+              "Acceptance requires the contact form to send a confirmation email."
+            ],
+            "note": "Explicit completion criterion stated."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "status": "Confirmed",
+            "value": "Five-page bakery website with a menu and a contact form",
+            "evidence": [
+              "Build a five-page bakery website with a menu and a contact form."
+            ],
+            "note": "Five pages confirmed; specific page names not stated.",
+            "label": "Deliverables"
+          },
+          {
+            "key": "features",
+            "status": "Confirmed",
+            "value": "Menu; contact form",
+            "evidence": [
+              "with a menu",
+              "and a contact form"
+            ],
+            "note": "Feature details beyond these are not specified.",
+            "label": "Features and user flows"
+          },
+          {
+            "key": "content",
+            "status": "Confirmed",
+            "value": "Photos provided by client",
+            "evidence": [
+              "The client will provide photos."
+            ],
+            "note": "Menu items and other content providers are not stated.",
+            "label": "Content and assets"
+          },
+          {
+            "key": "deadline",
+            "status": "Confirmed",
+            "value": "Launch on 15 March 2027",
+            "evidence": [
+              "Launch on 15 March 2027."
+            ],
+            "note": "Absolute date; no ambiguity.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "status": "Confirmed",
+            "value": "Client provides photos",
+            "evidence": [
+              "The client will provide photos."
+            ],
+            "note": "Builder/owner of other tasks is not named.",
+            "label": "Responsibilities"
+          },
+          {
+            "key": "constraints",
+            "status": "Confirmed",
+            "value": "Budget under $4,000",
+            "evidence": [
+              "Budget must stay under $4,000."
+            ],
+            "note": "Budget cap stated.",
+            "label": "Constraints"
+          },
+          {
+            "key": "acceptance",
+            "status": "Confirmed",
+            "value": "Contact form sends a confirmation email",
+            "evidence": [
+              "Acceptance requires the contact form to send a confirmation email."
+            ],
+            "note": "Explicit completion test stated.",
+            "label": "Definition of done"
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "glm-5.3-flash",
+      "case": "vague",
+      "elapsedMs": 64545,
+      "checks": [
+        {
+          "key": "deliverables",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "features",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "content",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "deadline",
+          "correct": true,
+          "expected": "Unclear",
+          "actual": "Unclear"
+        },
+        {
+          "key": "responsibilities",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "constraints",
+          "correct": false,
+          "expected": "Missing",
+          "actual": "Unclear"
+        },
+        {
+          "key": "acceptance",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Deliverable",
+            "title": "Website",
+            "status": "Confirmed",
+            "value": "A website",
+            "evidence": [
+              "Build a modern website quickly."
+            ],
+            "note": "Only output named in the request."
+          },
+          {
+            "id": "point-2",
+            "category": "Constraint",
+            "title": "Visual style",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "Build a modern website quickly.",
+              "It should look clean."
+            ],
+            "note": "Subjective terms; client has not defined what modern or clean means."
+          },
+          {
+            "id": "point-3",
+            "category": "Date",
+            "title": "Delivery timeline",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "We need it within a week."
+            ],
+            "note": "Relative deadline lacks a reference date; not converted to a calendar date. 'Quickly' is also subjective."
+          },
+          {
+            "id": "point-4",
+            "category": "Feature",
+            "title": "Features",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No user actions or behaviors stated."
+          },
+          {
+            "id": "point-5",
+            "category": "Deliverable",
+            "title": "Pages / site structure",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No page count or structure stated."
+          },
+          {
+            "id": "point-6",
+            "category": "Responsibility",
+            "title": "Build owner",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No party assigned to build; 'We' identifies only the requester."
+          },
+          {
+            "id": "point-7",
+            "category": "Other",
+            "title": "Content and branding provider",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Website topic alone does not establish who provides content or branding."
+          },
+          {
+            "id": "point-8",
+            "category": "Acceptance",
+            "title": "Acceptance criteria",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No explicit completion test; 'It should look clean' is subjective, not a test."
+          },
+          {
+            "id": "point-9",
+            "category": "Constraint",
+            "title": "Budget / other limits",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No budget or other limits stated."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "status": "Confirmed",
+            "value": "website",
+            "evidence": [
+              "Build a modern website quickly."
+            ],
+            "note": "Single output named; no pages or structure specified.",
+            "label": "Deliverables"
+          },
+          {
+            "key": "features",
+            "label": "Features and user flows",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No features stated."
+          },
+          {
+            "key": "content",
+            "label": "Content and assets",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No content or branding source stated."
+          },
+          {
+            "key": "deadline",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "We need it within a week."
+            ],
+            "note": "Needs a reference date; kept as stated, not converted. 'Quickly' is also subjective timing.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "label": "Responsibilities",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No owner assigned for any task."
+          },
+          {
+            "key": "constraints",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "Build a modern website quickly.",
+              "It should look clean.",
+              "We need it within a week."
+            ],
+            "note": "Style terms undefined; timeline is relative.",
+            "label": "Constraints"
+          },
+          {
+            "key": "acceptance",
+            "label": "Definition of done",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No explicit completion criteria."
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "glm-5.3-flash",
+      "case": "finance",
+      "elapsedMs": 33540,
+      "checks": [
+        {
+          "key": "deliverables",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "features",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "content",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "deadline",
+          "correct": true,
+          "expected": "Unclear",
+          "actual": "Unclear"
+        },
+        {
+          "key": "responsibilities",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "constraints",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "acceptance",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Deliverable",
+            "title": "Two-page finance website",
+            "status": "Confirmed",
+            "value": "Two-page finance website",
+            "evidence": [
+              "Build a modern two-page finance website."
+            ],
+            "note": "Core deliverable explicitly stated."
+          },
+          {
+            "id": "point-2",
+            "category": "Deliverable",
+            "title": "Page structure",
+            "status": "Confirmed",
+            "value": "Home, Contact",
+            "evidence": [
+              "The pages are Home and Contact."
+            ],
+            "note": "Both page names are specified."
+          },
+          {
+            "id": "point-3",
+            "category": "Other",
+            "title": "Design style",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "modern"
+            ],
+            "note": "Subjective term; client has not defined what 'modern' means for this project."
+          },
+          {
+            "id": "point-4",
+            "category": "Date",
+            "title": "Launch timing",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "Launch within a week."
+            ],
+            "note": "Relative deadline; needs a reference date and must not be converted to a calendar date."
+          },
+          {
+            "id": "point-5",
+            "category": "Responsibility",
+            "title": "Content and asset provision",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Request does not state who supplies text, images, or branding; the finance topic alone does not assign content ownership."
+          },
+          {
+            "id": "point-6",
+            "category": "Feature",
+            "title": "Site functionality",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No user actions, features, or behaviors are stated."
+          },
+          {
+            "id": "point-7",
+            "category": "Acceptance",
+            "title": "Acceptance criteria",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No completion test or acceptance criteria are stated."
+          },
+          {
+            "id": "point-8",
+            "category": "Constraint",
+            "title": "Project constraints",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No technical, budget, or scope limits are stated."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "status": "Confirmed",
+            "value": "Two-page finance website with Home and Contact pages",
+            "evidence": [
+              "Build a modern two-page finance website.",
+              "The pages are Home and Contact."
+            ],
+            "note": "Deliverable and page structure are explicit.",
+            "label": "Deliverables"
+          },
+          {
+            "key": "features",
+            "label": "Features and user flows",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No features or functionality described."
+          },
+          {
+            "key": "content",
+            "label": "Content and assets",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No provider of copy, images, or branding is named."
+          },
+          {
+            "key": "deadline",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "Launch within a week."
+            ],
+            "note": "Relative deadline; requires a reference date before it can be fixed.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "label": "Responsibilities",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No owners or roles are assigned."
+          },
+          {
+            "key": "constraints",
+            "label": "Constraints",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No restrictions or limits stated."
+          },
+          {
+            "key": "acceptance",
+            "label": "Definition of done",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No explicit completion test or acceptance criteria."
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    },
+    {
+      "model": "glm-5.3-flash",
+      "case": "conflicting-dates",
+      "elapsedMs": 34197,
+      "checks": [
+        {
+          "key": "deliverables",
+          "correct": true,
+          "expected": "Confirmed",
+          "actual": "Confirmed"
+        },
+        {
+          "key": "features",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "content",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "deadline",
+          "correct": true,
+          "expected": "Unclear",
+          "actual": "Unclear"
+        },
+        {
+          "key": "responsibilities",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "constraints",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        },
+        {
+          "key": "acceptance",
+          "correct": true,
+          "expected": "Missing",
+          "actual": "Missing"
+        }
+      ],
+      "review": {
+        "points": [
+          {
+            "id": "point-1",
+            "category": "Deliverable",
+            "title": "Site scope (page count)",
+            "status": "Confirmed",
+            "value": "Five-page site",
+            "evidence": [
+              "Build a five-page site."
+            ],
+            "note": "Page count stated; specific pages and topics not stated."
+          },
+          {
+            "id": "point-2",
+            "category": "Deliverable",
+            "title": "Page list / site structure",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "Only the page count is given; no page names or structure stated."
+          },
+          {
+            "id": "point-3",
+            "category": "Date",
+            "title": "Launch deadline",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "Launch deadline is 30 June 2027.",
+              "The tracker says launch is 15 July 2027.",
+              "We have not chosen which date is correct."
+            ],
+            "note": "Conflicting date candidates; client states no decision has been made."
+          },
+          {
+            "id": "point-4",
+            "category": "Feature",
+            "title": "Features and functionality",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No features or user actions stated."
+          },
+          {
+            "id": "point-5",
+            "category": "Other",
+            "title": "Content and assets",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No copy, images, branding, or asset sources stated."
+          },
+          {
+            "id": "point-6",
+            "category": "Responsibility",
+            "title": "Responsibilities and owners",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No owners or role assignments stated."
+          },
+          {
+            "id": "point-7",
+            "category": "Constraint",
+            "title": "Constraints",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No technical, budget, or other limits stated."
+          },
+          {
+            "id": "point-8",
+            "category": "Acceptance",
+            "title": "Acceptance criteria",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No explicit completion test or acceptance criteria stated."
+          }
+        ],
+        "decisions": [
+          {
+            "key": "deliverables",
+            "status": "Confirmed",
+            "value": "Five-page site",
+            "evidence": [
+              "Build a five-page site."
+            ],
+            "note": "Page count confirmed; page list not stated.",
+            "label": "Deliverables"
+          },
+          {
+            "key": "features",
+            "label": "Features and user flows",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No features stated."
+          },
+          {
+            "key": "content",
+            "label": "Content and assets",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No content or assets stated."
+          },
+          {
+            "key": "deadline",
+            "status": "Unclear",
+            "value": null,
+            "evidence": [
+              "Launch deadline is 30 June 2027.",
+              "The tracker says launch is 15 July 2027.",
+              "We have not chosen which date is correct."
+            ],
+            "note": "Conflicting date candidates; client has not chosen which is correct.",
+            "label": "Deadline and milestones"
+          },
+          {
+            "key": "responsibilities",
+            "label": "Responsibilities",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No owners assigned."
+          },
+          {
+            "key": "constraints",
+            "label": "Constraints",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No constraints stated."
+          },
+          {
+            "key": "acceptance",
+            "label": "Definition of done",
+            "status": "Missing",
+            "value": null,
+            "evidence": [],
+            "note": "No acceptance criteria stated."
+          }
+        ],
+        "mode": "ai",
+        "redactedSecrets": false
+      }
+    }
+  ],
+  "baseline": {
+    "model": "qwen3.5-397b",
+    "correct": 22,
+    "checks": 28,
+    "meanMs": 108781
+  }
+}
