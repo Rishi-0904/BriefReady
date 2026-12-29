@@ -19,7 +19,9 @@ The cases and labels were fixed before the first successful Adaption call. The e
 
 ## Independence and limits
 
-This is an independent held-out **development evaluation**, not an independent human benchmark. One author wrote the scenarios and labels, and those labels were not blinded or adjudicated by a second person. The cases are synthetic rather than collected from client projects. Manually authored patterns may mark a reasonable paraphrase wrong, and ambiguity in the labels can affect field agreement. The results should be reported with these limits and should not be compared directly with the older 17-case development-set score.
+The original run in `verified/report.md` was a held-out **development evaluation**, not an independent human benchmark. One author wrote the scenarios and labels, and those labels were not blinded or adjudicated by a second person. The cases are synthetic rather than collected from client projects. Manually authored patterns may mark a reasonable paraphrase wrong, and ambiguity in the labels can affect field agreement.
+
+After reviewing results from this set and refining the Qwen4 prompt and decision rules, the same 40 cases were run again. See [`post-fix-regression.md`](post-fix-regression.md). That score is a post-change development/regression result: the cases are no longer untouched by refinement and must not be presented as a blind holdout score. A new locked, independently authored and adjudicated set is needed to estimate performance on unseen requests. Neither run should be compared directly with the older 17-case development-set score.
 
 ## Reproduction
 
