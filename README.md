@@ -71,6 +71,7 @@ The readiness score is calculated using fixed field weights, with unresolved cri
 | Adaption Labs API   | AI-powered requirement analysis             |
 | Zod                 | Structured response and evidence validation |
 | LocalStorage        | Browser-local project persistence           |
+| Upstash Redis       | Resumable AI review-job status and results (24-hour TTL) |
 | Node.js Test Runner | Automated regression testing                |
 
 ## 🏗️ Architecture
@@ -79,13 +80,15 @@ BriefReady follows a simple architecture designed around evidence validation and
 
 ```mermaid
 flowchart LR
-    A["React Workspace"] --> B["Node.js API"]
+    A["React Workspace"] -->|"analysis and review-job requests"| B["Node.js API"]
     B --> C["Adaption Responses API"]
     C --> D["Zod Evidence Validation"]
-    D --> A
-    A --> E["LocalStorage"]
-    A --> F["Reconciliation Engine"]
-    F --> A
+    D --> B
+    B <--> E["Upstash Redis<br/>Review-job state and results"]
+    B -->|"validated result"| A
+    A <--> F["Browser LocalStorage<br/>Projects and revision history"]
+    A --> G["Reconciliation Engine"]
+    G --> A
 ```
 
 **Key architectural decisions:**
@@ -278,6 +281,7 @@ BriefReady is designed to keep users in control of their project information.
 A few things worth knowing:
 
 - Projects and conversation history are stored in browser LocalStorage. There are no BriefReady user accounts.
+- Upstash Redis stores resumable AI review-job status, progress and results for 24 hours. It is not the project database or cross-device project sync. Vercel requires the Upstash environment variables for review jobs; local development falls back to process memory.
 - LocalStorage is not encrypted by the application.
 - AI analysis sends request content to Adaption when AI mode is enabled. Gmail result snippets go to Adaption when you request relevance sorting; full thread text goes only for a conversation you choose to analyze.
 - The Gmail connection requests read-only message access and permission to send. Production use with public Google accounts may require Google OAuth verification. Google classifies `gmail.readonly` as restricted, which can require a security assessment for server-side processing.
