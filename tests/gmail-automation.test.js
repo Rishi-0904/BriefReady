@@ -67,13 +67,30 @@ test('automated replies preserve evidence, update generated edits and are idempo
 function createHarness() {
   const props = {}, files = new Map(), jobs = new Map(), drafts = [], forms = new Map();
   let triggers = 0, expired = false;
+  function draftHandle(record) {
+    return {
+      getId: () => record.id,
+      getMessage: () => ({ getPlainBody: () => record.body, getSubject: () => record.subject,
+        getTo: () => record.recipient, getCc: () => record.cc || '', getBcc: () => record.bcc || '' }),
+      update: (recipient, subject, body, options = {}) => {
+        record.recipient = recipient; record.subject = subject; record.body = body;
+        if (options.cc !== undefined) record.cc = options.cc;
+        if (options.bcc !== undefined) record.bcc = options.bcc;
+        record.updateCount = (record.updateCount || 0) + 1;
+        return draftHandle(record);
+      },
+    };
+  }
+  function addDraft(record) { drafts.push(record); return draftHandle(record); }
+  function makeMessage(m) { return {
+    getId: () => m.id, getFrom: () => m.from, getPlainBody: () => m.body, isDraft: () => false,
+    createDraftReply: (body) => addDraft({ id: 'draft-' + (drafts.length + 1), sourceMessageId: m.id,
+      recipient: 'client@example.com', subject: 'Re: Example', body, cc: '', bcc: '' }),
+  }; }
   const messages = [
     { id: 'baseline', from: 'me@example.com', body: original },
     { id: 'reply-1', from: 'Client <client@example.com>', body: reply },
-  ].map((m) => ({
-    getId: () => m.id, getFrom: () => m.from, getPlainBody: () => m.body, isDraft: () => false,
-    createDraftReply: (body) => { drafts.push({ id: m.id, body }); return { getId: () => 'draft-' + drafts.length }; },
-  }));
+  ].map(makeMessage);
   const file = (id) => ({
     getId: () => id, getBlob: () => ({ getDataAsString: () => files.get(id) }),
     setContent: (text) => files.set(id, text),
@@ -115,7 +132,9 @@ function createHarness() {
     GmailApp: {
       getThreadById: (id) => id === 'thread' ? { getMessages: () => messages } : null,
       getMessageById: (id) => messages.find((m) => m.getId() === id), getAliases: () => [],
-      createDraft: (recipient, subject, body) => { drafts.push({ recipient, subject, body }); return { getId: () => 'new-draft' }; },
+      getDraft: (id) => { const record = drafts.find((draft) => draft.id === id); if (!record) throw new Error('Draft not found.'); return draftHandle(record); },
+      getDrafts: () => drafts.map(draftHandle),
+      createDraft: (recipient, subject, body) => addDraft({ id: 'new-draft-' + (drafts.length + 1), recipient, subject, body }),
     },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'me@example.com' }) },
     LockService: { getScriptLock: () => lock },
@@ -142,7 +161,8 @@ function createHarness() {
   for (const path of ['integrations/gmail/ProjectCore.gs', 'integrations/gmail/Automation.gs']) {
     vm.runInContext(readFileSync(path, 'utf8'), context, { filename: path });
   }
-  return { api: context, drafts, jobs, messages, forms, getTriggers: () => triggers, expire: () => { expired = true; } };
+  return { api: context, drafts, jobs, messages, forms, addMessage: (message) => messages.push(makeMessage(message)),
+    getTriggers: () => triggers, expire: () => { expired = true; } };
 }
 
 test('scheduled Apps Script links, resumes and drafts once without sending', () => {
@@ -164,11 +184,35 @@ test('scheduled Apps Script links, resumes and drafts once without sending', () 
   assert.equal(h.drafts.length, 1);
   h.api.syncBriefReadyProjects();
   assert.equal(h.drafts.length, 1);
-  assert.equal(h.jobs.size, 1);
+  h.addMessage({ id: 'reply-2', from: 'Client <client@example.com>', body: 'The client will supply the copy and logo by 10 June.' });
+  h.api.syncBriefReadyProjects();
+  const refreshedSync = h.api.syncBriefReadyProjects();
+  assert.equal(refreshedSync.projects[0].replyProcessed, true);
+  assert.equal(refreshedSync.projects[0].draftAction, 'updated');
+  assert.equal(h.drafts.length, 1, 'a later reply updates the managed draft instead of creating a duplicate');
+  assert.equal(h.drafts[0].updateCount, 1);
+  assert.equal(h.jobs.size, 2);
   h.api.updateAutomationProject(p.id, 'pause');
   assert.equal(h.api.getAutomationProject(p.id).meta.enabled, false);
   h.api.updateAutomationProject(p.id, 'resume');
   assert.equal(h.api.getAutomationProject(p.id).meta.enabled, true);
+});
+
+test('manually edited Gmail drafts are preserved and an explicit fresh draft gets a new version', () => {
+  const h = createHarness(), p = project();
+  h.api.linkAutomationProject({ version: 1, project: p }, 'thread', 'baseline', 'https://example.com', true);
+  h.api.syncBriefReadyProjects(); h.api.syncBriefReadyProjects();
+  h.drafts[0].body = 'Human-edited reply that must stay intact.';
+  h.addMessage({ id: 'reply-2', from: 'Client <client@example.com>', body: 'Please use the new scope and revised dates.' });
+  h.api.syncBriefReadyProjects(); h.api.syncBriefReadyProjects();
+  assert.equal(h.drafts.length, 1);
+  assert.equal(h.drafts[0].body, 'Human-edited reply that must stay intact.');
+  assert.equal(h.api.getAutomationProject(p.id).meta.draftState, 'needs-review');
+  h.api.updateAutomationProject(p.id, 'draft');
+  assert.equal(h.drafts.length, 2);
+  assert.equal(h.drafts[0].body, 'Human-edited reply that must stay intact.');
+  assert.equal(h.api.getAutomationProject(p.id).meta.draftState, 'ready');
+  assert.equal(h.api.getAutomationProject(p.id).meta.draftAction, 'created-new-version');
 });
 
 test('expired jobs pause until the owner explicitly retries', () => {
@@ -191,8 +235,7 @@ test('later replies are processed in order and client decisions stay tied to a r
   h.api.createAutomationInitialDraft({ version: 1, project: p }, 'client@example.com');
   assert.equal(h.drafts[0].recipient, 'client@example.com');
   h.api.linkAutomationProject({ version: 1, project: prepared.project }, 'thread', 'baseline', 'https://example.com', false);
-  h.messages.push({ getId: () => 'reply-2', getFrom: () => 'client@example.com',
-    getPlainBody: () => 'The client will supply the copy.', isDraft: () => false });
+  h.addMessage({ id: 'reply-2', from: 'client@example.com', body: 'The client will supply the copy.' });
   for (let i = 0; i < 4; i++) h.api.syncBriefReadyProjects();
   const saved = JSON.parse(h.api.exportAutomationProject(p.id));
   assert.equal(saved.messages.length, 3);

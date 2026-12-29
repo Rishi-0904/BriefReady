@@ -111,17 +111,58 @@ function brOwnAddresses_() {
   if (!primary) throw new Error('The Google account could not be identified.');
   return [primary].concat(GmailApp.getAliases());
 }
-function brMakeDraft_(meta, project) {
+function brMakeDraft_(meta, project, forceNew) {
   if (!meta.lastInboundId || !project.emailDraft || !project.questions.length) return;
   meta.draftState = 'creating';
   brSaveMeta_(meta);
   try {
-    var message = GmailApp.getMessageById(meta.lastInboundId);
-    var draft = message.createDraftReply(project.emailDraft.body);
+    var draft = null, action = 'created', existing = null;
+    if (meta.draftId && !forceNew) {
+      try { existing = GmailApp.getDraft(meta.draftId); }
+      catch (lookupError) {
+        var stillListed = GmailApp.getDrafts().some(function(item) { return item.getId() === meta.draftId; });
+        if (stillListed) throw lookupError;
+      }
+    }
+    if (existing && meta.draftBodySnapshot) {
+      var current = existing.getMessage();
+      var unchanged = current.getPlainBody() === meta.draftBodySnapshot &&
+        current.getSubject() === meta.draftSubjectSnapshot && current.getTo() === meta.draftRecipientSnapshot;
+      if (!unchanged) {
+        meta.draftState = 'needs-review';
+        meta.draftAction = 'preserved-edits';
+        brSaveMeta_(meta);
+        return;
+      }
+      var options = {};
+      if (current.getCc()) options.cc = current.getCc();
+      if (current.getBcc()) options.bcc = current.getBcc();
+      draft = Object.keys(options).length
+        ? existing.update(current.getTo(), current.getSubject(), project.emailDraft.body, options)
+        : existing.update(current.getTo(), current.getSubject(), project.emailDraft.body);
+      action = 'updated';
+    } else {
+      if (existing || meta.draftId) {
+        meta.previousDraftId = meta.draftId;
+        action = 'created-new-version';
+      }
+      var message = GmailApp.getMessageById(meta.lastInboundId);
+      if (!message) throw new Error('Latest client message is unavailable.');
+      draft = message.createDraftReply(project.emailDraft.body);
+    }
+    var savedMessage = draft.getMessage();
     meta.draftId = draft.getId();
+    meta.draftBodySnapshot = savedMessage.getPlainBody();
+    meta.draftSubjectSnapshot = savedMessage.getSubject();
+    meta.draftRecipientSnapshot = savedMessage.getTo();
+    meta.draftForInboundId = meta.lastInboundId;
+    meta.draftVersion = (meta.draftVersion || 0) + 1;
+    meta.draftUpdatedAt = new Date().toISOString();
+    meta.draftAction = action;
     meta.draftState = 'ready';
   } catch (e) {
     meta.draftState = 'needs-review';
+    meta.draftAction = 'needs-review';
   }
   brSaveMeta_(meta);
 }
@@ -238,7 +279,7 @@ function brSyncOne_(meta) {
   meta.lastInboundId = pending.messageId;
   meta.pending = null;
   meta.status = 'brief updated';
-  meta.draftState = project.questions.length ? 'not-created' : 'not-needed';
+  meta.draftState = project.questions.length ? 'not-created' : (meta.draftId ? 'outdated' : 'not-needed');
   brSaveMeta_(meta);
   if (meta.autoDraft && project.questions.length) brMakeDraft_(meta, project);
 }
@@ -256,7 +297,9 @@ function brSyncResult_(projects, busy) {
         draftState: meta.draftState || 'none',
         replyProcessed: meta.status === 'brief updated',
         reviewPending: Boolean(meta.pending),
-        draftCreated: meta.status === 'brief updated' && meta.draftState === 'ready'
+        draftCreated: meta.status === 'brief updated' && meta.draftState === 'ready',
+        draftAction: meta.draftAction || '',
+        draftUpdatedAt: meta.draftUpdatedAt || ''
       };
     })
   };
@@ -293,7 +336,8 @@ function listAutomationProjects() {
 function getAutomationProject(id) {
   var meta = brMeta_(id);
   return { meta: { id: meta.id, status: meta.status, enabled: meta.enabled, blocked: Boolean(meta.blocked),
-    draftState: meta.draftState, autoDraft: meta.autoDraft, updatedAt: meta.updatedAt },
+    draftState: meta.draftState, draftAction: meta.draftAction || '', draftUpdatedAt: meta.draftUpdatedAt || '',
+    draftVersion: meta.draftVersion || 0, autoDraft: meta.autoDraft, updatedAt: meta.updatedAt },
     summary: BriefReadyCore.automationSummary(brProject_(meta)) };
 }
 function exportAutomationProject(id) { return JSON.stringify(brProject_(brMeta_(id))); }
@@ -315,7 +359,7 @@ function updateAutomationProject(id, action, changeId, choice) {
     } else if (action === 'draft') {
       var current = brProject_(meta);
       if (!current.questions.length || !meta.lastInboundId) throw new Error('No follow-up draft is needed.');
-      brMakeDraft_(meta, current);
+      brMakeDraft_(meta, current, true);
     } else throw new Error('Unknown action.');
     brSaveMeta_(meta);
   } finally { lock.releaseLock(); }

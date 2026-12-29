@@ -143,8 +143,10 @@ function brShowResult(title,message,items,next){
 function brProjectOutcome(meta,summary){
   const pending=(summary.changes||[]).filter(change=>change.status==='pending').length;
   if(meta.blocked)return {title:'Automation paused',message:meta.status,next:'Use “Retry blocked review” after checking the project connection. A failed review will not be retried automatically.'};
+  if(meta.draftState==='needs-review')return {title:'Draft needs your review',message:meta.draftAction==='preserved-edits'?'Your existing Gmail draft had manual edits, so BriefReady preserved it without replacing its text.':'BriefReady could not confirm the latest draft state.',next:'Check Gmail Drafts. If you want a fresh AI version, choose “Create another Gmail draft”; your existing draft will be left untouched.'};
+  if(meta.draftState==='outdated')return {title:'Older draft is out of date',message:'The latest client reply resolved the remaining questions, so no new reply draft was created. A previous draft may still remain in Gmail.',next:'Do not send an older draft unless you review and update it first.'};
   if(meta.status==='review queued'||meta.status==='AI review running')return {title:'Client reply found',message:'BriefReady has queued the reply for AI review. The brief is not updated yet.',next:'Wait for the review to finish. Sync again in a few minutes to see the result.'};
-  if(meta.status==='brief updated')return {title:'Client reply reviewed',message:'The brief now includes the processed reply.'+(pending?' '+pending+' proposed change'+(pending===1?' needs':'s need')+' your review.':''),next:meta.draftState==='ready'?'Open Gmail Drafts and review the suggested reply before sending.':'Open the connected project and review its changed fields, evidence, and questions.'};
+  if(meta.status==='brief updated')return {title:'Client reply reviewed',message:'The brief now includes the processed reply.'+(pending?' '+pending+' proposed change'+(pending===1?' needs':'s need')+' your review.':''),next:meta.draftState==='ready'?(meta.draftAction==='updated'?'Open the existing Gmail draft in this conversation; BriefReady updated it in place. Review it before sending.':'Open the newest Gmail draft and review it before sending.'):'Open the connected project and review its changed fields, evidence, and questions.'};
   if(meta.status==='client decision recorded')return {title:'Client decision recorded',message:'The response is attached to its prepared brief revision.',next:'Review the decision in the project history. Prepare a new review if the brief changes.'};
   if(meta.status.toLowerCase().includes('unavailable')||meta.status.toLowerCase().includes('temporarily'))return {title:'Sync needs attention',message:meta.status,next:'Check the project connection and deployment status. If it remains paused, use the retry action.'};
   return {title:'Project status changed',message:meta.status,next:'Open the connected project to review its current status and next actions.'};
@@ -154,7 +156,8 @@ function brShowSyncResult(result){
   if(result.busy){brShowResult('Sync already running','Another scheduled or manual sync is still using the automation lock.',[],'Wait a moment, then choose Sync now again.');return;}
   const projects=result.projects||[];
   if(!projects.length){brShowResult('No connected projects','There were no projects for the sync to check.',[],'Paste a project handoff and choose “Add project for hosted reviews” or link a Gmail thread.');return;}
-  const lines=projects.slice(0,6).map(project=>project.name+': '+project.status+' · draft '+String(project.draftState||'none').replaceAll('-',' '));
+  const lines=projects.slice(0,6).map(project=>project.name+': '+project.status+' · draft '+String(project.draftState||'none').replaceAll('-',' ')+
+    (project.draftAction==='updated'?' · refreshed in place':project.draftAction==='created-new-version'?' · new version created':project.draftAction==='created'?' · created':''));
   if(projects.length>6)lines.push((projects.length-6)+' more project'+(projects.length-6===1?'':'s')+' checked.');
   const replies=projects.filter(project=>project.replyProcessed).length;
   const running=projects.some(project=>project.reviewPending||project.status==='AI review running'||project.status==='review queued');
@@ -162,11 +165,15 @@ function brShowSyncResult(result){
   const draft=projects.some(project=>project.draftCreated||project.draftState==='ready');
   const uncertainDraft=projects.some(project=>project.draftState==='needs-review');
   const outdatedDraft=projects.some(project=>project.draftState==='outdated');
+  const editedDraft=projects.some(project=>project.draftState==='needs-review'&&project.draftAction==='preserved-edits');
   let next='No new client reply was found. Scheduled checks continue every five minutes.';
   if(blocked)next='Select the paused project and choose “Retry blocked review” after checking its connection.';
   else if(running)next='The AI review is still running. Wait a few minutes, then choose Sync now again.';
+  else if(editedDraft)next='Your edited draft was preserved. Check Gmail Drafts; choose “Create another Gmail draft” for a fresh AI version.';
   else if(uncertainDraft)next='The last draft result is uncertain. Check Gmail Drafts before trying to create another draft.';
   else if(outdatedDraft)next='A brief change made the saved draft outdated. Review the brief, then create a fresh draft if needed.';
+  else if(draft&&projects.some(project=>project.draftAction==='created-new-version'))next='Open Gmail Drafts and open the newest reply version. The previous draft was left untouched.';
+  else if(draft&&projects.some(project=>project.draftAction==='updated'))next='Open the draft in this conversation. BriefReady refreshed the existing draft in place; review it before sending.';
   else if(draft)next='Open Gmail Drafts and review the suggested reply. BriefReady never sends it automatically.';
   else if(replies)next='Open the updated project and review its evidence, proposed changes, and clarification questions.';
   brShowResult('Sync checked',result.checked+' project'+(result.checked===1?'':'s')+' checked. '+replies+' new client repl'+(replies===1?'y was':'ies were')+' processed.',lines,next);
@@ -190,7 +197,9 @@ async function brRender(notify=false){
   if(notify&&prior&&(prior.status!==m.status&&importantStatus.includes(m.status)||prior.blocked!==m.blocked||prior.draftState!==m.draftState&&['ready','needs-review'].includes(m.draftState))){
     const outcome=brProjectOutcome(m,s);brShowResult(outcome.title,outcome.message,[m.name+': '+m.status],outcome.next);
   }
-  brText('h3',s.name);brText('p',m.status+' · Draft: '+m.draftState+' · '+m.updatedAt);
+  const draftAction=m.draftAction==='updated'?'updated in place':m.draftAction==='created-new-version'?'new version created':m.draftAction==='created'?'created':'';
+  const draftUpdated=m.draftUpdatedAt?' · '+(draftAction?draftAction+' · ':'')+'Latest draft: '+new Date(m.draftUpdatedAt).toLocaleString():'';
+  brText('h3',s.name);brText('p',m.status+' · Draft: '+m.draftState+draftUpdated+' · '+m.updatedAt);
   const syncToggle=brAction(m.enabled?'Pause sync':'Resume sync',()=>brUpdate(m.enabled?'pause':'resume'));
   if(!m.enabled)syncToggle.classList.add('completed-button');
   if(m.blocked)brAction('Retry blocked review',()=>brUpdate('retry'));
@@ -240,7 +249,9 @@ async function brRender(notify=false){
   });}
 }
 async function brUpdate(action,changeId,choice){
-  try{await brCall('updateAutomationProject',el('connected-projects').value,action,changeId||'',choice||'');await brRefresh();brStatus('Updated.');}
+  try{const data=await brCall('updateAutomationProject',el('connected-projects').value,action,changeId||'',choice||'');await brRefresh();
+    if(action==='draft')brShowResult('New Gmail draft created',data.meta.name+' now has a fresh reply draft for the latest client message.',[], 'Open Gmail Drafts. Review the newest draft before sending; BriefReady will not send it.');
+    else brStatus('Updated.');}
   catch(e){brStatus(e.message||String(e));}
 }
 el('project-handoff').oninput=()=>{try{const h=JSON.parse(el('project-handoff').value);if(h.apiBase)el('api-base').value=h.apiBase;}catch(e){}};
