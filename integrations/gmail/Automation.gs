@@ -242,12 +242,32 @@ function brSyncOne_(meta) {
   brSaveMeta_(meta);
   if (meta.autoDraft && project.questions.length) brMakeDraft_(meta, project);
 }
+function brSyncResult_(projects, busy) {
+  return {
+    busy: Boolean(busy),
+    checked: busy ? 0 : projects.length,
+    projects: busy ? [] : projects.map(function(meta) {
+      return {
+        id: meta.id,
+        name: meta.name,
+        status: meta.status,
+        enabled: Boolean(meta.enabled),
+        blocked: Boolean(meta.blocked),
+        draftState: meta.draftState || 'none',
+        replyProcessed: meta.status === 'brief updated',
+        reviewPending: Boolean(meta.pending),
+        draftCreated: meta.status === 'brief updated' && meta.draftState === 'ready'
+      };
+    })
+  };
+}
 function syncBriefReadyProjects() {
   var lock = LockService.getScriptLock();
-  if (!lock.tryLock(1000)) return;
+  if (!lock.tryLock(1000)) return brSyncResult_([], true);
   try {
+    var projects = brAll_();
     var started = Date.now();
-    brAll_().forEach(function(meta) {
+    projects.forEach(function(meta) {
       if (Date.now() - started > 240000) return;
       try { brSyncOne_(meta); }
       catch (e) {
@@ -262,6 +282,7 @@ function syncBriefReadyProjects() {
         brSaveMeta_(meta);
       }
     });
+    return brSyncResult_(brAll_(), false);
   } finally { lock.releaseLock(); }
 }
 function listAutomationProjects() {

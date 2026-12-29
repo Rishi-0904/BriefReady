@@ -18,6 +18,10 @@ test('Apps Script and dashboard JavaScript compile', () => {
     assert.doesNotThrow(() => new vm.Script(readFileSync(path, 'utf8'), { filename: path }));
   }
   const html = readFileSync('integrations/gmail/Sidebar.html', 'utf8');
+  assert.match(html, /completed-button/);
+  assert.match(html, /Client email added/);
+  assert.match(html, /Client project added/);
+  assert.match(html, /sync-result-dialog/);
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, script]) => script);
   assert.ok(scripts.length, 'Sidebar.html should contain its client-side handlers');
   assert.equal(scripts.length, 2, 'the manual pilot and automation dashboard use separate scoped scripts');
@@ -145,9 +149,15 @@ test('scheduled Apps Script links, resumes and drafts once without sending', () 
   const h = createHarness(), p = project();
   h.api.linkAutomationProject({ version: 1, project: p }, 'thread', 'baseline', 'https://example.com', true);
   assert.equal(h.getTriggers(), 1);
-  h.api.syncBriefReadyProjects();
+  const firstSync = h.api.syncBriefReadyProjects();
+  assert.equal(firstSync.checked, 1);
+  assert.equal(firstSync.projects[0].status, 'AI review running');
+  assert.equal(firstSync.projects[0].reviewPending, true);
   assert.equal(h.api.getAutomationProject(p.id).meta.status, 'AI review running');
-  h.api.syncBriefReadyProjects();
+  const completedSync = h.api.syncBriefReadyProjects();
+  assert.equal(completedSync.projects[0].replyProcessed, true, JSON.stringify(completedSync));
+  assert.equal(completedSync.projects[0].draftCreated, true);
+  assert.equal(completedSync.projects[0].draftState, 'ready');
   const saved = JSON.parse(h.api.exportAutomationProject(p.id));
   assert.equal(saved.messages.length, 2);
   assert.equal(saved.messages[1].text, reply);

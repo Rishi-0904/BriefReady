@@ -4,6 +4,18 @@
 body{font:14px Arial,sans-serif;color:#172b42;padding:12px}label{display:block;margin:12px 0 5px;font-weight:bold}
 input,textarea,select,button{box-sizing:border-box;width:100%;font:inherit;padding:8px;margin:3px 0}
 button{background:#087f79;color:white;border:0;border-radius:5px;cursor:pointer}p{line-height:1.4}#status{white-space:pre-wrap}
+button.completed-button{background:#2877c7!important;border-color:#2877c7!important;color:#fff!important}
+#sync-now:disabled{opacity:.65;cursor:wait}
+#sync-result-dialog{width:min(560px,calc(100vw - 36px));max-height:80vh;padding:0;border:1px solid #b9c9c6;border-radius:12px;color:#172b42;box-shadow:0 18px 60px #102a2c44}
+#sync-result-dialog::backdrop{background:#102a2c88}
+.sync-result-card{padding:22px}.sync-result-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.sync-result-head span{font-size:11px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:#087f79}
+.sync-result-head button{width:auto;margin:0;padding:7px 11px;background:#edf3f2;color:#172b42;border:1px solid #cddbd8}
+.sync-result-card h2{margin:14px 0 7px;font-size:22px}.sync-result-card p{margin:0 0 12px}
+#sync-result-items{display:grid;gap:7px;margin:14px 0;padding:0;list-style:none}
+#sync-result-items li{padding:10px 12px;border:1px solid #d7e2df;border-radius:7px;background:#f6faf9}
+.sync-next-step{padding:12px;border-left:4px solid #087f79;border-radius:4px;background:#edf6f4}
+.sync-next-step strong{display:block;margin-bottom:4px}
 </style></head>
 <body>
 <h2>Connected automation</h2>
@@ -26,6 +38,15 @@ button{background:#087f79;color:white;border:0;border-radius:5px;cursor:pointer}
 <label for="connected-projects">Connected project</label><select id="connected-projects"><option value="">Choose a project</option></select>
 <button id="sync-now">Sync now</button>
 <div id="automation-status" role="status"></div>
+<dialog id="sync-result-dialog" aria-labelledby="sync-result-title">
+  <section class="sync-result-card">
+    <div class="sync-result-head"><span>BriefReady sync report</span><button id="sync-result-close" type="button">Close</button></div>
+    <h2 id="sync-result-title"></h2>
+    <p id="sync-result-message"></p>
+    <ul id="sync-result-items"></ul>
+    <div class="sync-next-step"><strong>What to do next</strong><span id="sync-result-next"></span></div>
+  </section>
+</dialog>
 <div id="automation-view"></div>
 <label for="snapshot">Project snapshot for BriefReady web</label><textarea id="snapshot" rows="3" readonly></textarea>
 <button id="copy-snapshot">Copy latest snapshot</button>
@@ -47,26 +68,32 @@ button{background:#087f79;color:white;border:0;border-radius:5px;cursor:pointer}
 const el=id=>document.getElementById(id);
 const status=t=>el('status').textContent=t;
 const fail=e=>status(e.message||String(e));
+const completed=(button,label)=>{button.classList.add('completed-button');button.textContent=label;};
+const resetButton=(button,label)=>{button.classList.remove('completed-button');button.textContent=label;};
 let watchTimer=null;
-el('search').onclick=()=>{
+el('search').onclick=()=>{const button=el('search');resetButton(button,'Searching…');
   status('Searching…');
-  google.script.run.withFailureHandler(fail).withSuccessHandler(threads=>{
+  google.script.run.withFailureHandler(e=>{resetButton(button,'Find threads');fail(e);}).withSuccessHandler(threads=>{
     const select=el('messages');select.replaceChildren(new Option('New email',''));
     threads.forEach(thread=>thread.messages.forEach(message=>{
       const option=new Option(thread.subject+' · '+message.from+' · '+new Date(message.date).toLocaleString(),message.id);
       option.dataset.thread=thread.id;option.dataset.last=thread.messages[thread.messages.length-1].id;select.add(option);
     }));
+    completed(button,threads.length?'Threads found':'No threads found');
     status(threads.length+' threads found. Select the message to review or reply to.');
   }).findBriefReadyThreads(el('query').value);
 };
-el('read').onclick=()=>{
+el('read').onclick=()=>{const button=el('read');
+  resetButton(button,'Load selected reply');
   if(!el('messages').value){status('Select a message first.');return;}
-  google.script.run.withFailureHandler(fail).withSuccessHandler(message=>{
-    el('reply').value=message.body;status('Reply loaded. Copy it into the client reply field in BriefReady.');
+  resetButton(button,'Loading reply…');
+  google.script.run.withFailureHandler(e=>{resetButton(button,'Load selected reply');fail(e);}).withSuccessHandler(message=>{
+    el('reply').value=message.body;completed(button,'Reply loaded');status('Reply loaded. Copy it into the client reply field in BriefReady.');
   }).readBriefReadyMessage(el('messages').value);
 };
 el('watch').onclick=()=>{
-  if(watchTimer){clearInterval(watchTimer);watchTimer=null;el('watch').textContent='Watch selected thread';status('Watching stopped.');return;}
+  const button=el('watch');
+  if(watchTimer){clearInterval(watchTimer);watchTimer=null;resetButton(button,'Watch selected thread');status('Watching stopped.');return;}
   const option=el('messages').selectedOptions[0];if(!option?.dataset.thread){status('Select a message first.');return;}
   const thread=option.dataset.thread;let last=option.dataset.last;let checking=false;
   watchTimer=setInterval(()=>{if(checking)return;checking=true;
@@ -74,20 +101,22 @@ el('watch').onclick=()=>{
       checking=false;if(message){last=message.id;el('reply').value=message.body;status('New message from '+message.from+'. Review it before copying to BriefReady.');}
     }).checkBriefReadyThread(thread,last);
   },60000);
-  el('watch').textContent='Stop watching';status('Watching this thread while the sidebar is open.');
+  completed(button,'Stop watching');status('Watching this thread while the sidebar is open.');
 };
-el('copy').onclick=()=>{
+el('copy').onclick=()=>{const button=el('copy');resetButton(button,'Copy reply text');
   el('reply').focus();el('reply').select();
-  if(navigator.clipboard)navigator.clipboard.writeText(el('reply').value).then(()=>status('Copied.')).catch(()=>status('Text selected. Copy it manually.'));
+  if(navigator.clipboard)navigator.clipboard.writeText(el('reply').value).then(()=>{completed(button,'Reply copied');status('Copied.');}).catch(()=>status('Text selected. Copy it manually.'));
   else status('Text selected. Copy it manually.');
 };
-el('draft').onclick=()=>{
+el('draft').onclick=()=>{const button=el('draft');
+  resetButton(button,'Create Gmail draft');
   if(!el('confirm').checked){status('Review the draft and recipient first.');return;}
   let handoff;try{handoff=JSON.parse(el('handoff').value);}catch(e){status('Paste valid handoff JSON first.');return;}
+  resetButton(button,'Creating draft…');
   handoff.recipient=el('recipient').value;handoff.messageId=el('messages').value;
   el('draft').disabled=true;status('Creating draft…');
-  google.script.run.withFailureHandler(e=>{el('draft').disabled=false;fail(e);})
-    .withSuccessHandler(message=>{el('draft').disabled=false;el('confirm').checked=false;status(message);})
+  google.script.run.withFailureHandler(e=>{el('draft').disabled=false;resetButton(button,'Create Gmail draft');fail(e);})
+    .withSuccessHandler(message=>{el('draft').disabled=false;el('confirm').checked=false;completed(button,'Gmail draft added');status(message);})
     .createBriefReadyDraft(handoff);
 };
 })();
@@ -100,22 +129,70 @@ const brCall=(name,...args)=>new Promise((resolve,reject)=>{
 });
 const brStatus=message=>el('automation-status').textContent=message;
 const brView=el('automation-view');
+const brComplete=(button,label)=>{button.classList.add('completed-button');button.textContent=label;};
+const brReset=(button,label)=>{button.classList.remove('completed-button');button.textContent=label;};
+const brObserved=new Map();
+function brShowResult(title,message,items,next){
+  el('sync-result-title').textContent=title;
+  el('sync-result-message').textContent=message;
+  const list=el('sync-result-items');list.replaceChildren();
+  (items||[]).forEach(text=>{const item=document.createElement('li');item.textContent=text;list.appendChild(item);});
+  el('sync-result-next').textContent=next;
+  const dialog=el('sync-result-dialog');if(!dialog.open)dialog.showModal();
+}
+function brProjectOutcome(meta,summary){
+  const pending=(summary.changes||[]).filter(change=>change.status==='pending').length;
+  if(meta.blocked)return {title:'Automation paused',message:meta.status,next:'Use “Retry blocked review” after checking the project connection. A failed review will not be retried automatically.'};
+  if(meta.status==='review queued'||meta.status==='AI review running')return {title:'Client reply found',message:'BriefReady has queued the reply for AI review. The brief is not updated yet.',next:'Wait for the review to finish. Sync again in a few minutes to see the result.'};
+  if(meta.status==='brief updated')return {title:'Client reply reviewed',message:'The brief now includes the processed reply.'+(pending?' '+pending+' proposed change'+(pending===1?' needs':'s need')+' your review.':''),next:meta.draftState==='ready'?'Open Gmail Drafts and review the suggested reply before sending.':'Open the connected project and review its changed fields, evidence, and questions.'};
+  if(meta.status==='client decision recorded')return {title:'Client decision recorded',message:'The response is attached to its prepared brief revision.',next:'Review the decision in the project history. Prepare a new review if the brief changes.'};
+  if(meta.status.toLowerCase().includes('unavailable')||meta.status.toLowerCase().includes('temporarily'))return {title:'Sync needs attention',message:meta.status,next:'Check the project connection and deployment status. If it remains paused, use the retry action.'};
+  return {title:'Project status changed',message:meta.status,next:'Open the connected project to review its current status and next actions.'};
+}
+function brShowSyncResult(result){
+  if(!result){brShowResult('Sync finished','The server did not return a sync summary.',[],'Refresh connected projects and check the project status.');return;}
+  if(result.busy){brShowResult('Sync already running','Another scheduled or manual sync is still using the automation lock.',[],'Wait a moment, then choose Sync now again.');return;}
+  const projects=result.projects||[];
+  if(!projects.length){brShowResult('No connected projects','There were no projects for the sync to check.',[],'Paste a project handoff and choose “Add project for hosted reviews” or link a Gmail thread.');return;}
+  const lines=projects.slice(0,6).map(project=>project.name+': '+project.status+' · draft '+String(project.draftState||'none').replaceAll('-',' '));
+  if(projects.length>6)lines.push((projects.length-6)+' more project'+(projects.length-6===1?'':'s')+' checked.');
+  const replies=projects.filter(project=>project.replyProcessed).length;
+  const running=projects.some(project=>project.reviewPending||project.status==='AI review running'||project.status==='review queued');
+  const blocked=projects.some(project=>project.blocked);
+  const draft=projects.some(project=>project.draftCreated||project.draftState==='ready');
+  const uncertainDraft=projects.some(project=>project.draftState==='needs-review');
+  const outdatedDraft=projects.some(project=>project.draftState==='outdated');
+  let next='No new client reply was found. Scheduled checks continue every five minutes.';
+  if(blocked)next='Select the paused project and choose “Retry blocked review” after checking its connection.';
+  else if(running)next='The AI review is still running. Wait a few minutes, then choose Sync now again.';
+  else if(uncertainDraft)next='The last draft result is uncertain. Check Gmail Drafts before trying to create another draft.';
+  else if(outdatedDraft)next='A brief change made the saved draft outdated. Review the brief, then create a fresh draft if needed.';
+  else if(draft)next='Open Gmail Drafts and review the suggested reply. BriefReady never sends it automatically.';
+  else if(replies)next='Open the updated project and review its evidence, proposed changes, and clarification questions.';
+  brShowResult('Sync checked',result.checked+' project'+(result.checked===1?'':'s')+' checked. '+replies+' new client repl'+(replies===1?'y was':'ies were')+' processed.',lines,next);
+}
 function brText(tag,text,parent=brView){const n=document.createElement(tag);n.textContent=text;parent.appendChild(n);return n;}
 function brAction(label,action,parent=brView){const b=brText('button',label,parent);b.type='button';b.onclick=action;return b;}
-async function brRefresh(){
+async function brRefresh(notify=false){
   const select=el('connected-projects'),selected=select.value;
   const projects=await brCall('listAutomationProjects');select.replaceChildren(new Option('Choose a project',''));
   projects.forEach(p=>select.add(new Option(p.name+' · '+p.status,p.id)));
   if(projects.some(p=>p.id===selected))select.value=selected;
   else if(projects.length===1)select.value=projects[0].id;
-  await brRender();
+  await brRender(notify);
 }
-async function brRender(){
+async function brRender(notify=false){
   const id=el('connected-projects').value;brView.replaceChildren();el('snapshot').value='';if(!id)return;
   const data=await brCall('getAutomationProject',id);if(el('connected-projects').value!==id)return;
   const m=data.meta,s=data.summary;brView.replaceChildren();
+  const prior=brObserved.get(id),observed={status:m.status,blocked:m.blocked,draftState:m.draftState};brObserved.set(id,observed);
+  const importantStatus=['review queued','AI review running','brief updated','client decision recorded'];
+  if(notify&&prior&&(prior.status!==m.status&&importantStatus.includes(m.status)||prior.blocked!==m.blocked||prior.draftState!==m.draftState&&['ready','needs-review'].includes(m.draftState))){
+    const outcome=brProjectOutcome(m,s);brShowResult(outcome.title,outcome.message,[m.name+': '+m.status],outcome.next);
+  }
   brText('h3',s.name);brText('p',m.status+' · Draft: '+m.draftState+' · '+m.updatedAt);
-  brAction(m.enabled?'Pause sync':'Resume sync',()=>brUpdate(m.enabled?'pause':'resume'));
+  const syncToggle=brAction(m.enabled?'Pause sync':'Resume sync',()=>brUpdate(m.enabled?'pause':'resume'));
+  if(!m.enabled)syncToggle.classList.add('completed-button');
   if(m.blocked)brAction('Retry blocked review',()=>brUpdate('retry'));
   brAction('Prepare hosted client review',async()=>{try{
     if(!confirm('Create a Google Form containing this brief revision?'))return;
@@ -147,7 +224,7 @@ async function brRender(){
       const edit=brText('a','Open form editor',item);edit.href=a.form.editUrl;edit.target='_blank';edit.rel='noopener noreferrer';
       brText('p','',item);
       const link=brText('a','Client review link',item);link.href=a.form.url;link.target='_blank';link.rel='noopener noreferrer';
-      brAction('Copy client review link',async()=>{try{await navigator.clipboard.writeText(a.form.url);brStatus('Link copied. Publish the form before sharing.');}
+      const copyLink=brAction('Copy client review link',async()=>{brReset(copyLink,'Copy client review link');try{await navigator.clipboard.writeText(a.form.url);brComplete(copyLink,'Client link copied');brStatus('Link copied. Publish the form before sharing.');}
         catch(e){brStatus('Open the client review link and copy its address.');}},item);
     }
     if(a.clientDecision)brText('p',a.clientDecision.name+' · '+(a.clientDecision.comments||''),item);
@@ -167,35 +244,44 @@ async function brUpdate(action,changeId,choice){
   catch(e){brStatus(e.message||String(e));}
 }
 el('project-handoff').oninput=()=>{try{const h=JSON.parse(el('project-handoff').value);if(h.apiBase)el('api-base').value=h.apiBase;}catch(e){}};
-el('review-only').onclick=async()=>{try{
+el('review-only').onclick=async()=>{const button=el('review-only');brReset(button,'Add project for hosted reviews');try{
   const h=JSON.parse(el('project-handoff').value);
   if(!confirm('Add this project to the Google Sheets review dashboard?'))return;
+  brReset(button,'Adding project…');
   const result=await brCall('linkReviewProject',h);el('project-handoff').value='';
-  await brRefresh();el('connected-projects').value=result.id;await brRender();brStatus('Project added. Prepare a hosted client review below.');
-}catch(e){brStatus(e.message||String(e));}};
-el('initial-draft').onclick=async()=>{try{
+  await brRefresh();el('connected-projects').value=result.id;await brRender();brComplete(button,'Client project added');brStatus('Project added. Prepare a hosted client review below.');
+}catch(e){brReset(button,'Add project for hosted reviews');brStatus(e.message||String(e));}};
+el('initial-draft').onclick=async()=>{const button=el('initial-draft');brReset(button,'Create initial Gmail draft');try{
   const h=JSON.parse(el('project-handoff').value),recipient=el('initial-recipient').value;
   if(!recipient||!confirm('Create a Gmail draft for '+recipient+'?'))return;
+  brReset(button,'Creating client email…');
   el('initial-draft').disabled=true;
   await brCall('createAutomationInitialDraft',h,recipient);brStatus('Draft created. Review and send it in Gmail, then link the sent thread.');
-}catch(e){brStatus(e.message||String(e));}finally{el('initial-draft').disabled=false;}};
-el('link-project').onclick=async()=>{
+  brComplete(button,'Client email added');
+}catch(e){brReset(button,'Create initial Gmail draft');brStatus(e.message||String(e));}finally{el('initial-draft').disabled=false;}};
+el('link-project').onclick=async()=>{const button=el('link-project');brReset(button,'Linking project…');
   try{const h=JSON.parse(el('project-handoff').value),o=el('messages').selectedOptions[0];
     if(!o?.dataset.thread)throw new Error('Find a thread and select the last included message first.');
     brStatus('Linking project…');
     const result=await brCall('linkAutomationProject',h,o.dataset.thread,o.value,el('api-base').value,el('auto-draft').checked);
-    el('project-handoff').value='';await brRefresh();el('connected-projects').value=result.id;await brRender();brStatus('Linked. Scheduled sync runs every 5 minutes.');
-  }catch(e){brStatus(e.message||String(e));}
+    el('project-handoff').value='';await brRefresh();el('connected-projects').value=result.id;await brRender();brComplete(button,'Client email linked');brStatus('Linked. Scheduled sync runs every 5 minutes.');
+  }catch(e){brReset(button,'Link selected message and start sync');brStatus(e.message||String(e));}
 };
-el('refresh-projects').onclick=()=>brRefresh().catch(e=>brStatus(e.message||String(e)));
+el('refresh-projects').onclick=async()=>{const button=el('refresh-projects');brReset(button,'Refreshing projects…');try{await brRefresh();brComplete(button,'Projects refreshed');}
+  catch(e){brReset(button,'Refresh connected projects');brStatus(e.message||String(e));}};
 el('connected-projects').onchange=()=>brRender().catch(e=>brStatus(e.message||String(e)));
-el('sync-now').onclick=async()=>{try{brStatus('Syncing…');await brCall('syncBriefReadyProjects');await brRefresh();brStatus('Sync checked. Running reviews may need another cycle.');}catch(e){brStatus(e.message||String(e));}};
-el('copy-snapshot').onclick=async()=>{try{const id=el('connected-projects').value;if(!id)throw new Error('Choose a project first.');
+el('sync-now').onclick=async()=>{const button=el('sync-now');brReset(button,'Syncing…');button.disabled=true;brStatus('Checking connected projects…');
+  try{const result=await brCall('syncBriefReadyProjects');await brRefresh();brShowSyncResult(result);brComplete(button,'Sync complete');brStatus('Sync check finished. See the report for the result and next step.');}
+  catch(e){const message=e.message||String(e);brStatus(message);brShowResult('Sync could not finish',message,[],'Check the connected project and deployment origin, then try again.');}
+  finally{button.disabled=false;if(!button.classList.contains('completed-button'))brReset(button,'Sync now');}};
+el('copy-snapshot').onclick=async()=>{const button=el('copy-snapshot');brReset(button,'Copying snapshot…');try{const id=el('connected-projects').value;if(!id)throw new Error('Choose a project first.');
   const text=await brCall('exportAutomationProject',id);el('snapshot').value=text;el('snapshot').select();
-  try{await navigator.clipboard.writeText(text);brStatus('Snapshot copied.');}catch(e){brStatus('Snapshot selected. Copy it manually.');}
-}catch(e){brStatus(e.message||String(e));}};
+  try{await navigator.clipboard.writeText(text);brComplete(button,'Snapshot copied');brStatus('Snapshot copied.');}catch(e){brReset(button,'Copy latest snapshot');brStatus('Snapshot selected. Copy it manually.');}
+}catch(e){brReset(button,'Copy latest snapshot');brStatus(e.message||String(e));}};
+el('sync-result-close').onclick=()=>el('sync-result-dialog').close();
+el('sync-result-dialog').addEventListener('click',event=>{if(event.target===el('sync-result-dialog'))el('sync-result-dialog').close();});
 brRefresh().catch(e=>brStatus(e.message||String(e)));
-setInterval(()=>{if(el('connected-projects').value)brRender().catch(()=>{});},60000);
+setInterval(()=>{if(el('connected-projects').value)brRender(true).catch(()=>{});},60000);
 })();
 </script>
 </body></html>
